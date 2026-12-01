@@ -589,7 +589,7 @@ export class PrestigeSystem {
 
   drawPrestigeLines() {
     const canvas = this.game.getById("prestige-lines");
-    if (!canvas) return;
+    if (!canvas || typeof canvas.getContext !== "function") return;
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -783,7 +783,7 @@ export class PrestigeSystem {
       element.innerHTML = "";
       element.style.position = "relative";
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.id = isInfo ? "prestige-lines-info" : "prestige-lines";
+      svg.id = isInfo ? "prestige-lines-info" : "prestige-lines-svg";
       svg.setAttribute("width", "100%");
       svg.setAttribute("height", "100%");
       svg.style.position = "absolute";

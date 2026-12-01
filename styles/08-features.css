@@ -794,7 +794,8 @@
   will-change: transform;
 }
 
-#prestige-lines {
+#prestige-lines,
+#prestige-lines-svg {
   position: absolute;
   top: 0;
   left: 0;

@@ -393,6 +393,15 @@ export class GuildSystem {
     this.game.showNotification(`⚔️ ${merc.name} ist aufgebrochen!`, "success");
   }
 
+  // Zahlt Gilden-XP und Währungen einer Quest aus (ohne Söldner-XP)
+  applyQuestRewards(rewards) {
+    const state = this.game.gameState;
+    this.addGuildXP(rewards.guildXP || 0);
+    this.game.addSmileys(rewards.smileys || 0);
+    state.diamanten += rewards.diamonds || 0;
+    state.gems += rewards.gems || 0;
+  }
+
   claimQuest(questId) {
     const state = this.game.gameState;
     const index = state.guildActiveQuests.findIndex((q) => q.id === questId);
@@ -424,13 +433,8 @@ export class GuildSystem {
       merc.questId = null;
     }
 
-    // Gilden XP hinzufügen
-    this.addGuildXP(quest.rewards.guildXP);
-
-    // 3. Währungen auszahlen
-    this.game.addSmileys(quest.rewards.smileys);
-    state.diamanten += quest.rewards.diamonds;
-    state.gems += quest.rewards.gems || 0; // Die neuen Gems!
+    // 3. Gilden-XP und Währungen auszahlen
+    this.applyQuestRewards(quest.rewards);
 
     // 4. Feedback & Speichern
     this.game.showNotification(
