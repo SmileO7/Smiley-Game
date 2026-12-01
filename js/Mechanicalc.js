@@ -1,6 +1,18 @@
 export class Mechanicalc {
+  constructor(game) {
+    this.game = game;
+  }
+
+  get gameState() {
+    return this.game.gameState;
+  }
+
+  get artifactsData() {
+    return this.game.artifactsData;
+  }
+
   calculatePetStat(pet, currentLevel) {
-    this.petSystem.calculatePetStat(pet, currentLevel);
+    return this.game.petSystem.calculatePetStat(pet, currentLevel);
   }
 
   calculatePrestigeEffects() {
@@ -370,5 +382,50 @@ export class Mechanicalc {
       this.gameState.globalSPSMultiplier *
       (1 + this.gameState.guildSPSMultiplier) *
       prestigeTreeEffects.spsMultiplier;
+  }
+
+  computeTotalSPS() {
+    let baseSPS = this.getSmileysPerSecond();
+    const prestigeEffects = this.calculatePrestigeEffects();
+    const points = this.gameState.gesamt_prestige_punkte || 0;
+    const pointsBonus = 1 + points * prestigeEffects.pointEfficiency;
+    const resets = this.gameState.prestigeResets || 0;
+    const resetBonus = 1 + resets * 0.01;
+
+    // Global Multiplier enthält jetzt ALLES (siehe applyAllBoni)
+    this.gameState.globalerPrestigeMultiplikator =
+      prestigeEffects.spsMultiplier *
+      pointsBonus *
+      resetBonus *
+      this.gameState.globalSPSMultiplier *
+      (1 + (this.gameState.guildSPSMultiplier || 0));
+
+    this.gameState.totalSPS =
+      baseSPS * this.gameState.globalerPrestigeMultiplikator;
+
+    // --- SKILL BOOSTS ---
+    if (this.gameState.skills.overdrive.active) this.gameState.totalSPS *= 2;
+    if (this.gameState.skills.hyperMinute.active) this.gameState.totalSPS *= 5;
+
+    this.gameState.petsUnlocked = prestigeEffects.petsUnlocked;
+    this.gameState.diamondMineUnlocked = prestigeEffects.mineUnlocked;
+    this.gameState.guildsUnlocked = prestigeEffects.guildsUnlocked;
+
+    // RNG Buffs
+    this.gameState.totalSPS *= this.gameState.activeBuffs.spsMultiplier;
+
+    return this.gameState.totalSPS;
+  }
+
+  getSmileysPerSecond() {
+    let baseSPS = 0;
+    buildingsData.forEach((item, index) => {
+      const buildingSPS =
+        (item.baseSPS || 0) *
+        (this.gameState.buildingCounts[index] || 0) *
+        (item.prestigeMulti || 1);
+      baseSPS += buildingSPS;
+    });
+    return baseSPS;
   }
 }

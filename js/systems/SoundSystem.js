@@ -40,22 +40,6 @@ export class SoundSystem {
     }
   }
 
-  playClickSound() {
-    if (!this.clickSound) return;
-
-    // Lautstärke anpassen (0.0 bis 1.0)
-    this.clickSound.volume = this.sfxVolume / 100;
-
-    // Sound zurückspulen, damit man schnell hintereinander klicken kann
-    this.clickSound.currentTime = 0;
-
-    // Abspielen mit Fehler-Abfangung (Browser blockieren Autoplay manchmal)
-    this.clickSound.play().catch((e) => {
-      // Ignorieren oder Loggen, wenn Audio noch nicht erlaubt ist
-      // console.warn("Audio konnte nicht abgespielt werden:", e);
-    });
-  }
-
   // Hilfsfunktion: Spielt einen Ton
   playTone(freq, type, duration, volRel = 1.0, slideTo = null) {
     if (!this.ctx || this.sfxVolume <= 0) return;
@@ -132,58 +116,29 @@ export class SoundSystem {
     this.checkContext();
   }
 
-  // --- AUDIO SYNTHESIZER ---
-  playTone(freq, type, duration, volMult = 1.0) {
-    const soundVolumeSlider = this.getById("sound-volume");
-    const volume = soundVolumeSlider
-      ? parseInt(soundVolumeSlider.value) / 100
-      : 0.5;
-    if (volume <= 0) return;
-
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!this.audioCtx) this.audioCtx = new AudioContext();
-
-    const osc = this.audioCtx.createOscillator();
-    const gain = this.audioCtx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
-
-    gain.gain.setValueAtTime(volume * volMult, this.audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.01,
-      this.audioCtx.currentTime + duration,
-    );
-
-    osc.connect(gain);
-    gain.connect(this.audioCtx.destination);
-
-    osc.start();
-    osc.stop(this.audioCtx.currentTime + duration);
-  }
-
+  // --- Kompatible Kurznamen (werden vom Spiel über game.* aufgerufen) ---
   playClickSound() {
-    this.soundSystem.playClickSound();
+    this.playClick();
   }
 
   playAchievementSound() {
-    this.soundSystem.playAchievementSound();
+    this.playLegendary();
   }
 
   playLevelUpSound() {
-    this.soundSystem.playLevelUp();
+    this.playLevelUp();
   }
 
   playBuySound() {
-    this.playTone(1200, "sine", 0.05, 0.3);
+    this.playBuy();
   }
 
   ladeAudioEinstellungen() {
     // 1. Audio laden
     const musicVolume = localStorage.getItem("musicVolume");
     const soundVolume = localStorage.getItem("soundVolume");
-    const musicSlider = this.getById("music-volume");
-    const soundSlider = this.getById("sound-volume");
+    const musicSlider = this.game.getById("music-volume");
+    const soundSlider = this.game.getById("sound-volume");
 
     if (musicSlider && musicVolume !== null) musicSlider.value = musicVolume;
     if (soundSlider && soundVolume !== null) soundSlider.value = soundVolume;
@@ -193,16 +148,16 @@ export class SoundSystem {
     const toastSetting = localStorage.getItem("setting_toasts");
     const desktopSetting = localStorage.getItem("setting_desktop");
 
-    const toastCheck = this.getById("setting-toast-toggle");
-    const desktopCheck = this.getById("setting-desktop-toggle");
+    const toastCheck = this.game.getById("setting-toast-toggle");
+    const desktopCheck = this.game.getById("setting-desktop-toggle");
 
     // Standard: Toasts AN (true), wenn noch nichts gespeichert wurde
-    this.settingsToasts =
+    this.game.settingsToasts =
       toastSetting === null ? true : toastSetting === "true";
-    this.settingsDesktop = desktopSetting === "true";
+    this.game.settingsDesktop = desktopSetting === "true";
 
-    if (toastCheck) toastCheck.checked = this.settingsToasts;
-    if (desktopCheck) desktopCheck.checked = this.settingsDesktop;
+    if (toastCheck) toastCheck.checked = this.game.settingsToasts;
+    if (desktopCheck) desktopCheck.checked = this.game.settingsDesktop;
   }
 
   setzeLautstaerke() {
@@ -210,7 +165,7 @@ export class SoundSystem {
       parseFloat(localStorage.getItem("musicVolume") || 100) / 100;
     const soundVolume =
       parseFloat(localStorage.getItem("soundVolume") || 100) / 100;
-    const musicPlayer = this.getById("background-music");
+    const musicPlayer = this.game.getById("background-music");
     if (musicPlayer) musicPlayer.volume = musicVolume;
     // Klick-Sound wird live generiert, nutzt soundVolume direkt beim Abspielen
   }

@@ -2,7 +2,6 @@
 
 import { createInitialGameState } from "./GameState.js";
 import { Utils } from "./Utils.js";
-import { Mechanicalc } from "./Mechanicalc.js";
 import { GameInitializer } from "./GameInitializer.js";
 
 // ================================================================================================================
@@ -82,6 +81,106 @@ class SmileyGame {
     return this.utils.formatNumber(num);
   }
 
+  // --- Speichern & Laden (SaveSystem) ---
+  speichereSpiel() {
+    this.saveSystem.save();
+    this.syncGuildStats();
+  }
+
+  saveGame(returnOnly = false) {
+    if (returnOnly) return this.saveSystem.createSaveData();
+    this.saveSystem.save();
+  }
+
+  loadGame(saveData) {
+    if (!saveData) return;
+    this.saveSystem.applySaveData(saveData);
+    this.skinSystem.updateSmileyAppearance();
+    this.updateUI();
+  }
+
+  // --- Berechnungen (Mechanicalc) ---
+  applyAllBoni() {
+    this.mechanicalc.applyAllBoni();
+  }
+
+  calculatePrestigeEffects() {
+    return this.mechanicalc.calculatePrestigeEffects();
+  }
+
+  computeTotalSPS() {
+    return this.mechanicalc.computeTotalSPS();
+  }
+
+  getSmileysPerSecond() {
+    return this.mechanicalc.getSmileysPerSecond();
+  }
+
+  // --- Hintergrundprozesse (Utils) ---
+  startIntervals() {
+    this.utils.startIntervals();
+  }
+
+  checkOfflineProgress() {
+    this.utils.checkOfflineProgress();
+  }
+
+  // --- Modals ---
+  openModal(id) {
+    this.modalSystem.open(id);
+  }
+
+  closeModal(id) {
+    this.modalSystem.close(id);
+  }
+
+  // --- Wiki ---
+  openWiki() {
+    this.wikiSystem.openWiki();
+  }
+
+  openWikiPage(pageName) {
+    this.wikiSystem.openWikiPage(pageName);
+  }
+
+  // --- Sound ---
+  playClickSound() {
+    this.soundSystem.playClickSound();
+  }
+
+  playLevelUpSound() {
+    this.soundSystem.playLevelUpSound();
+  }
+
+  playBuySound() {
+    this.soundSystem.playBuySound();
+  }
+
+  playAchievementSound() {
+    this.soundSystem.playAchievementSound();
+  }
+
+  // --- Prestige ---
+  calculatePrestigeGain() {
+    return this.prestigeSystem.calculatePrestigeGain();
+  }
+
+  canBuyPrestigeUpgrade(upgrade) {
+    return this.prestigeSystem.canBuyPrestigeUpgrade(upgrade);
+  }
+
+  tryBuyPrestigeUpgrade(upgrade) {
+    return this.prestigeSystem.tryBuyPrestigeUpgrade(upgrade);
+  }
+
+  prestigeReset() {
+    this.prestigeSystem.prestigeReset();
+  }
+
+  zeigePrestigeDetails(...args) {
+    return this.prestigeSystem.zeigePrestigeDetails(...args);
+  }
+
   createBuildingElements() {
     this.buildingSystem.createBuildingElements();
   }
@@ -134,7 +233,7 @@ class SmileyGame {
       if (pet && pet.effectType === "cost_reduction_upgrades") {
         const level = this.gameState.petLevels[pet.id] || 0;
         if (level > 0) {
-          const stats = this.game.calculatePetStat(pet, level);
+          const stats = this.calculatePetStat(pet, level);
           discount += stats.currentEffect;
         }
       }
@@ -200,14 +299,14 @@ class SmileyGame {
 
     // 4. Dramatische Nachrichten
     setTimeout(() => {
-      this.game.showNotification(
+      this.showNotification(
         "🌌 DAS UNIVERSUM WIRD NEU GESCHRIEBEN...",
         "success",
       );
     }, 200);
 
     setTimeout(() => {
-      this.game.showNotification("🚀 PRODUKTION VERVIELFACHT!", "success");
+      this.showNotification("🚀 PRODUKTION VERVIELFACHT!", "success");
       // Shake beenden
       document.body.classList.remove("shake-effect");
     }, 2000);
@@ -308,7 +407,7 @@ class SmileyGame {
         // Zeigt "+1 👾" in Neon-Lila an der Mausposition
         this.spawnFloatingText("+1 👾", "glitch");
       }
-      this.game.showNotification(
+      this.showNotification(
         "SYSTEM GLITCH! Corrupted Smiley gefunden.",
         "success",
       );
@@ -474,23 +573,23 @@ class SmileyGame {
     const upgrade = globalUpgrades.find((u) => u.id === id);
     if (!upgrade) return;
     if (this.gameState.researchStatus[upgrade.id]) {
-      this.game.showNotification("Bereits gekauft!", "info");
+      this.showNotification("Bereits gekauft!", "info");
       return;
     }
     let finalCost = this.getGlobalUpgradeCost(upgrade);
     if (this.gameState.aktuelle_smileys >= finalCost) {
       this.gameState.aktuelle_smileys -= finalCost;
       this.gameState.researchStatus[upgrade.id] = true;
-      this.game.applyAllBoni();
+      this.applyAllBoni();
       this.saveSystem.save();
       this.updateUI();
-      this.game.updateGlobalUpgradeUI();
-      this.game.showNotification(
+      this.updateGlobalUpgradeUI();
+      this.showNotification(
         `✅ Upgrade gekauft: ${upgrade.name || "Upgrade"}`,
         "success",
       );
     } else {
-      this.game.showNotification("❌ Nicht genug Smileys!", "error");
+      this.showNotification("❌ Nicht genug Smileys!", "error");
     }
   }
 
@@ -501,7 +600,7 @@ class SmileyGame {
     if (upgrade.maxPurchases && currentCount >= upgrade.maxPurchases) return;
 
     if (this.gameState.diamanten < upgrade.cost) {
-      this.game.showNotification("💎 Nicht genug Diamanten!", "error");
+      this.showNotification("💎 Nicht genug Diamanten!", "error");
       return;
     }
 
@@ -510,7 +609,7 @@ class SmileyGame {
     if (upgrade.type === "auto_diamond_mine") {
       this.gameState.autoDiamondMineUnlocked = true;
     }
-    this.game.applyAllBoni();
+    this.applyAllBoni();
     this.updateUI();
     this.mineSystem.renderDiamondMineContent();
     this.saveSystem.save();
@@ -611,9 +710,9 @@ class SmileyGame {
 
       if (isMet) {
         this.gameState.achievementsUnlocked[index] = true;
-        this.game.showNotification(`🏆 ERFOLG: ${achievement.name}`, "success");
+        this.showNotification(`🏆 ERFOLG: ${achievement.name}`, "success");
         this.triggerShake("show_achievements_button");
-        this.game.applyAllBoni();
+        this.applyAllBoni();
         this.saveSystem.save();
       }
     });
@@ -798,19 +897,19 @@ class SmileyGame {
   }
 
   updateUI() {
-    document.title = `${thisutils.formatNumber(this.gameState.aktuelle_smileys)} Smileys - Idle Game`;
+    document.title = `${this.utils.formatNumber(this.gameState.aktuelle_smileys)} Smileys - Idle Game`;
 
     this.computeTotalSPS();
 
     const diamantenEl = this.getById("diamanten_anzeige");
     if (diamantenEl)
-      diamantenEl.innerText = thisutils.formatNumber(
+      diamantenEl.innerText = this.utils.formatNumber(
         this.gameState.diamanten,
       );
 
     const aktuelleSmileysEl = this.getById("aktuelle_smileys");
     if (aktuelleSmileysEl)
-      aktuelleSmileysEl.innerText = thisutils.formatNumber(
+      aktuelleSmileysEl.innerText = this.utils.formatNumber(
         this.gameState.aktuelle_smileys,
       );
 
@@ -821,18 +920,18 @@ class SmileyGame {
     const smileysProKlickEl = this.getById("smileys_pro_klick_anzeige");
     if (smileysProKlickEl) {
       smileysProKlickEl.innerText =
-        thisutils.formatNumber(totalClickPower);
+        this.utils.formatNumber(totalClickPower);
     }
 
     const smileysProSekundeEl = this.getById("smileys_pro_sekunde_anzeige");
     if (smileysProSekundeEl)
-      smileysProSekundeEl.innerText = thisutils.formatNumber(
+      smileysProSekundeEl.innerText = this.utils.formatNumber(
         this.gameState.totalSPS,
       );
 
     const smileysProMinuteEl = this.getById("smileys_pro_minute_anzeige");
     if (smileysProMinuteEl)
-      smileysProMinuteEl.innerText = thisutils.formatNumber(
+      smileysProMinuteEl.innerText = this.utils.formatNumber(
         this.gameState.totalSPS * 60,
       );
 
@@ -841,7 +940,7 @@ class SmileyGame {
     if (clickDamageEl) {
       // Gesamter Click-Schaden mit allen Multiplikatoren
       const totalDamage = totalClickPower;
-      clickDamageEl.innerText = thisutils.formatNumber(totalDamage);
+      clickDamageEl.innerText = this.utils.formatNumber(totalDamage);
     }
 
     const critChanceEl = this.getById("crit_chance_anzeige");
@@ -898,7 +997,7 @@ class SmileyGame {
 
     if (bar) bar.style.width = percentage + "%";
     if (textNext)
-      textNext.innerText = thisutils.formatNumber(smileysForNext);
+      textNext.innerText = this.utils.formatNumber(smileysForNext);
 
     if (textPercent) {
       if (pointsToGain > 0) {
@@ -914,8 +1013,8 @@ class SmileyGame {
 
     const prestigeView = document.getElementById("view-prestige");
     if (prestigeView && prestigeView.classList.contains("active")) {
-      if (typeof this.game.updatePrestigeUIView === "function")
-        this.game.updatePrestigeUIView();
+      if (typeof this.updatePrestigeUIView === "function")
+        this.updatePrestigeUIView();
     }
 
     this.updatePetButtons();
@@ -937,7 +1036,7 @@ class SmileyGame {
       }
     }
     this.checkSkillUnlocks();
-    this.game.updateGlobalUpgradeUI();
+    this.updateGlobalUpgradeUI();
     this.renderBuffs();
 
     const comboEl = document.getElementById("combo-display");
@@ -1061,7 +1160,7 @@ class SmileyGame {
       const canAfford =
         (this.gameState.prestige_punkte_verfügbar || 0) >= upgrade.cost;
       const costColor = canAfford ? "#4CAF50" : "#f44336";
-      statusHtml = `<p style="color:#aaa; margin-top:5px;">Kosten: <span style="color:${costColor}; font-weight:bold;">${thisutils.formatNumber(upgrade.cost)}</span> Punkte</p>`;
+      statusHtml = `<p style="color:#aaa; margin-top:5px;">Kosten: <span style="color:${costColor}; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte</p>`;
     }
 
     tooltip.innerHTML = `
@@ -1493,7 +1592,7 @@ class SmileyGame {
             <h4 style="color:${colorTitle}; margin:0 0 5px 0;">${upgrade.name}</h4>
             <p style="font-size:0.9em; margin:0 0 10px 0; color:#ddd;">${upgrade.description}</p>
             <div style="border-top:1px solid #444; padding-top:5px; font-size:0.85em;">
-                <p style="margin:0;">Kosten: <span style="color:#FFD700; font-weight:bold;">${thisutils.formatNumber(upgrade.cost)}</span> Punkte</p>
+                <p style="margin:0;">Kosten: <span style="color:#FFD700; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte</p>
                 <p style="margin:0; color:${isBought ? "#4CAF50" : isLocked ? "#f44336" : "#aaa"}">${statusText}</p>
             </div>
         `;
@@ -1526,7 +1625,7 @@ class SmileyGame {
         this.gameState.prestigeUpgrades.includes(reqId),
       );
       if (!allMet) {
-        this.game.showNotification(
+        this.showNotification(
           "🔒 Du musst erst das vorherige Upgrade kaufen!",
           "error",
         );
@@ -1538,20 +1637,20 @@ class SmileyGame {
       this.gameState.prestigeCurrency -= upgrade.cost;
       this.gameState.prestigeUpgrades.push(id);
       if (upgrade.type === "unlock_pets")
-        this.game.showNotification("🐶 Pet Shop freigeschaltet!", "success");
+        this.showNotification("🐶 Pet Shop freigeschaltet!", "success");
       if (upgrade.type === "unlock_mine")
-        this.game.showNotification("💎 Mine freigeschaltet!", "success");
+        this.showNotification("💎 Mine freigeschaltet!", "success");
       if (upgrade.type === "unlock_guilds")
-        this.game.showNotification("⚔️ Gilden freigeschaltet!", "success");
+        this.showNotification("⚔️ Gilden freigeschaltet!", "success");
 
       this.checkFeatureUnlocks();
-      this.recalculateGlobalMultipliers();
-      this.game.showNotification(`✅ Upgrade gekauft: ${upgrade.name}`, "success");
+      this.applyAllBoni();
+      this.showNotification(`✅ Upgrade gekauft: ${upgrade.name}`, "success");
       this.saveSystem.save();
-      this.game.renderPrestigeTree();
+      this.renderPrestigeTree();
       this.updateUI();
     } else {
-      this.game.showNotification("❌ Nicht genug Prestige-Punkte!", "error");
+      this.showNotification("❌ Nicht genug Prestige-Punkte!", "error");
     }
   }
 
@@ -1622,7 +1721,7 @@ class SmileyGame {
         upgradeDiv.style.left = `calc(50% + ${upgrade.x}px)`;
         upgradeDiv.style.top = `${upgrade.y}px`;
         upgradeDiv.dataset.description = upgrade.description;
-        upgradeDiv.dataset.cost = thisutils.formatNumber(upgrade.cost);
+        upgradeDiv.dataset.cost = this.utils.formatNumber(upgrade.cost);
         const buyButtonHtml = isInfo
           ? ""
           : `<button class="prestige-buy-button" data-id="${upgrade.id}" style="display:none;"></button>`;
@@ -1663,7 +1762,7 @@ class SmileyGame {
     const pointsToGain = this.calculatePrestigeGain();
 
     if (pointsToGain <= 0) {
-      this.game.showNotification("Nicht genug Smileys für Prestige!", "error");
+      this.showNotification("Nicht genug Smileys für Prestige!", "error");
       return;
     }
 
@@ -1674,16 +1773,16 @@ class SmileyGame {
     const gainDisplay = document.getElementById("prestige-gain-display");
 
     if (lifetimeDisplay) {
-      lifetimeDisplay.textContent = thisutils.formatNumber(
+      lifetimeDisplay.textContent = this.utils.formatNumber(
         this.gameState.gesammelte_smileys,
       );
     }
     if (gainDisplay) {
-      gainDisplay.textContent = thisutils.formatNumber(pointsToGain);
+      gainDisplay.textContent = this.utils.formatNumber(pointsToGain);
     }
 
     // Modal öffnen
-    this.game.openModal("prestige-modal");
+    this.openModal("prestige-modal");
   }
 
   setupMainEventListeners() {
@@ -1702,8 +1801,8 @@ class SmileyGame {
     if (navPrestige) {
       navPrestige.addEventListener("click", (e) => {
         e.preventDefault();
-        this.game.openModal("prestige-shop-modal");
-        this.game.updatePrestigeUI();
+        this.openModal("prestige-shop-modal");
+        this.updatePrestigeUI();
       });
     }
 
@@ -1748,7 +1847,7 @@ class SmileyGame {
       btnPets.addEventListener("click", (e) => {
         e.preventDefault();
         this.updatePetButtons();
-        this.game.openModal("pet-shop-modal");
+        this.openModal("pet-shop-modal");
       });
     } else {
       console.error("❌ Button open_pet_shop_button nicht gefunden!");
@@ -1760,7 +1859,7 @@ class SmileyGame {
       btnMine.addEventListener("click", (e) => {
         e.preventDefault();
         this.updateDiamondMineStatus();
-        this.game.openModal("diamond-mine-modal");
+        this.openModal("diamond-mine-modal");
       });
     }
 
@@ -1770,7 +1869,7 @@ class SmileyGame {
       btnGuilds.addEventListener("click", (e) => {
         e.preventDefault();
         this.renderGuildsContent();
-        this.game.openModal("guilds-modal");
+        this.openModal("guilds-modal");
       });
     }
 
@@ -1813,7 +1912,7 @@ class SmileyGame {
         }
 
         // Modal öffnen
-        this.game.openModal("blackmarket-modal");
+        this.openModal("blackmarket-modal");
 
         // Inhalt rendern
         if (this.gemSystem) {
@@ -1829,7 +1928,7 @@ class SmileyGame {
     if (btnSettings) {
       btnSettings.addEventListener("click", (e) => {
         e.preventDefault();
-        this.game.openModal("settings-modal");
+        this.openModal("settings-modal");
       });
     }
 
@@ -1881,7 +1980,7 @@ class SmileyGame {
         }
 
         // Modal öffnen
-        this.game.openModal("wardrobe-modal");
+        this.openModal("wardrobe-modal");
 
         // Inhalt rendern
         if (this.skinSystem) {
@@ -1898,7 +1997,7 @@ class SmileyGame {
       btnAchieve.addEventListener("click", (e) => {
         e.preventDefault();
         this.createInfoAchievementElements();
-        this.game.openModal("achievements_info_modal");
+        this.openModal("achievements_info_modal");
       });
     }
 
@@ -1907,7 +2006,7 @@ class SmileyGame {
     if (btnSkillTree) {
       btnSkillTree.addEventListener("click", () => {
         this.closeModal("prestige-shop-modal");
-        this.game.openModal("skill_tree_modal");
+        this.openModal("skill_tree_modal");
       });
     }
 
@@ -1992,8 +2091,8 @@ class SmileyGame {
     if (skillTreeBtn) {
       skillTreeBtn.addEventListener("click", () => {
         this.closeModal("prestige-shop-modal");
-        this.game.openModal("skill_tree_modal");
-        this.game.renderPrestigeTree();
+        this.openModal("skill_tree_modal");
+        this.renderPrestigeTree();
       });
     }
 
@@ -2052,17 +2151,17 @@ class SmileyGame {
       this.gameState.activePet = null;
       this.gameState.prestige_punkte_verfügbar += refundedPoints;
       this.gameState.prestigeUpgradeStatus.fill(false);
-      this.game.applyAllBoni();
+      this.applyAllBoni();
       this.saveSystem.save();
-      this.game.updatePrestigeUI();
-      this.game.renderPrestigeTree();
+      this.updatePrestigeUI();
+      this.renderPrestigeTree();
       this.updateUI();
-      this.game.showNotification(
+      this.showNotification(
         `Reset erfolgreich! ${refundedPoints} Punkte erstattet.`,
         "success",
       );
     } else {
-      this.game.showNotification("Du hast noch keine Punkte investiert.", "info");
+      this.showNotification("Du hast noch keine Punkte investiert.", "info");
     }
   }
 
@@ -2116,7 +2215,7 @@ class SmileyGame {
         localStorage.setItem("setting_toasts", e.target.checked);
         // Feedback nur wenn aktiviert (sonst sieht man es ja nicht)
         if (e.target.checked)
-          this.game.showNotification("Popups aktiviert!", "success");
+          this.showNotification("Popups aktiviert!", "success");
       });
     }
 
@@ -2140,11 +2239,11 @@ class SmileyGame {
                 e.target.checked = false;
                 this.settingsDesktop = false;
                 localStorage.setItem("setting_desktop", false);
-                this.game.showNotification("Berechtigung verweigert.", "error");
+                this.showNotification("Berechtigung verweigert.", "error");
               }
             });
           } else {
-            this.game.showNotification("Browser unterstützt keine Notis.", "error");
+            this.showNotification("Browser unterstützt keine Notis.", "error");
             e.target.checked = false;
           }
         }
@@ -2155,7 +2254,7 @@ class SmileyGame {
     openSettingsButton?.addEventListener("click", (e) => {
       e.preventDefault();
       this.saveSystem.save();
-      this.game.showNotification(
+      this.showNotification(
         "💾 Spielstand erfolgreich gespeichert.",
         "success",
       );
@@ -2178,7 +2277,7 @@ class SmileyGame {
         try {
           navigator.clipboard.writeText(saveData).then(
             () => {
-              this.game.showNotification(
+              this.showNotification(
                 "Spielstand in Zwischenablage kopiert.",
                 "success",
               );
@@ -2188,7 +2287,7 @@ class SmileyGame {
               if (document.execCommand && saveDataTextarea.select) {
                 saveDataTextarea.select();
                 document.execCommand("copy");
-                this.game.showNotification("Spielstand kopiert.", "success");
+                this.showNotification("Spielstand kopiert.", "success");
               }
             },
           );
@@ -2215,7 +2314,7 @@ class SmileyGame {
           location.reload();
         } else {
           console.error("Import fehlgeschlagen. Überprüfe den Code.");
-          this.game.showNotification("Code ungültig!", "error");
+          this.showNotification("Code ungültig!", "error");
         }
       }
     });
@@ -2301,12 +2400,12 @@ class SmileyGame {
         htmlContent = `
                     <h4>${building.name}</h4>
                     <div class="tooltip-stat"><span>Besitz:</span> <span class="highlight-gold">${count}</span></div>
-                    <div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${thisutils.formatNumber(baseSPS)} SPS</span></div>
-                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${thisutils.formatNumber(totalSPS)} SPS</span></div>
+                    <div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${this.utils.formatNumber(baseSPS)} SPS</span></div>
+                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${this.utils.formatNumber(totalSPS)} SPS</span></div>
                     <hr style="border-color:#555; margin:5px 0;">
                     <div class="tooltip-stat">
                         <span>Kosten (${i === 8 ? "1x" : amount + "x"}):</span> 
-                        <span class="${canAfford ? "highlight-green" : "highlight-red"}">${thisutils.formatNumber(cost)} Smileys</span>
+                        <span class="${canAfford ? "highlight-green" : "highlight-red"}">${this.utils.formatNumber(cost)} Smileys</span>
                     </div>
                     <div style="font-size:0.75rem; color:#aaa; margin-top:5px; font-style:italic;">
                         ${i === 8 ? "Produziert Diamanten." : "Klicke zum Kaufen."}
@@ -2320,7 +2419,7 @@ class SmileyGame {
       htmlContent = `
                 <h4>SPS Berechnung</h4>
                 <p>Deine Smileys pro Sekunde setzen sich zusammen aus:</p>
-                <div class="tooltip-stat"><span>1. Gebäude Basis:</span> <span>${thisutils.formatNumber(this.getSmileysPerSecond())}</span></div>
+                <div class="tooltip-stat"><span>1. Gebäude Basis:</span> <span>${this.utils.formatNumber(this.getSmileysPerSecond())}</span></div>
                 <div class="tooltip-stat"><span>2. Globaler Multi:</span> <span class="highlight-gold">x${this.gameState.globalerPrestigeMultiplikator.toFixed(2)}</span></div>
                 <hr style="border-color:#555; margin:5px 0;">
                 <div style="font-size:0.8em; color:#ccc;">
@@ -2372,7 +2471,7 @@ class SmileyGame {
                     <div style="flex:1;">
                         <h4 style="margin:0; font-size:1.1rem; color:var(--color-accent-blue);">${building.name}</h4>
                         <div style="font-size:0.85em; color:#FFD700; margin-top:2px;">
-                            Im Besitz: <strong>${thisutils.formatNumber(count)}</strong>
+                            Im Besitz: <strong>${this.utils.formatNumber(count)}</strong>
                         </div>
                     </div>
                 </div>
@@ -2380,15 +2479,15 @@ class SmileyGame {
                 <div style="font-size:0.85em; color:#ccc; border-top:1px solid #444; padding-top:8px; margin-top:5px;">
                     <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span style="color:#888;">Basis SPS:</span>
-                        <span>${thisutils.formatNumber(baseSPSPerUnit)}</span>
+                        <span>${this.utils.formatNumber(baseSPSPerUnit)}</span>
                     </div>
                      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span>Aktuell (Buffed):</span>
-                        <span style="color:#fff; font-weight:bold;">${thisutils.formatNumber(scaledSPSPerUnit)}</span>
+                        <span style="color:#fff; font-weight:bold;">${this.utils.formatNumber(scaledSPSPerUnit)}</span>
                     </div>
                     <div style="display:flex; justify-content:space-between; border-top:1px dashed #555; padding-top:4px; margin-top:4px; color:#4CAF50;">
                         <span>Gesamt-Ertrag:</span>
-                        <strong>${thisutils.formatNumber(totalSPSFromBuilding)} SPS</strong>
+                        <strong>${this.utils.formatNumber(totalSPSFromBuilding)} SPS</strong>
                     </div>
                 </div>
             `;
@@ -2455,7 +2554,7 @@ class SmileyGame {
                     ? `
                 <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:8px; font-size:0.9em; color:#FFD700; display:flex; justify-content:space-between;">
                     <span>Kosten:</span>
-                    <strong>${thisutils.formatNumber(this.getGlobalUpgradeCost(u))}</strong>
+                    <strong>${this.utils.formatNumber(this.getGlobalUpgradeCost(u))}</strong>
                 </div>`
                     : ""
                 }
@@ -2518,7 +2617,7 @@ class SmileyGame {
                 </div>
                 <p style="min-height:40px;">${upgrade.description}</p>
                 <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:5px; margin-top:5px; font-size:0.9em;">
-                    <strong>Kosten:</strong> <span style="color:#FFD700;">${thisutils.formatNumber(upgrade.cost)}</span> Punkte
+                    <strong>Kosten:</strong> <span style="color:#FFD700;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte
                 </div>
             `;
       container.appendChild(item);
@@ -2546,7 +2645,7 @@ class SmileyGame {
       if (pet) {
         activePetName = pet.name;
         const level = this.gameState.petLevels[pet.id] || 0;
-        const stats = this.game.calculatePetStat(pet, level);
+        const stats = this.calculatePetStat(pet, level);
         if (pet.effectType === "cost_reduction_buildings")
           petBuildingRed = stats.currentEffect;
         if (pet.effectType === "cost_reduction_upgrades")
@@ -2587,24 +2686,24 @@ class SmileyGame {
     const stats = [
       {
         label: "💰 Aktuelle Smileys",
-        value: thisutils.formatNumber(this.gameState.aktuelle_smileys),
+        value: this.utils.formatNumber(this.gameState.aktuelle_smileys),
       },
       {
         label: "🏦 Lifetime Smileys",
-        value: thisutils.formatNumber(this.gameState.lifetime_smileys),
+        value: this.utils.formatNumber(this.gameState.lifetime_smileys),
       },
       {
         label: "💎 Diamanten",
-        value: thisutils.formatNumber(this.gameState.diamanten),
+        value: this.utils.formatNumber(this.gameState.diamanten),
       },
       {
         label: "⚡ Smileys pro Sekunde",
-        value: thisutils.formatNumber(this.gameState.totalSPS),
+        value: this.utils.formatNumber(this.gameState.totalSPS),
         highlight: true,
       },
       {
         label: "👆 Klick-Stärke",
-        value: thisutils.formatNumber(this.getClickStrength()),
+        value: this.utils.formatNumber(this.getClickStrength()),
       },
       {
         label: "🔥 Kritische Treffer",
@@ -2720,14 +2819,14 @@ class SmileyGame {
 
     // --- PRESTIGE SHOP ---
     else if (viewName === "prestige") {
-      this.game.openModal("prestige-shop-modal");
-      this.game.updatePrestigeUIView();
-      this.game.renderPrestigeTree();
+      this.openModal("prestige-shop-modal");
+      this.updatePrestigeUIView();
+      this.renderPrestigeTree();
     }
 
     // --- INFO / WIKI ---
     else if (viewName === "info" || viewName === "wiki") {
-      this.game.openModal("wiki-modal");
+      this.openModal("wiki-modal");
       if (typeof this.openWikiPage === "function") {
         this.openWikiPage("buildings");
       }
@@ -2739,7 +2838,7 @@ class SmileyGame {
       const textArea = document.getElementById("save-data-textarea");
       if (textArea)
         textArea.value = localStorage.getItem("smileyGameSave") || "";
-      this.game.openModal("settings-modal");
+      this.openModal("settings-modal");
     }
   }
   updatePrestigeUIView() {
@@ -2750,15 +2849,15 @@ class SmileyGame {
     const multiDisplay = this.getById("prestige_view_multi");
 
     if (prestigeAvailable)
-      prestigeAvailable.innerText = thisutils.formatNumber(
+      prestigeAvailable.innerText = this.utils.formatNumber(
         this.gameState.prestige_punkte_verfügbar || 0,
       );
     if (prestigeTotal)
-      prestigeTotal.innerText = thisutils.formatNumber(
+      prestigeTotal.innerText = this.utils.formatNumber(
         this.gameState.gesamt_prestige_punkte || 0,
       );
     if (currentSmileys)
-      currentSmileys.innerText = thisutils.formatNumber(
+      currentSmileys.innerText = this.utils.formatNumber(
         this.gameState.lifetime_smileys || 0,
       );
     if (multiDisplay)
@@ -2771,7 +2870,7 @@ class SmileyGame {
     const nextPointRequirement = Math.pow(nextLevel, 3) * 100000;
 
     if (nextPoint)
-      nextPoint.innerText = thisutils.formatNumber(nextPointRequirement);
+      nextPoint.innerText = this.utils.formatNumber(nextPointRequirement);
   }
 
   // =========================================================
@@ -2825,8 +2924,8 @@ class SmileyGame {
         // Sofort-Gewinn
         const gain = Math.max(500, this.gameState.totalSPS * 60 * 10);
         this.addSmileys(gain);
-        this.game.showNotification(
-          `🎁 Glückspilz! +${thisutils.formatNumber(gain)} Smileys`,
+        this.showNotification(
+          `🎁 Glückspilz! +${this.utils.formatNumber(gain)} Smileys`,
           "success",
         );
       } else {
@@ -2834,7 +2933,7 @@ class SmileyGame {
         this.gameState.activeBuffs.spsMultiplier = 2.5;
         // WICHTIG: Wir speichern, WANN es vorbei ist
         this.gameState.activeBuffs.spsEndTime = now + durationShort;
-        this.game.showNotification(`⚡ Smiley-Rausch! SPS x2.5 für 30s`, "success");
+        this.showNotification(`⚡ Smiley-Rausch! SPS x2.5 für 30s`, "success");
       }
     } else {
       // --- 🔴 DEBUFFS ---
@@ -2844,17 +2943,17 @@ class SmileyGame {
         // Direkter Abzug
         const loss = Math.floor(this.gameState.aktuelle_smileys * 0.1);
         this.gameState.aktuelle_smileys -= loss;
-        this.game.showNotification(`📉 Pech! -10% Deiner Smileys weg.`, "error");
+        this.showNotification(`📉 Pech! -10% Deiner Smileys weg.`, "error");
       } else if (debuffType < 0.66) {
         // Drosselung (30s)
         this.gameState.activeBuffs.spsMultiplier = 0.4;
         this.gameState.activeBuffs.spsEndTime = now + durationShort;
-        this.game.showNotification(`🐢 Drosselung! SPS -60% für 30s`, "error");
+        this.showNotification(`🐢 Drosselung! SPS -60% für 30s`, "error");
       } else {
         // Inflation (60s)
         this.gameState.activeBuffs.costMultiplier = 1.5;
         this.gameState.activeBuffs.costEndTime = now + durationLong;
-        this.game.showNotification(`💸 Inflation! Preise +50% für 60s`, "error");
+        this.showNotification(`💸 Inflation! Preise +50% für 60s`, "error");
       }
     }
 
@@ -2873,7 +2972,7 @@ class SmileyGame {
     ) {
       this.gameState.activeBuffs.spsMultiplier = 1;
       delete this.gameState.activeBuffs.spsEndTime; // Zeitstempel löschen
-      this.game.showNotification("System wieder normal (SPS).", "info");
+      this.showNotification("System wieder normal (SPS).", "info");
       changed = true;
     }
 
@@ -2884,7 +2983,7 @@ class SmileyGame {
     ) {
       this.gameState.activeBuffs.costMultiplier = 1;
       delete this.gameState.activeBuffs.costEndTime;
-      this.game.showNotification("Preise haben sich normalisiert.", "info");
+      this.showNotification("Preise haben sich normalisiert.", "info");
       changed = true;
     }
 
@@ -3005,7 +3104,7 @@ class SmileyGame {
     }
 
     this.handleImmediateSkillEffects(skillKey);
-    this.game.applyAllBoni();
+    this.applyAllBoni();
     this.updateUI();
 
     let timeLeft = Math.ceil(skill.duration / 1000);
@@ -3026,7 +3125,7 @@ class SmileyGame {
           btn.disabled = true;
         }
 
-        this.game.applyAllBoni();
+        this.applyAllBoni();
         this.updateUI();
         this.startCooldownLogic(skillKey, skill.cooldownTime);
       }
@@ -3057,7 +3156,7 @@ class SmileyGame {
         }
         if (timerText) timerText.innerText = "BEREIT";
         if (bar) bar.style.width = "0%";
-        this.game.showNotification(
+        this.showNotification(
           `⭐ ${skillKey.toUpperCase()} wieder einsatzbereit!`,
           "success",
         );

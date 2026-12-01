@@ -1,4 +1,8 @@
 export class WikiSystem {
+  constructor(game) {
+    this.game = game;
+  }
+
   openWiki() {
     const modal = document.getElementById("wiki-modal");
     if (modal) {
@@ -12,7 +16,7 @@ export class WikiSystem {
         // removeEventListener trick um doppelte Events zu vermeiden
         const newBtn = closeBtn.cloneNode(true);
         closeBtn.parentNode.replaceChild(newBtn, closeBtn);
-        newBtn.onclick = () => this.closeModal("wiki-modal"); // ✅ Auch closeModal verwenden
+        newBtn.onclick = () => this.game.closeModal("wiki-modal"); // ✅ Auch closeModal verwenden
       }
     }
   }
@@ -41,42 +45,42 @@ export class WikiSystem {
       case "buildings":
         wrapper.id = "info_buildings_container";
         container.appendChild(wrapper);
-        this.createBuildingInfoElements();
+        this.game.createBuildingInfoElements();
         break;
       case "upgrades":
         wrapper.id = "info_global_upgrades_container";
         container.appendChild(wrapper);
-        this.createInfoGlobalUpgradeElements();
+        this.game.createInfoGlobalUpgradeElements();
         break;
       case "prestige":
         wrapper.id = "info_prestige_container";
         container.appendChild(wrapper);
-        this.createPrestigeInfoList();
+        this.game.createPrestigeInfoList();
         break;
       case "achievements":
         wrapper.id = "info_achievements_container";
         container.appendChild(wrapper);
-        this.createInfoAchievementElements();
+        this.game.createInfoAchievementElements();
         break;
       case "pets":
         wrapper.id = "info_pets_container";
         container.appendChild(wrapper);
-        this.createInfoPetsElements();
+        this.game.createInfoPetsElements();
         break;
       case "stats":
         wrapper.id = "info_stats_container";
         container.appendChild(wrapper);
-        this.createInfoStatsElements();
+        this.game.createInfoStatsElements();
         break;
       case "museum":
         wrapper.id = "museum_grid"; // WICHTIG: Die ID, die renderMuseum sucht
         container.appendChild(wrapper);
-        this.renderMuseum(wrapper); // Ruft die Museum-Logik auf
+        this.game.renderMuseum(wrapper); // Ruft die Museum-Logik auf
         break;
       case "gem_empire":
         wrapper.id = "gem_shop_container";
         container.appendChild(wrapper);
-        this.gemSystem.renderGemShop("gem_shop_container");
+        this.game.gemSystem.renderGemShop("gem_shop_container");
         break;
     }
   }

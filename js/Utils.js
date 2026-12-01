@@ -1,7 +1,10 @@
 export class Utils {
   constructor(game) {
     this.game = game;
-    this.gameState = game?.gameState || {};
+  }
+
+  get gameState() {
+    return this.game.gameState;
   }
 
   checkOfflineProgress() {
@@ -15,10 +18,10 @@ export class Utils {
     if (diffInSeconds < 60) return;
 
     // SPS berechnen (damit wir wissen, wie viel man verdient hätte)
-    const currentSPS = this.computeTotalSPS();
+    const currentSPS = this.game.computeTotalSPS();
     if (currentSPS <= 0) return;
 
-    const prestige = this.calculatePrestigeEffects();
+    const prestige = this.game.calculatePrestigeEffects();
 
     // Berechnung des Gewinns
     let earned = currentSPS * diffInSeconds;
@@ -35,9 +38,9 @@ export class Utils {
 
     if (earned > 0) {
       // Smileys gutschreiben
-      this.addSmileys(earned);
-      this.saveSystem.save(); // Sofort speichern, damit man nicht neu lädt und nochmal kriegt
-      this.updateUI();
+      this.game.addSmileys(earned);
+      this.game.saveSystem.save(); // Sofort speichern, damit man nicht neu lädt und nochmal kriegt
+      this.game.updateUI();
 
       // --- NEU: Modal anzeigen statt nur Toast ---
 
@@ -117,8 +120,8 @@ export class Utils {
   startIntervals() {
     // 1. Der Haupt-Loop für SPS (jede Sekunde)
     setInterval(() => {
-      this.sanityCheck();
-      this.addSmileys(this.gameState.totalSPS);
+      this.game.sanityCheck();
+      this.game.addSmileys(this.gameState.totalSPS);
 
       // --- AUTO-HACKEN REGENERATION ---
       const inv = this.gameState.mineInventory;
@@ -138,43 +141,43 @@ export class Utils {
 
       // --- GILDEN & SÖLDNER HINTERGRUND-LOGIK ---
       // Boss-Alarm Prüfung (immer aktiv)
-      if (this.guildSystem) {
-        this.guildSystem.checkBossAlarm();
+      if (this.game.guildSystem) {
+        this.game.guildSystem.checkBossAlarm();
       }
 
       // KORREKTUR: updateGuildTimers wird jetzt IMMER aufgerufen.
       // Die Methode steuert intern, ob nur die Benachrichtigung (Hintergrund)
       // oder auch das UI (Vordergrund) aktualisiert wird.
-      this.updateGuildTimers();
+      this.game.guildSystem.updateGuildTimers();
 
-      this.updateUI();
+      this.game.updateUI();
     }, 1000);
 
     // 2. Automatisches Speichern (alle 60 Sek)
     setInterval(() => {
-      this.saveSystem.save();
+      this.game.saveSystem.save();
     }, 60000);
 
     // 3. News-Ticker Wechsel (alle 30 Sekunden)
     setInterval(() => {
-      const ticker = this.getById("news-ticker-text");
+      const ticker = this.game.getById("news-ticker-text");
       if (ticker && ticker.style.color !== "rgb(0, 159, 253)") {
-        this.updateNewsTicker();
+        this.game.updateNewsTicker();
       }
     }, 30000);
 
     // 4. RNG-Events (Fragezeichen alle 1-3 Minuten)
     setInterval(() => {
       if (Math.random() < 0.3) {
-        this.spawnRandomEvent();
+        this.game.spawnRandomEvent();
       }
     }, 60000);
   }
 
   produzierePassiveErträge() {
-    const actualSPS = this.computeTotalSPS();
+    const actualSPS = this.game.computeTotalSPS();
     if (actualSPS > 0) {
-      this.addSmileys(actualSPS);
+      this.game.addSmileys(actualSPS);
     }
 
     // Falls du eine "Automatische Diamanten-Generierung" hast (z.B. durch ein Shop-Upgrade),
@@ -184,51 +187,6 @@ export class Utils {
       this.gameState.diamanten += 1;
     }
 
-    this.updateUI();
-  }
-
-  computeTotalSPS() {
-    let baseSPS = this.getSmileysPerSecond();
-    const prestigeEffects = this.calculatePrestigeEffects();
-    const points = this.gameState.gesamt_prestige_punkte || 0;
-    const pointsBonus = 1 + points * prestigeEffects.pointEfficiency;
-    const resets = this.gameState.prestigeResets || 0;
-    const resetBonus = 1 + resets * 0.01;
-
-    // Global Multiplier enthält jetzt ALLES (siehe applyAllBoni)
-    this.gameState.globalerPrestigeMultiplikator =
-      prestigeEffects.spsMultiplier *
-      pointsBonus *
-      resetBonus *
-      this.gameState.globalSPSMultiplier *
-      (1 + (this.gameState.guildSPSMultiplier || 0));
-
-    this.gameState.totalSPS =
-      baseSPS * this.gameState.globalerPrestigeMultiplikator;
-
-    // --- SKILL BOOSTS ---
-    if (this.gameState.skills.overdrive.active) this.gameState.totalSPS *= 2;
-    if (this.gameState.skills.hyperMinute.active) this.gameState.totalSPS *= 5;
-
-    this.gameState.petsUnlocked = prestigeEffects.petsUnlocked;
-    this.gameState.diamondMineUnlocked = prestigeEffects.mineUnlocked;
-    this.gameState.guildsUnlocked = prestigeEffects.guildsUnlocked;
-
-    // RNG Buffs
-    this.gameState.totalSPS *= this.gameState.activeBuffs.spsMultiplier;
-
-    return this.gameState.totalSPS;
-  }
-
-  getSmileysPerSecond() {
-    let baseSPS = 0;
-    buildingsData.forEach((item, index) => {
-      const buildingSPS =
-        (item.baseSPS || 0) *
-        (this.gameState.buildingCounts[index] || 0) *
-        (item.prestigeMulti || 1);
-      baseSPS += buildingSPS;
-    });
-    return baseSPS;
+    this.game.updateUI();
   }
 }

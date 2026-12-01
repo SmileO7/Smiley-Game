@@ -109,22 +109,22 @@ export class InputSystem {
 
       // NEU: Temporärer Kauf-Modifikator (Shift = 10x, Strg = 100x)
       if (e.key === "Shift") {
-        this.currentBuyAmount = 10;
+        this.game.currentBuyAmount = 10;
         this.highlightToggle(10);
-        this.updateBuildingUI();
+        this.game.updateBuildingUI();
       }
       if (e.key === "Control") {
-        this.currentBuyAmount = 100;
+        this.game.currentBuyAmount = 100;
         this.highlightToggle(100);
-        this.updateBuildingUI();
+        this.game.updateBuildingUI();
       }
 
       // LEERTASTE = Smiley Klicken
       if (e.code === "Space" || e.key === "Enter") {
         e.preventDefault();
-        this.klickeSmiley(null);
+        this.game.klickeSmiley(null);
 
-        const btn = this.getById("smiley_button");
+        const btn = this.game.getById("smiley_button");
         if (btn) {
           btn.classList.add("active-key");
           setTimeout(() => btn.classList.remove("active-key"), 100);
@@ -133,7 +133,7 @@ export class InputSystem {
 
       // 'S' = Speichern
       if (e.key === "s" || e.key === "S") {
-        this.saveSystem.save();
+        this.game.saveSystem.save();
         this.game.showNotification("💾 Schnellspeicherung!", "success");
       }
 
@@ -149,10 +149,10 @@ export class InputSystem {
               : 0);
 
           if (index < maxIndex) {
-            this.kaufeMehrereGebaeude(index, this.currentBuyAmount);
+            this.game.kaufeMehrereGebaeude(index, this.game.currentBuyAmount);
 
             // Visuelles Feedback
-            const buyBtn = this.getById(`buy-btn-${index}`);
+            const buyBtn = this.game.getById(`buy-btn-${index}`);
             if (buyBtn) {
               buyBtn.style.transform = "scale(0.95)";
               setTimeout(() => (buyBtn.style.transform = "scale(1)"), 100);
@@ -166,9 +166,9 @@ export class InputSystem {
     document.addEventListener("keyup", (e) => {
       // Sobald Shift oder Strg losgelassen wird, kehren wir zum Standard-Wert aus dem Menü zurück
       if (e.key === "Shift" || e.key === "Control") {
-        this.currentBuyAmount = this.selectedBuyAmount || 1;
-        this.highlightToggle(this.currentBuyAmount);
-        this.updateBuildingUI();
+        this.game.currentBuyAmount = this.game.selectedBuyAmount || 1;
+        this.highlightToggle(this.game.currentBuyAmount);
+        this.game.updateBuildingUI();
       }
     });
   }

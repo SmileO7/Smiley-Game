@@ -1503,7 +1503,7 @@ export class GuildSystem {
   }
 
   updateGuildTimers() {
-    const state = this.gameState;
+    const state = this.game.gameState;
     const now = Date.now();
     let needsFullRender = false;
 
@@ -1574,8 +1574,8 @@ export class GuildSystem {
   }
 
   updateGuildsButton() {
-    const button = this.getById("open_guilds_button");
+    const button = this.game.getById("open_guilds_button");
     if (!button) return;
-    button.style.display = this.gameState.guildsUnlocked ? "block" : "none";
+    button.style.display = this.game.gameState.guildsUnlocked ? "block" : "none";
   }
 }

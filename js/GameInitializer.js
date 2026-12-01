@@ -13,7 +13,8 @@ import { SkinSystem } from "./systems/SkinSystem.js";
 import { WikiSystem } from "./systems/WikiSystem.js";
 import { PrestigeSystem } from "./systems/PrestigeSystem.js";
 import { BuildingSystem } from "./systems/BuildingSystem.js";
-import { Utils } from "./Utils.js"; // ← NEU: Utils importieren
+import { Utils } from "./Utils.js";
+import { Mechanicalc } from "./Mechanicalc.js";
 
 export class GameInitializer {
   constructor(game) {
@@ -37,6 +38,7 @@ export class GameInitializer {
 
     // Utils muss vor den Systemen existieren, da diese es im Konstruktor lesen
     game.utils = new Utils(game);
+    game.mechanicalc = new Mechanicalc(game);
 
     game.systems = {
       save: new SaveSystem(game),

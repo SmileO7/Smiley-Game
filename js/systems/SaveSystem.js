@@ -30,11 +30,37 @@ export class SaveSystem {
     const saveData = this.createSaveData(); // ← FIX: createSaveData, nicht createSaveDate
 
     try {
-      localStorage.setItem(this.saveKey, JSON.stringify(saveData));
+      localStorage.setItem(this.saveKey, this.encode(saveData));
     } catch (error) {
       console.error("Spielstand konnte nicht gespeichert werden:", error);
       this.game.showNotification("Fehler beim Speichern!", "error");
     }
+  }
+
+  // Emoji-sicheres Base64 (kompatibel zu älteren Spielständen und Cloud-Saves)
+  encode(data) {
+    const utf8 = encodeURIComponent(JSON.stringify(data)).replace(
+      /%([0-9A-F]{2})/g,
+      (_, hex) => String.fromCharCode(parseInt(hex, 16)),
+    );
+    return btoa(utf8);
+  }
+
+  decode(raw) {
+    let str = raw;
+    if (str.startsWith('"') && str.endsWith('"')) str = str.slice(1, -1);
+
+    // Ältester Modus: reines JSON
+    if (str.trim().startsWith("{")) return JSON.parse(str);
+
+    const binary = atob(str);
+    const json = decodeURIComponent(
+      binary
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join(""),
+    );
+    return JSON.parse(json);
   }
 
   load() {
@@ -42,8 +68,8 @@ export class SaveSystem {
     if (!rawSave) return;
 
     try {
-      const saveData = JSON.parse(rawSave);
-      this.applySaveData(saveData);
+      const parsed = this.decode(rawSave);
+      this.applySaveData(parsed.gameState || parsed);
     } catch (error) {
       console.error("Spielstand konnte nicht geladen werden:", error);
     }
@@ -79,6 +105,7 @@ export class SaveSystem {
       guildName: state.guildName,
       guildLevel: state.guildLevel,
       guildXP: state.guildXP,
+      guildUpgradeStatus: state.guildUpgradeStatus,
       guildBossLevel: state.guildBossLevel,
       guildMercenaries: state.guildMercenaries,
       guildActiveQuests: state.guildActiveQuests,
@@ -91,6 +118,7 @@ export class SaveSystem {
       isTreasureRoom: state.isTreasureRoom,
       fossilien: state.fossilien,
       mineResearch: state.mineResearch,
+      collectedArtifacts: state.collectedArtifacts,
 
       unlockedSkins: state.unlockedSkins,
       activeSkin: state.activeSkin,
