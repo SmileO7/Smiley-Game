@@ -2099,13 +2099,13 @@ class SmileyGame {
     if (musicVolumeSlider) {
       musicVolumeSlider.addEventListener("input", (e) => {
         localStorage.setItem("musicVolume", e.target.value);
-        this.setzeLautstaerke();
+        this.soundSystem.setzeLautstaerke();
       });
     }
     if (soundVolumeSlider) {
       soundVolumeSlider.addEventListener("input", (e) => {
         localStorage.setItem("soundVolume", e.target.value);
-        this.setzeLautstaerke();
+        this.soundSystem.setzeLautstaerke();
       });
     }
 

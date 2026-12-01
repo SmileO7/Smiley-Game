@@ -35,6 +35,9 @@ export class GameInitializer {
   registerSystems() {
     const game = this.game;
 
+    // Utils muss vor den Systemen existieren, da diese es im Konstruktor lesen
+    game.utils = new Utils(game);
+
     game.systems = {
       save: new SaveSystem(game),
       input: new InputSystem(game),
@@ -71,7 +74,6 @@ export class GameInitializer {
     game.skinSystem = systems.skin;
     game.wikiSystem = systems.wiki;
     game.prestigeSystem = systems.prestige;
-    game.utils = new Utils(game);
   }
 
   initializeSystems() {
@@ -92,7 +94,7 @@ export class GameInitializer {
     game.renderSkillUI();
     game.updateGlobalUpgradeUI();
     game.updatePrestigeUI();
-    game.ladeAudioEinstellungen();
+    game.soundSystem.ladeAudioEinstellungen();
   }
 
   setupEventListeners() {
