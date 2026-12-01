@@ -185,3 +185,95 @@
     box-shadow: 0 0 8px rgba(0, 159, 253, 0.3);
   }
 }
+
+/* === Upgrade-/Forschungs-Karten (wiederhergestellt) === */
+.research-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  min-height: 60px;
+  flex-shrink: 0;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.research-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--color-accent-blue);
+  transform: scale(1.02);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.research-content {
+  flex-grow: 1;
+  margin-right: 10px;
+  overflow: hidden;
+}
+.research-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.research-group-name {
+  font-size: 0.7rem;
+  color: var(--color-accent-blue);
+  text-transform: uppercase;
+}
+.research-name {
+  font-weight: bold;
+  color: #fff;
+  font-size: 0.9rem;
+}
+.research-desc {
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+/* Glow für kaufbare Upgrades in der Mitte */
+.research-item.affordable {
+  border-color: var(--color-accent-blue);
+  box-shadow: 0 0 15px rgba(0, 159, 253, 0.4);
+  background-color: rgba(
+    0,
+    159,
+    253,
+    0.08
+  ); /* Leicht helleres Blau im Hintergrund */
+}
+
+/* Pulsieren für kaufbare Upgrades */
+.research-item.affordable:not(:hover) {
+  animation: upgrade-glow-pulse 2s infinite ease-in-out;
+}
+
+@keyframes upgrade-glow-pulse {
+  0% {
+    box-shadow: 0 0 5px rgba(0, 159, 253, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(0, 159, 253, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 5px rgba(0, 159, 253, 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-item,
+  .research-item,
+  .building-item .btn-buy,
+  .building-item.affordable,
+  .research-item.affordable {
+    transition: none;
+    animation: none;
+  }
+
+  .building-item:hover,
+  .research-item:hover {
+    transform: none;
+  }
+}
