@@ -283,38 +283,7 @@ class SmileyGame {
   }
 
   triggerBigBang() {
-    const overlay = this.getById("big-bang-overlay");
-    if (!overlay) return;
-
-    // 1. Sound (falls vorhanden)
-    if (typeof this.playLevelUpSound === "function") {
-      this.playLevelUpSound();
-    }
-
-    // 2. Visueller Flash (CSS Klasse hinzufügen)
-    overlay.classList.add("flash-bang");
-
-    // 3. Heftiges Wackeln
-    document.body.classList.add("shake-effect");
-
-    // 4. Dramatische Nachrichten
-    setTimeout(() => {
-      this.showNotification(
-        "🌌 DAS UNIVERSUM WIRD NEU GESCHRIEBEN...",
-        "success",
-      );
-    }, 200);
-
-    setTimeout(() => {
-      this.showNotification("🚀 PRODUKTION VERVIELFACHT!", "success");
-      // Shake beenden
-      document.body.classList.remove("shake-effect");
-    }, 2000);
-
-    // 5. Aufräumen (Klasse entfernen für nächsten Reset)
-    setTimeout(() => {
-      overlay.classList.remove("flash-bang");
-    }, 3500);
+    return this.prestigeSystem.triggerBigBang();
   }
 
   // ================================================================================================================
@@ -594,25 +563,7 @@ class SmileyGame {
   }
 
   buyDiamondShopUpgrade(id) {
-    const upgrade = diamondShopUpgrades.find((u) => u.id === id);
-    if (!upgrade) return;
-    const currentCount = this.gameState.diamondShopPurchases[id] || 0;
-    if (upgrade.maxPurchases && currentCount >= upgrade.maxPurchases) return;
-
-    if (this.gameState.diamanten < upgrade.cost) {
-      this.showNotification("💎 Nicht genug Diamanten!", "error");
-      return;
-    }
-
-    this.gameState.diamanten -= upgrade.cost;
-    this.gameState.diamondShopPurchases[id] = currentCount + 1;
-    if (upgrade.type === "auto_diamond_mine") {
-      this.gameState.autoDiamondMineUnlocked = true;
-    }
-    this.applyAllBoni();
-    this.updateUI();
-    this.mineSystem.renderDiamondMineContent();
-    this.saveSystem.save();
+    return this.mineSystem.buyDiamondShopUpgrade(id);
   }
 
   checkAchievements() {
@@ -793,107 +744,11 @@ class SmileyGame {
   // ================================================================================================================
 
   renderMuseum(targetContainer = null) {
-    // 1. Container finden (Entweder übergeben oder per ID suchen)
-    const container = targetContainer || document.getElementById("museum_grid");
-
-    if (!container) {
-      console.error("❌ Museum-Container nicht gefunden!");
-      return;
-    }
-
-    // 2. Sicherheits-Check: Gibt es die Liste der gesammelten Items überhaupt?
-    // Falls nicht (neues Spiel), erstellen wir sie leer, damit kein Fehler kommt.
-    if (!this.gameState.collectedArtifacts) {
-      this.gameState.collectedArtifacts = [];
-    }
-
-    container.innerHTML = "";
-
-    // Grid-Styling sicherstellen (falls CSS fehlt)
-    container.style.display = "grid";
-    container.style.gridTemplateColumns =
-      "repeat(auto-fill, minmax(180px, 1fr))";
-    container.style.gap = "15px";
-    container.style.padding = "10px";
-
-    // Header Text
-    const header = document.createElement("div");
-    header.style.gridColumn = "1 / -1";
-    header.style.textAlign = "center";
-    header.style.color = "#aaa";
-    header.style.marginBottom = "10px";
-    header.style.background = "rgba(255,255,255,0.05)";
-    header.style.padding = "10px";
-    header.style.borderRadius = "8px";
-    header.innerHTML =
-      "<p>Sammle Artefakte in der Mine, um globale Boni freizuschalten.</p>";
-    container.appendChild(header);
-
-    // 3. Karten rendern
-    this.artifactsData.forEach((art) => {
-      const isOwned = this.gameState.collectedArtifacts.includes(art.id);
-
-      const card = document.createElement("div");
-      card.className = `artifact-card ${isOwned ? "owned" : "missing"}`;
-
-      // Inline Styles als Fallback, falls CSS noch nicht greift
-      card.style.position = "relative";
-      card.style.padding = "15px";
-      card.style.borderRadius = "10px";
-      card.style.textAlign = "center";
-      card.style.border = isOwned ? "1px solid #FFD700" : "1px solid #444";
-      card.style.background = isOwned
-        ? "rgba(255, 215, 0, 0.05)"
-        : "rgba(255, 255, 255, 0.02)";
-      if (!isOwned) card.style.opacity = "0.7";
-
-      // Icons
-      const icons = {
-        art_coin: "🪙",
-        art_fossil: "🐚",
-        art_compass: "🧭",
-        art_pickaxe: "⛏️",
-        art_crystal: "🔮",
-        art_crown: "👑",
-      };
-      const displayIcon = icons[art.id] || "🏺";
-
-      const rarityStars = {
-        common: "⭐",
-        rare: "⭐⭐",
-        epic: "⭐⭐⭐",
-        legendary: "🌟🌟🌟",
-      };
-
-      card.innerHTML = `
-                <div style="font-size: 3rem; margin-bottom: 10px; filter: ${isOwned ? "drop-shadow(0 0 5px gold)" : "grayscale(1)"};">
-                    ${isOwned ? displayIcon : "❓"}
-                </div>
-                <div style="font-weight:bold; color:${isOwned ? "#fff" : "#777"}; margin-bottom:5px;">
-                    ${isOwned ? art.name : "???"}
-                </div>
-                <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 5px;">
-                    ${rarityStars[art.rarity]}
-                </div>
-                <div style="font-size: 0.75rem; color: ${isOwned ? "#4CAF50" : "#555"}; min-height: 35px; display:flex; align-items:center; justify-content:center;">
-                    ${isOwned ? art.desc : "Noch nicht entdeckt"}
-                </div>
-            `;
-      container.appendChild(card);
-    });
+    return this.mineSystem.renderMuseum(targetContainer);
   }
 
-  // Helfer für Icons (kannst du in deine getTileSymbol Logik integrieren)
   getArtifactIcon(id) {
-    const icons = {
-      art_coin: "🪙",
-      art_fossil: "🐚",
-      art_compass: "🧭",
-      art_pickaxe: "⛏️",
-      art_crystal: "🔮",
-      art_crown: "👑",
-    };
-    return icons[id] || "🏺";
+    return this.mineSystem.getArtifactIcon(id);
   }
 
   updateUI() {
@@ -1059,57 +914,7 @@ class SmileyGame {
   }
 
   renderSkillUI() {
-    // Definition der Texte und Icons für jeden Skill
-    const skillDetails = {
-      frenzy: { name: "Klick-Wut", desc: "x5 Klick-Stärke (15s)", icon: "🔥" },
-      overdrive: { name: "Overdrive", desc: "x2 Produktion (30s)", icon: "⚡" },
-      critStorm: {
-        name: "Krit-Sturm",
-        desc: "100% Krit-Chance (10s)",
-        icon: "🎯",
-      },
-      goldRush: { name: "Goldrausch", desc: "+15 Min. Produktion", icon: "💰" },
-      diamondPulse: {
-        name: "Diamant-Puls",
-        desc: "Sofortige Diamanten",
-        icon: "💎",
-      },
-      efficiency: {
-        name: "Effizienz",
-        desc: "-25% Gebäudekosten (45s)",
-        icon: "📉",
-      },
-      shards: { name: "Splitter", desc: "Klicks ernten SPS (20s)", icon: "♦️" },
-      hyperMinute: {
-        name: "Hyper-Zeit",
-        desc: "x5 Produktion (60s)",
-        icon: "🚀",
-      },
-    };
-
-    // Wir gehen alle Skills durch und bauen das HTML der Buttons neu auf
-    Object.keys(skillDetails).forEach((key) => {
-      const btn = document.getElementById(`btn-skill-${key}`);
-      if (btn) {
-        const info = skillDetails[key];
-
-        // Wir setzen den HTML-Inhalt neu, behalten aber die IDs für Timer und Cooldown bei!
-        btn.innerHTML = `
-                    <div style="font-size:1.8em; margin-bottom:2px;">${info.icon}</div>
-                    <div style="font-weight:bold; font-size:0.9em; margin-bottom:2px; color:#fff;">${info.name}</div>
-                    <div style="font-size:0.7em; color:#aaa; margin-bottom:5px; min-height:2.4em; line-height:1.2;">${info.desc}</div>
-                    
-                    <div id="timer-${key}" style="font-weight:bold; color:#4CAF50; font-size:0.9em;">BEREIT</div>
-                    
-                    <div style="position:absolute; bottom:0; left:0; width:100%; height:4px; background:rgba(0,0,0,0.5);">
-                        <div id="cooldown-${key}" style="width:0%; height:100%; background:#fff; transition: width 0.1s linear;"></div>
-                    </div>
-                `;
-
-        // Tooltip für Details
-        btn.title = `${info.name}: ${info.desc}\nCooldown: ${this.gameState.skills[key].cooldownTime / 1000} Sekunden`;
-      }
-    });
+    return this.prestigeSystem.renderSkillUI();
   }
 
   showNotification(message, type = "info") {
@@ -1143,42 +948,7 @@ class SmileyGame {
   }
 
   showSkillTooltip(upgrade, e) {
-    const tooltip = this.getById("prestige-tooltip-modal");
-    if (!tooltip) return;
-    const isPurchased = this.gameState.prestigeUpgradeStatus[upgrade.id];
-    const reqs = upgrade.requirements || [];
-    const requirementsMet =
-      reqs.length === 0 ||
-      reqs.every((reqId) => this.gameState.prestigeUpgradeStatus[reqId]);
-
-    let statusHtml = "";
-    if (isPurchased) {
-      statusHtml = `<p style="color:#4CAF50; font-weight:bold; margin-top:5px;">✅ Bereits gekauft</p>`;
-    } else if (!requirementsMet) {
-      statusHtml = `<p style="color:#f44336; margin-top:5px;">🔒 Gesperrt (Voraussetzung fehlt)</p>`;
-    } else {
-      const canAfford =
-        (this.gameState.prestige_punkte_verfügbar || 0) >= upgrade.cost;
-      const costColor = canAfford ? "#4CAF50" : "#f44336";
-      statusHtml = `<p style="color:#aaa; margin-top:5px;">Kosten: <span style="color:${costColor}; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte</p>`;
-    }
-
-    tooltip.innerHTML = `
-            <h4 style="margin:0 0 5px 0; color:#FFD700; border-bottom:1px solid #555; padding-bottom:5px;">${upgrade.name}</h4>
-            <p style="margin:5px 0; font-size:0.9em; color:#ddd;">${upgrade.description}</p>
-            ${statusHtml}
-        `;
-    tooltip.style.display = "block";
-    const rect = tooltip.getBoundingClientRect();
-    const tooltipWidth = rect.width || 300;
-    const tooltipHeight = rect.height || 150;
-    let x = e.clientX + 20;
-    let y = e.clientY + 20;
-    if (x + tooltipWidth > window.innerWidth) x = e.clientX - tooltipWidth - 10;
-    if (y + tooltipHeight > window.innerHeight)
-      y = e.clientY - tooltipHeight - 10;
-    tooltip.style.left = x + "px";
-    tooltip.style.top = y + "px";
+    return this.prestigeSystem.showSkillTooltip(upgrade, e);
   }
 
   updatePetButtons() {
@@ -1186,20 +956,11 @@ class SmileyGame {
   }
 
   updateDiamondMineStatus() {
-    const mineUpgradePurchased = this.gameState.diamondMineUnlocked;
-    const mineButton = this.getById("open_diamond_mine_button");
-    if (mineButton) {
-      mineButton.style.display = mineUpgradePurchased ? "block" : "none";
-    }
-    if (mineUpgradePurchased) {
-      this.renderDiamondMineContent();
-    }
+    return this.mineSystem.updateDiamondMineStatus();
   }
 
   updateGuildsButton() {
-    const button = this.getById("open_guilds_button");
-    if (!button) return;
-    button.style.display = this.gameState.guildsUnlocked ? "block" : "none";
+    return this.guildSystem.updateGuildsButton();
   }
 
   showClickEffect(event, amount, type = "normal") {
@@ -1341,317 +1102,31 @@ class SmileyGame {
   // ================================================================================================================
 
   renderPrestigeTree() {
-    const container = this.getById("prestige-tree-container");
-    if (!container) return;
-
-    let world = this.getById("prestige-tree-world");
-    if (!world) {
-      world = document.createElement("div");
-      world.id = "prestige-tree-world";
-      container.appendChild(world);
-      this.treeX = container.clientWidth / 2;
-      this.treeY = container.clientHeight / 2;
-      this.treeZoom = this.treeZoom || 1.0;
-    }
-
-    world.style.transform = `translate(${this.treeX}px, ${this.treeY}px) scale(${this.treeZoom})`;
-    world.innerHTML = "";
-
-    const canvas = document.createElement("canvas");
-    canvas.id = "prestige-lines";
-    const CANVAS_SIZE = 4000;
-    canvas.width = CANVAS_SIZE;
-    canvas.height = CANVAS_SIZE;
-    canvas.style.position = "absolute";
-    canvas.style.left = `-${CANVAS_SIZE / 2}px`;
-    canvas.style.top = `-${CANVAS_SIZE / 2}px`;
-    canvas.style.pointerEvents = "none";
-    world.appendChild(canvas);
-
-    this.prestigeUpgrades.forEach((upgrade) => {
-      const node = document.createElement("div");
-      node.className = "skill-node";
-
-      // NEU: Größen-Zuweisung nach Kosten
-      if (upgrade.cost >= 25) {
-        node.classList.add("node-tier-god");
-      } else if (upgrade.cost >= 5) {
-        node.classList.add("node-tier-keystone");
-      } else {
-        node.classList.add("node-tier-travel");
-      }
-
-      const pixelX = upgrade.x;
-      const pixelY = upgrade.y;
-
-      node.style.left = pixelX + "px";
-      node.style.top = pixelY + "px";
-      if (upgrade.category) node.classList.add("node-" + upgrade.category);
-
-      const upgradeIndex = this.prestigeUpgrades.findIndex(
-        (u) => u.id === upgrade.id,
-      );
-      const isBought = this.gameState.prestigeUpgradeStatus[upgradeIndex];
-      const canBuy = this.canBuyPrestigeUpgrade(upgrade);
-
-      if (isBought) {
-        node.classList.add("purchased");
-        // Icon für kleine Nodes weglassen, wenn gewünscht. Hier zeigen wir es.
-        node.innerHTML = this.getUpgradeIcon(upgrade.type);
-      } else if (canBuy) {
-        node.classList.add("available");
-        node.innerText = "+"; // Ein Plus sieht eleganter aus als ein Fragezeichen
-        node.onclick = (e) => {
-          e.stopPropagation();
-          this.tryBuyPrestigeUpgrade(upgrade);
-        };
-      } else {
-        node.classList.add("locked");
-        node.innerText = "🔒";
-      }
-
-      node.addEventListener("mouseenter", (e) => {
-        this.showPrestigeTooltip(e, upgrade, isBought, !canBuy && !isBought);
-      });
-      node.addEventListener("mouseleave", () => {
-        this.hidePrestigeTooltip();
-      });
-      world.appendChild(node);
-    });
-    setTimeout(() => this.drawPrestigeLines(), 50);
+    return this.prestigeSystem.renderPrestigeTree();
   }
 
   setupSkillTreeControls() {
-    const container = this.getById("prestige-tree-container");
-    if (!container) return;
-    this.treeX = container.clientWidth / 2;
-    this.treeY = container.clientHeight / 2;
-    this.treeZoom = 1.0; // NEU: Start-Zoom
-    this.isDragging = false;
-    this.startX = 0;
-    this.startY = 0;
-
-    container.addEventListener("mousedown", (e) => {
-      this.isDragging = true;
-      this.startX = e.clientX - this.treeX;
-      this.startY = e.clientY - this.treeY;
-      container.style.cursor = "grabbing";
-    });
-
-    window.addEventListener("mouseup", () => {
-      this.isDragging = false;
-      if (container) container.style.cursor = "grab";
-    });
-
-    window.addEventListener("mousemove", (e) => {
-      if (!this.isDragging) return;
-      e.preventDefault();
-      this.treeX = e.clientX - this.startX;
-      this.treeY = e.clientY - this.startY;
-      const world = this.getById("prestige-tree-world");
-      if (world) {
-        world.style.transform = `translate(${this.treeX}px, ${this.treeY}px) scale(${this.treeZoom})`;
-      }
-    });
-
-    // NEU: Mausrad Zoom-Logik
-    container.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const zoomSpeed = 0.1;
-      if (e.deltaY < 0) {
-        this.treeZoom += zoomSpeed; // Reinzoomen
-      } else {
-        this.treeZoom -= zoomSpeed; // Rauszoomen
-      }
-
-      // Limitieren, damit man sich nicht im Nichts verliert
-      this.treeZoom = Math.max(0.3, Math.min(this.treeZoom, 2.0));
-
-      const world = this.getById("prestige-tree-world");
-      if (world) {
-        world.style.transform = `translate(${this.treeX}px, ${this.treeY}px) scale(${this.treeZoom})`;
-      }
-    });
+    return this.prestigeSystem.setupSkillTreeControls();
   }
 
   drawPrestigeLines() {
-    const canvas = this.getById("prestige-lines");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-
-    // --- NEU: Hintergrund-Beschriftungen der Pfade ---
-    ctx.fillStyle = "rgba(255, 255, 255, 0.05)"; // Sehr transparentes Weiß
-    ctx.font = "bold 80px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // Die Texte an den entsprechenden Koordinaten platzieren
-    ctx.fillText("NORDEN: Pfad des Klickers", 0, -450);
-    ctx.fillText("OSTEN: Pfad der Industrie", 450, 0);
-    ctx.fillText("SÜDEN: Pfad der Synergie", 0, 450);
-    ctx.fillText("WESTEN: Pfad der Zeit", -450, 0);
-
-    ctx.font = "bold 120px Arial";
-    ctx.fillStyle = "rgba(224, 64, 251, 0.03)"; // Sehr transparentes Lila für Götter-Ring
-    ctx.fillText("A S T R A L E R   R I N G", 0, -800);
-    ctx.fillText("A S T R A L E R   R I N G", 0, 800);
-    // --------------------------------------------------
-
-    ctx.lineCap = "round";
-
-    this.prestigeUpgrades.forEach((upgrade) => {
-      const reqs = upgrade.requirements || upgrade.parents || [];
-
-      if (reqs.length > 0) {
-        const targetX = upgrade.x;
-        const targetY = upgrade.y;
-
-        reqs.forEach((parentId) => {
-          const parentUpgrade = this.prestigeUpgrades.find(
-            (u) => u.id === parentId,
-          );
-          if (parentUpgrade) {
-            const startX = parentUpgrade.x;
-            const startY = parentUpgrade.y;
-            const uIndex = this.prestigeUpgrades.findIndex(
-              (u) => u.id === upgrade.id,
-            );
-            const pIndex = this.prestigeUpgrades.findIndex(
-              (u) => u.id === parentId,
-            );
-
-            const isTargetBought =
-              this.gameState.prestigeUpgradeStatus[uIndex] || false;
-            const isParentBought =
-              this.gameState.prestigeUpgradeStatus[pIndex] || false;
-
-            ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.lineTo(targetX, targetY);
-
-            if (isTargetBought && isParentBought) {
-              ctx.strokeStyle = "#009ffd";
-              ctx.lineWidth = 4;
-            } else if (isParentBought) {
-              ctx.strokeStyle = "#FFD700";
-              ctx.lineWidth = 2;
-            } else {
-              ctx.strokeStyle = "#333";
-              ctx.lineWidth = 1;
-            }
-            ctx.stroke();
-          }
-        });
-      }
-    });
-    ctx.restore();
+    return this.prestigeSystem.drawPrestigeLines();
   }
 
   getUpgradeIcon(type) {
-    switch (type) {
-      case "click_mult":
-      case "click_static":
-        return "👆"; // Klick
-      case "sps_mult":
-      case "sps_static":
-        return "⚡"; // Energie/SPS
-      case "cost_reduction_buildings":
-      case "cost_reduction_global":
-        return "📉"; // Rabatt
-      case "global_god_mode":
-        return "🌟"; // Gott
-      case "unlock_pets":
-        return "🐾";
-      case "unlock_mine":
-        return "💎";
-      case "unlock_guilds":
-        return "🏰";
-      case "crit_chance":
-        return "🎯";
-      case "offline_boost":
-        return "💤";
-      default:
-        return "⚙️"; // Standard Zahnrad
-    }
+    return this.prestigeSystem.getUpgradeIcon(type);
   }
 
   showPrestigeTooltip(e, upgrade, isBought, isLocked) {
-    const tooltip = this.getById("prestige-tooltip-modal");
-    if (!tooltip) return;
-    const statusText = isBought
-      ? "✅ Gekauft"
-      : isLocked
-        ? "🔒 Gesperrt (Voraussetzung fehlt!)"
-        : "Klicken zum Kaufen";
-    const colorTitle = isBought ? "#4CAF50" : isLocked ? "#777" : "#FFD700";
-
-    tooltip.innerHTML = `
-            <h4 style="color:${colorTitle}; margin:0 0 5px 0;">${upgrade.name}</h4>
-            <p style="font-size:0.9em; margin:0 0 10px 0; color:#ddd;">${upgrade.description}</p>
-            <div style="border-top:1px solid #444; padding-top:5px; font-size:0.85em;">
-                <p style="margin:0;">Kosten: <span style="color:#FFD700; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte</p>
-                <p style="margin:0; color:${isBought ? "#4CAF50" : isLocked ? "#f44336" : "#aaa"}">${statusText}</p>
-            </div>
-        `;
-    tooltip.style.display = "block";
-    const rect = tooltip.getBoundingClientRect();
-    const offset = 15;
-    let left = e.clientX + offset;
-    let top = e.clientY + offset;
-    if (left + rect.width > window.innerWidth)
-      left = e.clientX - rect.width - offset;
-    if (top + rect.height > window.innerHeight)
-      top = e.clientY - rect.height - offset;
-    tooltip.style.left = left + "px";
-    tooltip.style.top = top + "px";
+    return this.prestigeSystem.showPrestigeTooltip(e, upgrade, isBought, isLocked);
   }
 
   hidePrestigeTooltip() {
-    const tooltip = this.getById("prestige-tooltip-modal");
-    if (tooltip) tooltip.style.display = "none";
+    return this.prestigeSystem.hidePrestigeTooltip();
   }
 
   buyPrestigeUpgrade(id) {
-    if (!this.gameState.prestigeUpgrades) this.gameState.prestigeUpgrades = [];
-    if (this.gameState.prestigeUpgrades.includes(id)) return;
-    const upgrade = prestigeUpgrades.find((u) => u.id === id);
-    if (!upgrade) return;
-
-    if (upgrade.requirements && upgrade.requirements.length > 0) {
-      const allMet = upgrade.requirements.every((reqId) =>
-        this.gameState.prestigeUpgrades.includes(reqId),
-      );
-      if (!allMet) {
-        this.showNotification(
-          "🔒 Du musst erst das vorherige Upgrade kaufen!",
-          "error",
-        );
-        return;
-      }
-    }
-
-    if (this.gameState.prestigeCurrency >= upgrade.cost) {
-      this.gameState.prestigeCurrency -= upgrade.cost;
-      this.gameState.prestigeUpgrades.push(id);
-      if (upgrade.type === "unlock_pets")
-        this.showNotification("🐶 Pet Shop freigeschaltet!", "success");
-      if (upgrade.type === "unlock_mine")
-        this.showNotification("💎 Mine freigeschaltet!", "success");
-      if (upgrade.type === "unlock_guilds")
-        this.showNotification("⚔️ Gilden freigeschaltet!", "success");
-
-      this.checkFeatureUnlocks();
-      this.applyAllBoni();
-      this.showNotification(`✅ Upgrade gekauft: ${upgrade.name}`, "success");
-      this.saveSystem.save();
-      this.renderPrestigeTree();
-      this.updateUI();
-    } else {
-      this.showNotification("❌ Nicht genug Prestige-Punkte!", "error");
-    }
+    return this.prestigeSystem.buyPrestigeUpgrade(id);
   }
 
   checkFeatureUnlocks() {
@@ -1691,67 +1166,7 @@ class SmileyGame {
   }
 
   createPrestigeUpgradeElements() {
-    const container = this.getById("prestige-tree-container");
-    const infoContainer = this.getById("info_prestige_container");
-    const CONTAINER_WIDTH = 600;
-    const centerX = CONTAINER_WIDTH / 2;
-    const nodeOffset = 20;
-    const containers = [];
-    if (container) containers.push({ element: container, isInfo: false });
-    if (infoContainer)
-      containers.push({ element: infoContainer, isInfo: true });
-
-    containers.forEach(({ element, isInfo }) => {
-      if (!element) return;
-      element.innerHTML = "";
-      element.style.position = "relative";
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.id = isInfo ? "prestige-lines-info" : "prestige-lines";
-      svg.setAttribute("width", "100%");
-      svg.setAttribute("height", "100%");
-      svg.style.position = "absolute";
-      svg.style.top = "0";
-      svg.style.left = "0";
-      element.appendChild(svg);
-
-      prestigeUpgrades.forEach((upgrade) => {
-        const upgradeDiv = document.createElement("div");
-        upgradeDiv.className = `prestige-node ${isInfo ? "info-node" : ""}`;
-        upgradeDiv.dataset.id = upgrade.id;
-        upgradeDiv.style.left = `calc(50% + ${upgrade.x}px)`;
-        upgradeDiv.style.top = `${upgrade.y}px`;
-        upgradeDiv.dataset.description = upgrade.description;
-        upgradeDiv.dataset.cost = this.utils.formatNumber(upgrade.cost);
-        const buyButtonHtml = isInfo
-          ? ""
-          : `<button class="prestige-buy-button" data-id="${upgrade.id}" style="display:none;"></button>`;
-        upgradeDiv.innerHTML = `<div class="node-icon"></div>${buyButtonHtml}`;
-        element.appendChild(upgradeDiv);
-
-        if (upgrade.requirements) {
-          upgrade.requirements.forEach((reqId) => {
-            const reqUpgrade = prestigeUpgrades.find((u) => u.id === reqId);
-            if (reqUpgrade) {
-              const line = document.createElementNS(
-                "http://www.w3.org/2000/svg",
-                "line",
-              );
-              line.setAttribute("x1", `${reqUpgrade.x + centerX + nodeOffset}`);
-              line.setAttribute("y1", `${reqUpgrade.y + nodeOffset}`);
-              line.setAttribute("x2", `${upgrade.x + centerX + nodeOffset}`);
-              line.setAttribute("y2", `${upgrade.y + nodeOffset}`);
-              line.setAttribute("stroke", "#009ffd");
-              line.setAttribute("stroke-width", "3");
-              line.setAttribute("class", "prestige-line");
-              line.dataset.from = reqId;
-              line.dataset.to = upgrade.id;
-              svg.appendChild(line);
-            }
-          });
-        }
-      });
-      if (isInfo) this.createPrestigeInfoList();
-    });
+    return this.prestigeSystem.createPrestigeUpgradeElements();
   }
 
   // ================================================================================================================
@@ -1759,30 +1174,7 @@ class SmileyGame {
   // ================================================================================================================
 
   openPrestigeConfirmModal() {
-    const pointsToGain = this.calculatePrestigeGain();
-
-    if (pointsToGain <= 0) {
-      this.showNotification("Nicht genug Smileys für Prestige!", "error");
-      return;
-    }
-
-    // Modal-Text aktualisieren
-    const lifetimeDisplay = document.getElementById(
-      "prestige-lifetime-display",
-    );
-    const gainDisplay = document.getElementById("prestige-gain-display");
-
-    if (lifetimeDisplay) {
-      lifetimeDisplay.textContent = this.utils.formatNumber(
-        this.gameState.gesammelte_smileys,
-      );
-    }
-    if (gainDisplay) {
-      gainDisplay.textContent = this.utils.formatNumber(pointsToGain);
-    }
-
-    // Modal öffnen
-    this.openModal("prestige-modal");
+    return this.prestigeSystem.openPrestigeConfirmModal();
   }
 
   setupMainEventListeners() {
@@ -2073,109 +1465,15 @@ class SmileyGame {
   }
 
   setupPrestigeButtons() {
-    // OHNE DOMContentLoaded, weil constructor schon nach DOM-Load läuft
-    const resetBtn = document.getElementById("prestige_reset_button");
-    console.log("prestige_reset_button gefunden:", resetBtn);
-
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        console.log("Prestige Button geklickt!");
-        this.zeigePrestigeDetails();
-      });
-    } else {
-      console.error("prestige_reset_button NICHT gefunden!");
-    }
-
-    // Skill-Tree Button
-    const skillTreeBtn = document.getElementById("open_skill_tree_button");
-    if (skillTreeBtn) {
-      skillTreeBtn.addEventListener("click", () => {
-        this.closeModal("prestige-shop-modal");
-        this.openModal("skill_tree_modal");
-        this.renderPrestigeTree();
-      });
-    }
-
-    // Bestätigungs-Buttons im Prestige-Modal
-    const confirmBtn = document.getElementById("btn-do-prestige");
-    if (confirmBtn) {
-      confirmBtn.addEventListener("click", () => {
-        this.prestigeReset();
-        this.closeModal("prestige-modal");
-      });
-    }
-
-    const cancelBtn = document.getElementById("btn-cancel-prestige");
-    if (cancelBtn) {
-      cancelBtn.addEventListener("click", () => {
-        this.closeModal("prestige-modal");
-      });
-    }
-
-    // Respec Button
-    const resetPrestigeUpgradesButton = document.getElementById(
-      "reset_prestige_upgrades_button",
-    );
-    if (resetPrestigeUpgradesButton) {
-      resetPrestigeUpgradesButton.addEventListener("click", () => {
-        if (
-          confirm(
-            "Möchtest du wirklich alle investierten Punkte zurücksetzen? Du erhältst die Punkte zurück.",
-          )
-        ) {
-          this.respecPrestigeUpgrades();
-        }
-      });
-    }
+    return this.prestigeSystem.setupPrestigeButtons();
   }
 
   respecPrestigeUpgrades() {
-    let refundedPoints = 0;
-    this.gameState.prestigeUpgradeStatus.forEach((bought, id) => {
-      if (bought) {
-        const upgrade = prestigeUpgrades.find((u) => u.id === id);
-        if (upgrade) {
-          refundedPoints += upgrade.cost;
-        }
-      }
-    });
-
-    if (refundedPoints > 0) {
-      if (
-        !confirm(
-          "Möchtest du wirklich alle investierten Prestige-Punkte zurücksetzen?",
-        )
-      ) {
-        return;
-      }
-      this.gameState.activePet = null;
-      this.gameState.prestige_punkte_verfügbar += refundedPoints;
-      this.gameState.prestigeUpgradeStatus.fill(false);
-      this.applyAllBoni();
-      this.saveSystem.save();
-      this.updatePrestigeUI();
-      this.renderPrestigeTree();
-      this.updateUI();
-      this.showNotification(
-        `Reset erfolgreich! ${refundedPoints} Punkte erstattet.`,
-        "success",
-      );
-    } else {
-      this.showNotification("Du hast noch keine Punkte investiert.", "info");
-    }
+    return this.prestigeSystem.respecPrestigeUpgrades();
   }
 
   setupInfoPageEventListeners() {
-    // Veraltete Listener entfernt.
-    // Das Wiki wird jetzt über openWiki() gesteuert.
-    console.log("ℹ️ Info-System auf Smileypedia umgestellt.");
-
-    // Listener für das Museum (falls noch nötig)
-    const museumModal = this.getById("museum_modal");
-    const closeMuseumBtn = this.getById("close_museum_button");
-    if (closeMuseumBtn && museumModal) {
-      closeMuseumBtn.onclick = () => (museumModal.style.display = "none");
-    }
+    return this.wikiSystem.setupInfoPageEventListeners();
   }
 
   setupSettingsModalListeners() {
@@ -2439,128 +1737,11 @@ class SmileyGame {
   // ================================================================================================================
 
   createBuildingInfoElements() {
-    const container = this.getById("info_buildings_container");
-    if (!container) return;
-
-    container.innerHTML = "";
-    container.className = "info-grid";
-
-    // Wir nutzen die Standard-Liste
-    const allBuildings = buildingsData;
-    const globalMulti = this.gameState.globalerPrestigeMultiplikator;
-
-    allBuildings.forEach((building, index) => {
-      const item = document.createElement("div");
-      item.className = "info-upgrade-item";
-
-      // Icon & Besitz abrufen
-      const icon = this.getBuildingIcon(index);
-      const count = this.gameState.buildingCounts[index] || 0;
-
-      // Werte berechnen
-      const baseSPSPerUnit = building.baseSPS * (building.prestigeMulti || 1);
-      const scaledSPSPerUnit = baseSPSPerUnit * globalMulti;
-      const totalSPSFromBuilding = scaledSPSPerUnit * count;
-
-      // Layout analog zum Hauptmenü, aber mit mehr Details
-      item.innerHTML = `
-                <div style="display:flex; align-items:center; gap:15px; margin-bottom:10px;">
-                    <div style="font-size: 2.5rem; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); min-width: 50px; text-align:center;">
-                        ${icon}
-                    </div>
-                    <div style="flex:1;">
-                        <h4 style="margin:0; font-size:1.1rem; color:var(--color-accent-blue);">${building.name}</h4>
-                        <div style="font-size:0.85em; color:#FFD700; margin-top:2px;">
-                            Im Besitz: <strong>${this.utils.formatNumber(count)}</strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="font-size:0.85em; color:#ccc; border-top:1px solid #444; padding-top:8px; margin-top:5px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                        <span style="color:#888;">Basis SPS:</span>
-                        <span>${this.utils.formatNumber(baseSPSPerUnit)}</span>
-                    </div>
-                     <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                        <span>Aktuell (Buffed):</span>
-                        <span style="color:#fff; font-weight:bold;">${this.utils.formatNumber(scaledSPSPerUnit)}</span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; border-top:1px dashed #555; padding-top:4px; margin-top:4px; color:#4CAF50;">
-                        <span>Gesamt-Ertrag:</span>
-                        <strong>${this.utils.formatNumber(totalSPSFromBuilding)} SPS</strong>
-                    </div>
-                </div>
-            `;
-      container.appendChild(item);
-    });
+    return this.wikiSystem.createBuildingInfoElements();
   }
 
   createInfoGlobalUpgradeElements() {
-    const container = this.getById("info_global_upgrades_container");
-    if (!container) return;
-
-    container.innerHTML = "";
-    container.className = "info-grid";
-
-    globalUpgrades.forEach((u) => {
-      const bought = this.gameState.researchStatus[u.id];
-
-      // 1. Passendes Icon holen
-      let icon = this.getUpgradeIcon(u.type);
-
-      // 2. Name Fallback (Falls in data.js kein Name steht)
-      let name = u.name;
-      if (!name || name === "Unbekanntes Upgrade") {
-        // Versuch, einen Namen aus der Beschreibung zu erraten oder generisch zu benennen
-        if (u.type.includes("click")) name = "Klick-Booster";
-        else if (u.type.includes("sps")) name = "Produktions-Boost";
-        else name = "Technologie";
-      }
-
-      // 3. Karte erstellen
-      const item = document.createElement("div");
-      item.className = `info-upgrade-item ${bought ? "purchased" : "locked"}`;
-
-      // Styling für Status
-      const statusColor = bought ? "#4CAF50" : "#ff5252";
-      const statusText = bought ? "ERFORSCHT" : "OFFEN";
-
-      if (bought) {
-        item.style.borderColor = "#4CAF50";
-        item.style.background = "rgba(76, 175, 80, 0.05)";
-      } else {
-        item.style.borderColor = "#555";
-        item.style.opacity = "0.8";
-      }
-
-      item.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
-                    <div style="font-size:2em;">${icon}</div>
-                    <div style="font-size:0.7em; font-weight:bold; color:${statusColor}; border:1px solid ${statusColor}; padding:2px 6px; border-radius:4px;">
-                        ${statusText}
-                    </div>
-                </div>
-                
-                <h4 style="margin:0 0 5px 0; font-size:1rem; color:#fff; min-height:1.2em;">
-                    ${name}
-                </h4>
-                
-                <p style="font-size:0.85em; color:#ccc; min-height:40px; margin-bottom:10px;">
-                    ${u.description}
-                </p>
-                
-                ${
-                  !bought
-                    ? `
-                <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:8px; font-size:0.9em; color:#FFD700; display:flex; justify-content:space-between;">
-                    <span>Kosten:</span>
-                    <strong>${this.utils.formatNumber(this.getGlobalUpgradeCost(u))}</strong>
-                </div>`
-                    : ""
-                }
-            `;
-      container.appendChild(item);
-    });
+    return this.wikiSystem.createInfoGlobalUpgradeElements();
   }
 
   createInfoPetsElements() {
@@ -2568,216 +1749,18 @@ class SmileyGame {
   }
 
   createInfoAchievementElements() {
-    const container = this.getById("info_achievements_container");
-    if (!container) return;
-
-    container.innerHTML = "";
-    container.className = "info-grid"; // <--- WICHTIG
-
-    achievementsData.forEach((a, i) => {
-      const unlocked = this.gameState.achievementsUnlocked[i];
-      const item = document.createElement("div");
-      item.className = `info-upgrade-item ${unlocked ? "purchased" : "locked"}`;
-      if (!unlocked) item.style.opacity = "0.5";
-
-      item.innerHTML = `
-                <h4 style="color:${unlocked ? "#FFD700" : "#888"}">${unlocked ? "🏆" : "🔒"} ${a.name}</h4>
-                <p>${a.description}</p>
-                ${unlocked ? '<span style="color:#4CAF50; font-size:0.8em">Freigeschaltet!</span>' : ""}
-            `;
-      container.appendChild(item);
-    });
+    return this.wikiSystem.createInfoAchievementElements();
   }
   createPrestigeInfoList() {
-    const container = this.getById("info_prestige_container");
-    if (!container) return;
-    container.className = "info-grid";
-    container.innerHTML = "";
-    prestigeUpgrades.forEach((upgrade) => {
-      const isPurchased = this.gameState.prestigeUpgradeStatus[upgrade.id];
-      let icon = "★";
-      if (upgrade.type === "unlock_pets") icon = "🐾";
-      if (upgrade.type === "unlock_mine") icon = "💎";
-      if (upgrade.type === "unlock_guilds") icon = "⚔️";
-      if (upgrade.type === "click_mult") icon = "👆";
-      if (upgrade.type === "sps_mult") icon = "⚡";
-
-      const item = document.createElement("div");
-      item.className = `info-upgrade-item ${isPurchased ? "bought-upgrade" : ""}`;
-      if (!isPurchased) {
-        item.style.borderColor = "#555";
-        item.style.opacity = "0.9";
-      }
-      item.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-                    <h3 style="margin:0; font-size:1.1rem; color:${isPurchased ? "#fff" : "#aaa"};">
-                        ${icon} ${upgrade.name}
-                    </h3>
-                    ${isPurchased ? '<span style="color:#4CAF50;">✔ Gekauft</span>' : ""}
-                </div>
-                <p style="min-height:40px;">${upgrade.description}</p>
-                <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:5px; margin-top:5px; font-size:0.9em;">
-                    <strong>Kosten:</strong> <span style="color:#FFD700;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte
-                </div>
-            `;
-      container.appendChild(item);
-    });
+    return this.wikiSystem.createPrestigeInfoList();
   }
 
   createInfoStatsElements() {
-    const container = this.getById("info_stats_container");
-    if (!container) return;
-
-    container.innerHTML = "";
-    container.className = "info-grid"; // Grid Layout beibehalten
-
-    // --- BERECHNUNGEN (Bleiben gleich) ---
-    const prestige = this.calculatePrestigeEffects();
-    const globalRed = this.gameState.globalCostReduction || 0;
-    const guildRed = this.gameState.guildCostReduction || 0;
-    const prestigeRed = prestige.costReduction || 0;
-    let petBuildingRed = 0;
-    let petUpgradeRed = 0;
-    let activePetName = "Keins";
-
-    if (this.gameState.activePet) {
-      const pet = petsData.find((p) => p.id === this.gameState.activePet);
-      if (pet) {
-        activePetName = pet.name;
-        const level = this.gameState.petLevels[pet.id] || 0;
-        const stats = this.calculatePetStat(pet, level);
-        if (pet.effectType === "cost_reduction_buildings")
-          petBuildingRed = stats.currentEffect;
-        if (pet.effectType === "cost_reduction_upgrades")
-          petUpgradeRed = stats.currentEffect;
-      }
-    }
-
-    const totalBuildingMult =
-      (1 - globalRed) *
-      (1 - guildRed) *
-      (1 - prestigeRed) *
-      (1 - petBuildingRed);
-    const totalUpgradeMult =
-      (1 - globalRed) *
-      (1 - guildRed) *
-      (1 - prestigeRed) *
-      (1 - petUpgradeRed);
-    const totalBuildingRed = (1 - totalBuildingMult) * 100;
-    const totalUpgradeRed = (1 - totalUpgradeMult) * 100;
-
-    const eff = this.gameState.prestigePointMultiplier || 0.05;
-    const points = this.gameState.gesamt_prestige_punkte || 0;
-    const multPoints = 1 + points * eff;
-    const resets = this.gameState.prestigeResets || 0;
-    const resetBonusVal = this.gameState.prestigeResetBonus || 0.01;
-    const multResets = 1 + resets * resetBonusVal;
-    const multGuild = 1 + (this.gameState.guildSPSMultiplier || 0);
-    let totalGlobal = this.gameState.globalerPrestigeMultiplikator || 1;
-
-    // Versuchen, den reinen Upgrade-Multiplikator zu isolieren
-    const divisor = multPoints * multResets * multGuild || 1;
-    const multUpgrades = totalGlobal / divisor;
-
-    const fmt = (val) => (val * 100).toFixed(1) + "%";
-    const xFmt = (val) => "x" + val.toFixed(2);
-
-    // --- LISTE DER STATS ---
-    const stats = [
-      {
-        label: "💰 Aktuelle Smileys",
-        value: this.utils.formatNumber(this.gameState.aktuelle_smileys),
-      },
-      {
-        label: "🏦 Lifetime Smileys",
-        value: this.utils.formatNumber(this.gameState.lifetime_smileys),
-      },
-      {
-        label: "💎 Diamanten",
-        value: this.utils.formatNumber(this.gameState.diamanten),
-      },
-      {
-        label: "⚡ Smileys pro Sekunde",
-        value: this.utils.formatNumber(this.gameState.totalSPS),
-        highlight: true,
-      },
-      {
-        label: "👆 Klick-Stärke",
-        value: this.utils.formatNumber(this.getClickStrength()),
-      },
-      {
-        label: "🔥 Kritische Treffer",
-        value: `${fmt(this.gameState.critChance)} Chance / ${this.gameState.critDamageMult}x Schaden`,
-      },
-      {
-        label: "📉 Gebäude-Rabatt",
-        value: totalBuildingRed.toFixed(2) + "%",
-        detail: `Prestige: ${fmt(prestigeRed)} | Gilde: ${fmt(guildRed)} | Shop: ${fmt(globalRed)} | Pet: ${fmt(petBuildingRed)}`,
-        highlight: totalBuildingRed > 0,
-      },
-      {
-        label: "📉 Upgrade-Rabatt",
-        value: totalUpgradeRed.toFixed(2) + "%",
-        detail: `Prestige: ${fmt(prestigeRed)} | Gilde: ${fmt(guildRed)} | Shop: ${fmt(globalRed)} | Pet: ${fmt(petUpgradeRed)}`,
-        highlight: totalUpgradeRed > 0,
-      },
-      {
-        label: "🚀 Produktions-Bonus",
-        value: xFmt(totalGlobal),
-        detail: `Punkte: ${xFmt(multPoints)} | Resets: ${xFmt(multResets)} | Upgrades: ${xFmt(multUpgrades)} | Gilde: ${xFmt(multGuild)}`,
-        highlight: true,
-      },
-      {
-        label: "🌟 Prestige Effizienz",
-        value: fmt(eff),
-        detail: `Bonus pro Prestige-Punkt (Basis + Upgrades)`,
-      },
-      { label: "🏆 Prestige Resets", value: this.gameState.prestigeResets },
-      { label: "🐶 Aktives Pet", value: activePetName },
-    ];
-
-    // --- RENDERING ---
-    stats.forEach((stat) => {
-      const item = document.createElement("div");
-      item.className = "info-upgrade-item";
-      if (stat.highlight) item.style.borderColor = "#009ffd";
-
-      let html = `
-                <h4 style="margin:0 0 5px 0; color:#aaa; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">
-                    ${stat.label}
-                </h4>
-                <div style="font-size:1.3rem; font-weight:bold; color:${stat.highlight ? "#009ffd" : "#fff"};">
-                    ${stat.value}
-                </div>
-            `;
-      if (stat.detail) {
-        html += `<div style="font-size:0.75rem; color:#888; margin-top:3px;">${stat.detail}</div>`;
-      }
-      item.innerHTML = html;
-      container.appendChild(item);
-    });
-
-    // HIER WURDE DER TEIL MIT DEN BALKEN ENTFERNT
+    return this.wikiSystem.createInfoStatsElements();
   }
 
   getAchievementBonusText(bonus) {
-    switch (bonus.type) {
-      case "sps_mult":
-        return `+${bonus.value * 100}% SPS`;
-      case "click_mult":
-        return `+${bonus.value * 100}% Klickkraft`;
-      case "global_mult":
-        return `+${bonus.value * 100}% auf Alles`;
-      case "prestige_efficiency":
-        return `+${bonus.value * 100}% Prestige-Effekt`;
-      // 👇 DAS HIER IST NEU 👇
-      case "mine_boost":
-        return `+${bonus.value * 100}% Minen-Ertrag`;
-      case "cost_reduction_global":
-        return `-${bonus.value * 100}% Kosten`;
-      default:
-        return "Permanenter Bonus";
-    }
+    return this.wikiSystem.getAchievementBonusText(bonus);
   }
 
   switchView(viewName) {
@@ -2842,35 +1825,7 @@ class SmileyGame {
     }
   }
   updatePrestigeUIView() {
-    const prestigeAvailable = this.getById("prestige_punkte_verfügbar");
-    const prestigeTotal = this.getById("gesamt_prestige_punkte");
-    const currentSmileys = this.getById("aktuelle_smileys_prestige");
-    const nextPoint = this.getById("next_prestige_point");
-    const multiDisplay = this.getById("prestige_view_multi");
-
-    if (prestigeAvailable)
-      prestigeAvailable.innerText = this.utils.formatNumber(
-        this.gameState.prestige_punkte_verfügbar || 0,
-      );
-    if (prestigeTotal)
-      prestigeTotal.innerText = this.utils.formatNumber(
-        this.gameState.gesamt_prestige_punkte || 0,
-      );
-    if (currentSmileys)
-      currentSmileys.innerText = this.utils.formatNumber(
-        this.gameState.lifetime_smileys || 0,
-      );
-    if (multiDisplay)
-      multiDisplay.innerText = `x${this.gameState.globalerPrestigeMultiplikator.toFixed(2)}`;
-
-    const pointsToGain = this.calculatePrestigeGain();
-    const currentTotalLevel =
-      (this.gameState.gesamt_prestige_punkte || 0) + pointsToGain;
-    const nextLevel = currentTotalLevel + 1;
-    const nextPointRequirement = Math.pow(nextLevel, 3) * 100000;
-
-    if (nextPoint)
-      nextPoint.innerText = this.utils.formatNumber(nextPointRequirement);
+    return this.prestigeSystem.updatePrestigeUIView();
   }
 
   // =========================================================

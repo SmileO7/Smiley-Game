@@ -1578,4 +1578,6 @@ export class GuildSystem {
     if (!button) return;
     button.style.display = this.game.gameState.guildsUnlocked ? "block" : "none";
   }
+
+
 }

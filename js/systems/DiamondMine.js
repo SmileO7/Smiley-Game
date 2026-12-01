@@ -1020,4 +1020,26 @@ export class DiamondMine {
       this.renderDiamondMineContent();
     }
   }
+
+  buyDiamondShopUpgrade(id) {
+    const upgrade = diamondShopUpgrades.find((u) => u.id === id);
+    if (!upgrade) return;
+    const currentCount = this.game.gameState.diamondShopPurchases[id] || 0;
+    if (upgrade.maxPurchases && currentCount >= upgrade.maxPurchases) return;
+
+    if (this.game.gameState.diamanten < upgrade.cost) {
+      this.game.showNotification("💎 Nicht genug Diamanten!", "error");
+      return;
+    }
+
+    this.game.gameState.diamanten -= upgrade.cost;
+    this.game.gameState.diamondShopPurchases[id] = currentCount + 1;
+    if (upgrade.type === "auto_diamond_mine") {
+      this.game.gameState.autoDiamondMineUnlocked = true;
+    }
+    this.game.applyAllBoni();
+    this.game.updateUI();
+    this.game.mineSystem.renderDiamondMineContent();
+    this.game.saveSystem.save();
+  }
 }
