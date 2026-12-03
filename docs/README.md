@@ -111,7 +111,7 @@ Smiley-Game/
 ├── js/
 │ ├── SG.js # Haupt-Game-Code (~200KB, ~3000 Zeilen)
 │ └── systems/ # Modularisierte Systeme
-│ ├── ChatSystem.js # Global & Gilden Chat
+│ ├── ChatSystem.ts # Global & Gilden Chat
 │ ├── DiamondMine.js # Minenspiel Logik
 │ ├── GemSystem.js # Schwarzmarkt
 │ ├── GuildSystem.js # Gilden, Sldner, Bosse

@@ -59,7 +59,7 @@ Smiley-Game/
 │       │   ├── mercenaries.js # Söldner, Quests, Talente
 │       │   ├── boss.js        # Gilden-Boss
 │       │   └── render.js      # Gilden-Ansicht
-│       ├── ChatSystem.js, PetSystem.ts, GemSystem.ts
+│       ├── ChatSystem.ts, PetSystem.ts, GemSystem.ts
 │       ├── SkinSystem.ts, SoundSystem.ts, WikiSystem.js
 ├── styles/                    # CSS, nummeriert (00-tokens … 09-mobile)
 ├── tests/smoke.mjs            # Smoke-Test (Playwright)

@@ -3,12 +3,34 @@
 // ================================================================================================================
 // === SUB-SYSTEM: CHAT & FIREBASE ===
 // ================================================================================================================
-// ================================================================================================================
-// === SUB-SYSTEM: CHAT & FIREBASE ===
-// ================================================================================================================
+
+import type { ChatMessage, ChatSettings, GameState } from "../types";
+
+/** Was ChatSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface ChatHost {
+  gameState: GameState;
+  getById(id: string): HTMLElement | null;
+  showNotification(message: string, type?: string): void;
+  speichereSpiel(): void;
+}
+
+type ChatChannel = "global" | "guild";
+
+interface GuildMember {
+  name: string;
+  smileys: number;
+  lastSeen: number;
+  donated?: number;
+}
 
 export class ChatSystem {
-  constructor(gameInstance) {
+  game: ChatHost;
+  currentChatChannel: ChatChannel;
+  chatHistory: Record<ChatChannel, ChatMessage[]>;
+  chatListeners: Record<string, unknown>;
+  chatRef: FirebaseRef | null;
+
+  constructor(gameInstance: ChatHost) {
     this.game = gameInstance;
     this.currentChatChannel = "global";
     this.chatHistory = { global: [], guild: [] };
@@ -17,7 +39,7 @@ export class ChatSystem {
     console.log("💬 ChatSystem geladen.");
   }
 
-  initChat() {
+  initChat(): void {
     if (!this.game.gameState.chatSettings) {
       this.game.gameState.chatSettings = {
         muteGlobal: false,
@@ -62,7 +84,7 @@ export class ChatSystem {
     if (btnMute) {
       this.updateMuteButtonUI();
       btnMute.onclick = () => {
-        const settings = this.game.gameState.chatSettings;
+        const settings = this.game.gameState.chatSettings!;
         if (this.currentChatChannel === "global") {
           settings.muteGlobal = !settings.muteGlobal;
           this.game.showNotification(
@@ -97,7 +119,7 @@ export class ChatSystem {
     // 4. Senden & Enter/Tab
     if (sendBtn) sendBtn.onclick = () => this.sendChatMessage();
     if (inputField) {
-      inputField.onkeydown = (e) => {
+      inputField.onkeydown = (e: KeyboardEvent) => {
         if (e.key === "Enter") this.sendChatMessage();
         if (e.key === "Tab") {
           e.preventDefault();
@@ -123,22 +145,7 @@ export class ChatSystem {
     }
   }
 
-  setupEventListeners() {
-    const chatToggleBtn = document.getElementById("btn-chat-toggle");
-    const container = document.getElementById("main-chat-container");
-
-    if (!chatToggleBtn || !container) return;
-
-    chatToggleBtn.addEventListener("click", () => {
-      container.classList.toggle("chat-minimized");
-
-      chatToggleBtn.innerText = container.classList.contains("chat-minimized")
-        ? "➕"
-        : "➖";
-    });
-  }
-
-  switchChatChannel(type) {
+  switchChatChannel(type: ChatChannel): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const chatContainer = document.getElementById("chat-messages");
@@ -165,10 +172,10 @@ export class ChatSystem {
     });
   }
 
-  sendChatMessage() {
+  sendChatMessage(): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
-    const input = document.getElementById("chat-input");
+    const input = document.getElementById("chat-input") as HTMLInputElement;
     const text = input.value.trim();
     if (text === "" || !this.chatRef) return;
 
@@ -179,14 +186,19 @@ export class ChatSystem {
       timestamp: firebase.database.ServerValue.TIMESTAMP,
     };
 
-    this.chatRef.push(msgData).catch((err) => {
+    this.chatRef.push(msgData).catch((err: unknown) => {
       console.error("Fehler beim Senden:", err);
       this.game.showNotification("Verbindungsfehler!", "error");
     });
     input.value = "";
   }
 
-  displayChatMessage(user, text, type, isSystem = false) {
+  displayChatMessage(
+    user: string,
+    text: string,
+    type: ChatChannel,
+    isSystem = false,
+  ): void {
     const container = document.getElementById("chat-messages");
     if (!container) return;
 
@@ -207,7 +219,7 @@ export class ChatSystem {
     container.scrollTop = container.scrollHeight;
   }
 
-  startBackgroundListeners() {
+  startBackgroundListeners(): void {
     this.chatHistory = { global: [], guild: [] };
 
     const globalRef = firebase.database().ref("chat/global");
@@ -225,7 +237,7 @@ export class ChatSystem {
     }
   }
 
-  handleIncomingMessage(channel, data) {
+  handleIncomingMessage(channel: ChatChannel, data: ChatMessage | null): void {
     if (!data) return;
     const settings = this.game.gameState.chatSettings;
     const isGlobalMuted = settings ? settings.muteGlobal : false;
@@ -247,7 +259,7 @@ export class ChatSystem {
     }
   }
 
-  updateChatTabsUI() {
+  updateChatTabsUI(): void {
     const btnGlobal = document.getElementById("btn-chat-global");
     const btnGuild = document.getElementById("btn-chat-guild");
 
@@ -267,11 +279,11 @@ export class ChatSystem {
     this.updateMuteButtonUI();
   }
 
-  updateMuteButtonUI() {
+  updateMuteButtonUI(): void {
     const btnMute = document.getElementById("btn-chat-mute");
     if (!btnMute) return;
     const settings = this.game.gameState.chatSettings;
-    let isMuted =
+    const isMuted =
       this.currentChatChannel === "global"
         ? settings?.muteGlobal
         : settings?.muteGuild;
@@ -285,7 +297,7 @@ export class ChatSystem {
     }
   }
 
-  renderChatHistory(channel) {
+  renderChatHistory(channel: ChatChannel): void {
     const container = document.getElementById("chat-messages");
     if (!container) return;
     container.innerHTML = "";
@@ -297,7 +309,7 @@ export class ChatSystem {
     container.scrollTop = container.scrollHeight;
   }
 
-  setupChatNameChange() {
+  setupChatNameChange(): void {
     const nameSpan = document.getElementById("current-player-name");
     if (nameSpan && this.game.gameState.playerName) {
       nameSpan.innerText = this.game.gameState.playerName;
@@ -321,7 +333,7 @@ export class ChatSystem {
 
   // --- GILDEN MITGLIEDER LOGIK (War vorher in SmileyGame) ---
 
-  syncGuildStats() {
+  syncGuildStats(): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;
@@ -344,10 +356,10 @@ export class ChatSystem {
 
     myMemberRef
       .update(myStats)
-      .catch((err) => console.warn("Gilden-Sync Fehler:", err));
+      .catch((err: unknown) => console.warn("Gilden-Sync Fehler:", err));
   }
 
-  startGuildMemberListener() {
+  startGuildMemberListener(): void {
     const state = this.game.gameState;
     if (typeof firebase === "undefined" || !state.guildName) return;
 
@@ -359,7 +371,7 @@ export class ChatSystem {
       .ref(`guilds/${safeGuildName}/members`);
 
     membersRef.on("value", (snapshot) => {
-      const members = [];
+      const members: GuildMember[] = [];
       snapshot.forEach((child) => {
         members.push(child.val());
       });
@@ -371,7 +383,7 @@ export class ChatSystem {
     });
   }
 
-  renderGuildMemberList(members) {
+  renderGuildMemberList(members: GuildMember[]): void {
     const listBody = document.getElementById("guild-list-body");
     if (!listBody) return;
     listBody.innerHTML = "";
@@ -387,7 +399,7 @@ export class ChatSystem {
       const statusIcon = isOnline ? "🟢" : "⚫";
 
       // Smileys formatieren
-      let scoreDisplay = member.smileys;
+      let scoreDisplay: string | number = member.smileys;
       if (member.smileys >= 1000000000)
         scoreDisplay = (member.smileys / 1000000000).toFixed(2) + "B";
       else if (member.smileys >= 1000000)
@@ -396,7 +408,7 @@ export class ChatSystem {
         scoreDisplay = (member.smileys / 1000).toFixed(1) + "k";
 
       // Spenden formatieren
-      let donatedDisplay = member.donated || 0;
+      let donatedDisplay: string | number = member.donated || 0;
       if (donatedDisplay >= 1000000000)
         donatedDisplay = (donatedDisplay / 1000000000).toFixed(2) + "B";
       else if (donatedDisplay >= 1000000)
@@ -428,10 +440,10 @@ export class ChatSystem {
     });
   }
 
-  toggleGuildView() {
-    const chatView = document.getElementById("chat-messages");
-    const listView = document.getElementById("guild-member-view");
-    const btnList = document.getElementById("btn-guild-list");
+  toggleGuildView(): void {
+    const chatView = document.getElementById("chat-messages")!;
+    const listView = document.getElementById("guild-member-view")!;
+    const btnList = document.getElementById("btn-guild-list")!;
 
     if (listView.style.display === "none") {
       chatView.style.display = "none";
@@ -444,7 +456,7 @@ export class ChatSystem {
     }
   }
 
-  sendGuildSystemMessage(text) {
+  sendGuildSystemMessage(text: string): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;

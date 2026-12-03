@@ -226,6 +226,23 @@ export interface MercenaryTalents {
   level10: MercenaryTalent[];
 }
 
+// -------------------------------------------------------------------- Chat
+
+export interface ChatSettings {
+  muteGlobal: boolean;
+  muteGuild: boolean;
+}
+
+export interface ChatMessage {
+  user: string;
+  /** Ältere Nachrichten nutzen `sender` statt `user` */
+  sender?: string;
+  userId?: string | null;
+  text: string;
+  timestamp?: unknown;
+  isSystem?: boolean;
+}
+
 // ------------------------------------------------------------------- Skins
 
 export interface Skin {
@@ -388,6 +405,6 @@ export interface GameState {
   gemOfflineBonus?: number;
   artifactMineCostRed?: number;
   autoDiamondMineUnlocked?: boolean;
-  chatSettings?: unknown;
+  chatSettings?: ChatSettings;
   lastSaveTime?: number;
 }

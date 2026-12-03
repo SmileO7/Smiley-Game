@@ -47,14 +47,22 @@ Noch kein Umbau, nur messen:
 - Dann Systeme Datei für Datei von `.js` nach `.ts`
 - Spielstand-Kompatibilität (Save/Load) im Blick behalten
 
-**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
+**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
 
-**Nächste Kandidaten:** die übrigen Systeme einzeln (`ChatSystem`, `WikiSystem`, ...). Die Mixins (`applyMixin`) sind für TypeScript unpraktisch; mittelfristig lieber echte Systeme.
+**Nächste Kandidaten:** die übrigen Systeme einzeln (`WikiSystem`, `GuildSystem`, ...). Die Mixins (`applyMixin`) sind für TypeScript unpraktisch; mittelfristig lieber echte Systeme.
 
 ## 6. Dokumentation aktualisieren — ✅ erledigt
 
 - `ARCHITECTURE.md` ist veraltet (u. a. fehlen `BuildingSystem`, `PrestigeSystem`, `SaveSystem`)
 - Nach den Umbauten Code-Struktur und Setup-Anleitung nachziehen
+
+---
+
+## 7. Bekanntes Problem: Chat und Gilden-Sync sind aus
+
+Seit Commit `7bb49cf` (Feb 2026) werden die Firebase-Compat-Skripte nicht mehr geladen. `ChatSystem`, `GuildSystem` und `guild/boss.js` fragen aber ein globales `firebase` ab (`typeof firebase === "undefined"`) und schalten sich deshalb still ab: kein Chat, kein Gilden-Sync, keine System-Nachrichten. `firebase-logic.js` nutzt die modulare SDK (v10) und setzt das Global nicht.
+
+**Zu entscheiden:** Compat-Skripte wieder einbinden (schnell) oder die Systeme auf die modulare SDK umstellen (sauber). Außerdem: Chat-Text und Namen werden per `innerHTML` eingefügt (XSS-Risiko), und `sendGuildSystemMessage` schreibt in `guilds/<name>/chat`, der Chat liest aber `chat/guilds/<name>`.
 
 ---
 
