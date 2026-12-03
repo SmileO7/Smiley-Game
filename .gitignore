@@ -3,3 +3,10 @@ node_modules/
 dist/
 config.js
 public/config.js
+.claude/launch.json
+.env
+.env.*
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
