@@ -69,10 +69,6 @@ class SmileyGame {
     return document.getElementById(id);
   }
 
-  updatePetInterval() {
-    this.petSystem.updatePetInterval();
-  }
-
   // ================================================================================================================
   // 2. ÜBERGANGS AUFRUFE
   // ================================================================================================================
@@ -884,8 +880,8 @@ class SmileyGame {
     const guildsModal = this.getById("guilds-modal");
     if (guildsModal && guildsModal.style.display === "flex") {
       if (
-        this.guildView === "quests" ||
-        (this.guildView === "boss" && this.gameState.guildBossFighting)
+        this.guildSystem.guildView === "quests" ||
+        (this.guildSystem.guildView === "boss" && this.gameState.guildBossFighting)
       ) {
         this.renderGuildsContent();
       }
@@ -949,10 +945,6 @@ class SmileyGame {
 
   showSkillTooltip(upgrade, e) {
     return this.prestigeSystem.showSkillTooltip(upgrade, e);
-  }
-
-  updatePetButtons() {
-    this.petSystem.updatePetButtons();
   }
 
   updateDiamondMineStatus() {
@@ -1155,10 +1147,6 @@ class SmileyGame {
 
     // HINWEIS: Market, Skins und Erfolge sind IMMER sichtbar,
     // daher müssen sie hier nicht behandelt werden.
-  }
-
-  renderPetShop() {
-    this.petSystem.renderPetShop();
   }
 
   renderGuildsContent() {
@@ -1742,10 +1730,6 @@ class SmileyGame {
 
   createInfoGlobalUpgradeElements() {
     return this.wikiSystem.createInfoGlobalUpgradeElements();
-  }
-
-  createInfoPetsElements() {
-    this.petSystem.createInfoPetsElements();
   }
 
   createInfoAchievementElements() {

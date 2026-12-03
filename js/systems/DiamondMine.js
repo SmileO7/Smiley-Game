@@ -804,7 +804,25 @@ export class DiamondMine {
       const isMaxed = currentLvl >= u.max;
       const canAfford = this.game.gameState.fossilien >= cost;
 
-      // ... (Dein restlicher HTML Code für effectInfo und div)
+      // Effekt-Beschreibung dynamisch
+      let effectInfo = "";
+      if (u.id === "durable_picks") effectInfo = `Aktuell: ${currentLvl * 10}%`;
+      if (u.id === "fossil_scanner")
+        effectInfo = `Aktuell: +${currentLvl * 2}% Chance`;
+      if (u.id === "explosive_yield") effectInfo = `Aktuell: Stufe ${currentLvl}`;
+
+      const div = document.createElement("div");
+      div.className = `info-upgrade-item ${isMaxed ? "purchased" : canAfford ? "available" : "locked"}`;
+      div.innerHTML = `
+        <div style="font-size:2em; margin-bottom:5px;">${u.icon}</div>
+        <h4>${u.name} (Lv. ${currentLvl}/${u.max})</h4>
+        <p style="font-size:0.8em; min-height:30px;">${u.desc}</p>
+        <div style="font-size:0.75em; color:#009ffd; margin-bottom:5px;">${effectInfo}</div>
+        <button class="btn-buy-research" ${isMaxed || !canAfford ? "disabled" : ""}
+                style="width:100%; margin-top:5px; background:${canAfford ? "var(--color-primary)" : "#444"}">
+          ${isMaxed ? "MAX" : `Forschen (${cost} 🦖)`}
+        </button>
+      `;
 
       const btn = div.querySelector("button");
       if (btn) {

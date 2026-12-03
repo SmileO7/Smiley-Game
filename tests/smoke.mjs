@@ -321,6 +321,20 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Minen-Forschung rendert 3 Karten", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const cards = await page.evaluate(() => {
+      const div = document.createElement("div");
+      document.body.appendChild(div);
+      gameInstance.mineSystem.renderMineResearch(div);
+      return div.querySelectorAll("#research-grid .info-upgrade-item").length;
+    });
+    await page.context().close();
+    assert.equal(cards, 3);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });
