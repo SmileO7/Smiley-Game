@@ -17,3 +17,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npm run build
+      - name: Smoke-Test gegen den Build
+        run: npm test
+        env:
+          SMOKE_ROOT: dist

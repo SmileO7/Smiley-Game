@@ -1,5 +1,9 @@
 // js/systems/DiamondMine.js
 
+import {
+  diamondShopUpgrades,
+} from "../../data.js";
+
 export class DiamondMine {
   constructor(gameInstance) {
     this.game = gameInstance;

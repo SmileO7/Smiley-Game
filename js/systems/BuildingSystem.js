@@ -1,3 +1,12 @@
+import {
+  buildingsData,
+  uniqueBuildingsData,
+  DIAMOND_MINE_INDEX,
+  globalUpgrades,
+  prestigeUpgrades,
+  petsData,
+} from "../../data.js";
+
 export class BuildingSystem {
   constructor(game) {
     this.game = game;

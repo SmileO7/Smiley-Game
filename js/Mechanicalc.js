@@ -1,3 +1,13 @@
+import {
+  buildingsData,
+  globalUpgrades,
+  prestigeUpgrades,
+  petsData,
+  diamondShopUpgrades,
+  achievementsData,
+  artifactsData,
+} from "../data.js";
+
 export class Mechanicalc {
   constructor(game) {
     this.game = game;

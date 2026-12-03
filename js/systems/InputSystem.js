@@ -1,5 +1,10 @@
 // js/systems/InputSystem.js
 
+import {
+  buildingsData,
+  uniqueBuildingsData,
+} from "../../data.js";
+
 export class InputSystem {
   constructor(game) {
     this.game = game;

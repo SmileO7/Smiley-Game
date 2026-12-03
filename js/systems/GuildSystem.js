@@ -4,6 +4,12 @@
 // === SUB-SYSTEM: GUILD SYSTEM (Mit Söldner-Feature) ===
 // ================================================================================================================
 
+import {
+  guildQuestData,
+  guildUpgradesData,
+  MERCENARY_TALENTS,
+} from "../../data.js";
+
 export class GuildSystem {
   constructor(gameInstance) {
     this.game = gameInstance;

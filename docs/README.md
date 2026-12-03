@@ -159,7 +159,9 @@ Smiley-Game/
 ```bash
 git clone https://github.com/SmileO7/Smiley-Game.git
 cd Smiley-Game
-# Einfach index.html im Browser ffnen
+npm install
+npm run dev      # Dev-Server (Vite)
+# oder: npm run build && npm run preview
 ```
 
 

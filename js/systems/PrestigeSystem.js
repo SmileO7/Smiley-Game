@@ -1,3 +1,7 @@
+import {
+  prestigeUpgrades,
+} from "../../data.js";
+
 export class PrestigeSystem {
   constructor(game) {
     this.game = game;

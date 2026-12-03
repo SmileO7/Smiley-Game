@@ -12,7 +12,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = process.env.SMOKE_ROOT
+  ? path.resolve(process.env.SMOKE_ROOT) // z. B. SMOKE_ROOT=dist: Test gegen den Build
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const CONTENT_TYPES = {
   ".html": "text/html",
@@ -34,6 +36,11 @@ export function startServer(root) {
     if (!file.startsWith(root)) {
       res.writeHead(403).end();
       return;
+    }
+    // Wie Vite: Dateien aus public/ liegen im Browser im Wurzelverzeichnis
+    if (!fs.existsSync(file)) {
+      const pub = path.join(root, "public", path.relative(root, file));
+      if (fs.existsSync(pub)) file = pub;
     }
     fs.readFile(file, (err, data) => {
       if (err) {

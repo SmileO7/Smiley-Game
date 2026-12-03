@@ -2,7 +2,7 @@
 /* 1. GEBÄUDE-DEFINITIONEN (BASE & UNIQUE)                */
 /* ======================================================= */
 
-const buildingsData = [
+export const buildingsData = [
   {
     name: "Auto-Klicker",
     basePrice: 25,
@@ -110,7 +110,7 @@ const buildingsData = [
   },
 ];
 
-const uniqueBuildingsData = [
+export const uniqueBuildingsData = [
   {
     id: "diamond_mine",
     name: "Diamanten-Mine",
@@ -123,14 +123,14 @@ const uniqueBuildingsData = [
   },
 ];
 
-const RESEARCH_LAB_INDEX = -1;
-const DIAMOND_MINE_INDEX = 15;
+export const RESEARCH_LAB_INDEX = -1;
+export const DIAMOND_MINE_INDEX = 15;
 
 /* ======================================================= */
 /* 2. GLOBAL UPGRADES (RESEARCH)                          */
 /* ======================================================= */
 
-const globalUpgrades = [
+export const globalUpgrades = [
   // --- KLICKKRAFT UPGRADES ---
   {
     id: 0,
@@ -1075,7 +1075,7 @@ const globalUpgrades = [
 /* ======================================================= */
 /* 3. PRESTIGE SYSTEM (POE-STYLE MEGA SKILL TREE)         */
 /* ======================================================= */
-const prestigeUpgrades = [
+export const prestigeUpgrades = [
   // ==========================================
   // 🌟 ZENTRUM
   // ==========================================
@@ -2249,7 +2249,7 @@ const prestigeUpgrades = [
 /* ======================================================= */
 /* 4. PET SYSTEM DATA                                     */
 /* ======================================================= */
-const petsData = [
+export const petsData = [
   {
     id: "pet_rock",
     name: "Haus-Stein",
@@ -2303,7 +2303,7 @@ const petsData = [
 // ================================================================================================================
 // === DIAMANTEN SHOP UPGRADES (10 Slots) ===
 // ================================================================================================================
-const diamondShopUpgrades = [
+export const diamondShopUpgrades = [
   // --- BASIS UPGRADES (ID 0-3) ---
   {
     id: 0,
@@ -2401,7 +2401,7 @@ const diamondShopUpgrades = [
 /* 5. ACHIEVEMENT SYSTEM (MEILENSTEINE)                   */
 /* ======================================================= */
 
-const achievementsData = [
+export const achievementsData = [
   // =========================================================================
   // 🖱️ KATEGORIE: KLICKER (Aktives Spielen)
   // =========================================================================
@@ -2794,7 +2794,7 @@ const achievementsData = [
   },
 ];
 
-const GUILD_DATA = {
+export const GUILD_DATA = {
   mercenaryClasses: {
     fighter: {
       name: "Kämpfer",
@@ -2865,7 +2865,7 @@ const GUILD_DATA = {
   },
 };
 
-const guildQuestData = {
+export const guildQuestData = {
   locations: [
     "den Emoji-Wald",
     "die Pixel-Mine",
@@ -2896,7 +2896,7 @@ const guildQuestData = {
 /* 7. ARTEFAKTE (MUSEUM)                                   */
 /* ======================================================= */
 
-const artifactsData = [
+export const artifactsData = [
   {
     id: "art_coin",
     name: "Antike Münze",
@@ -2968,7 +2968,7 @@ const artifactsData = [
 /* ======================================================= */
 /* GILDEN-PROJEKTE (UPGRADES)                              */
 /* ======================================================= */
-const guildUpgradesData = {
+export const guildUpgradesData = {
   guild_sps: {
     name: "Synergie-Netzwerk",
     desc: "+1% SPS Produktion für alle Mitglieder.",
@@ -2998,7 +2998,7 @@ const guildUpgradesData = {
 // =========================================================
 // GLOBALER ZUGRIFF: SÖLDNER TALENTE
 // =========================================================
-const MERCENARY_TALENTS = {
+export const MERCENARY_TALENTS = {
   fighter: {
     level5: [
       {

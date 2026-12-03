@@ -3,10 +3,24 @@
 import { createInitialGameState } from "./GameState.js";
 import { Utils } from "./Utils.js";
 import { GameInitializer } from "./GameInitializer.js";
+import {
+  buildingsData,
+  uniqueBuildingsData,
+  globalUpgrades,
+  prestigeUpgrades,
+  petsData,
+  achievementsData,
+  artifactsData,
+} from "../data.js";
 
 // ================================================================================================================
 // === SmileyGame.js: Hauptspielklasse (Final & Friendly Version) ===
 // ================================================================================================================
+
+// Cloud/Firebase getrennt laden: Fällt die CDN aus (offline, blockiert), läuft das Spiel trotzdem.
+import("../firebase-logic.js").catch((err) =>
+  console.warn("Cloud-Funktionen nicht verfügbar:", err.message),
+);
 
 document.addEventListener("DOMContentLoaded", async () => {
   if (window.gameInstance) {

@@ -25,13 +25,13 @@ Noch kein Umbau, nur messen:
 
 **Fertig, wenn:** wir eine Fehlerliste und eine Aufwandsschätzung haben.
 
-## 3. ES-Module und Build-Setup (Vite)
+## 3. ES-Module und Build-Setup (Vite) — ✅ erledigt
 
 - Skripte in `index.html` auf `import`/`export` umstellen
 - Vite einrichten (Dev-Server, Build)
 - Smoke-Test an das neue Setup anpassen
 
-**Fertig, wenn:** das Spiel mit `npm run dev` und als Build identisch läuft.
+**Stand:** `data.js` ist ein ES-Modul, Vite (`npm run dev` / `build` / `preview`) ist eingerichtet, statische Dateien liegen in `public/`. Der Smoke-Test läuft gegen Quellcode und Build (`SMOKE_ROOT=dist npm test`). `npm run dev` selbst wurde nicht im Browser geprüft.
 
 ## 4. Große Dateien aufteilen
 

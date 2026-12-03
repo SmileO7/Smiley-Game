@@ -3,7 +3,16 @@ import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebase
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import firebaseConfig from './config.js';
+// config.js ist optional (enthält die Firebase-Keys, nicht im Repo).
+// Dynamischer Import, damit Vite/Build nicht an der fehlenden Datei scheitern.
+let firebaseConfig = null;
+try {
+  firebaseConfig = (await import(/* @vite-ignore */ "./config.js")).default;
+} catch {
+  console.warn("config.js fehlt – Cloud-Funktionen sind deaktiviert.");
+}
+
+function initCloud(firebaseConfig) {
 
 // 1. Initialisierung (Verhindert "No App created" Fehler)
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
@@ -148,3 +157,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+}
+
+if (firebaseConfig) initCloud(firebaseConfig);

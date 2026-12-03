@@ -1,3 +1,11 @@
+import {
+  buildingsData,
+  globalUpgrades,
+  prestigeUpgrades,
+  petsData,
+  achievementsData,
+} from "../../data.js";
+
 export class WikiSystem {
   constructor(game) {
     this.game = game;
