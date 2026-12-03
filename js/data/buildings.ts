@@ -125,6 +125,5 @@ export const uniqueBuildingsData: UniqueBuilding[] = [
   },
 ];
 
-export const RESEARCH_LAB_INDEX = -1;
 export const DIAMOND_MINE_INDEX = 15;
 
