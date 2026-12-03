@@ -175,37 +175,6 @@ export interface DiamondShopUpgrade {
 
 export type MercenaryClassKey = "fighter" | "scout" | "miner";
 
-export interface MercenaryClass {
-  name: string;
-  icon: string;
-  description: string;
-  baseBonus: number;
-  levelScaling: number;
-}
-
-export interface GuildQuestTemplate {
-  id: string;
-  name: string;
-  /** Sekunden */
-  duration: number;
-  requiredClass: MercenaryClassKey;
-  difficulty: number;
-  rewards: {
-    guildXP: number;
-    mercXP: number;
-    smileys: number;
-    diamonds: number;
-    gems: number;
-  };
-}
-
-/** `questPool` liegt in den Daten (historisch) direkt neben den Klassen. */
-export type GuildData = {
-  mercenaryClasses: Record<MercenaryClassKey, MercenaryClass> & {
-    questPool: GuildQuestTemplate[];
-  };
-};
-
 export interface GuildQuestData {
   locations: string[];
   actions: string[];

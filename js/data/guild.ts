@@ -1,81 +1,9 @@
 import type {
-  GuildData,
   GuildQuestData,
   GuildUpgradeDefinition,
   MercenaryClassKey,
   MercenaryTalents,
 } from "../types";
-
-export const GUILD_DATA: GuildData = {
-  mercenaryClasses: {
-    fighter: {
-      name: "Kämpfer",
-      icon: "⚔️",
-      description: "Spezialist für gefährliche Monsterjagd-Quests.",
-      baseBonus: 0.2,
-      levelScaling: 0.02,
-    },
-    scout: {
-      name: "Späher",
-      icon: "🏹",
-      description: "Findet schneller seltene Artefakte und Relikte.",
-      baseBonus: 0.5,
-      levelScaling: 0.03,
-    },
-    miner: {
-      name: "Bergbauer",
-      icon: "⛏️",
-      description: "Spezialisiert auf die Gewinnung von Diamanten.",
-      baseBonus: 0.2,
-      levelScaling: 0.02,
-    },
-
-    questPool: [
-      {
-        id: "monster_hunt_1",
-        name: "Schleim-Plage beseitgen",
-        duration: 300,
-        requiredClass: "fighter",
-        difficulty: 1,
-        rewards: {
-          guildXP: 50,
-          mercXP: 100,
-          smileys: 10000,
-          diamonds: 2,
-          gems: 0,
-        },
-      },
-      {
-        id: "expedition_ruins",
-        name: "Expedition zu den alten Tempeln",
-        duration: 900,
-        requiredClass: "scout",
-        difficulty: 2,
-        rewards: {
-          guildXP: 150,
-          mercXP: 300,
-          smileys: 50000,
-          diamonds: 5,
-          gems: 1,
-        },
-      },
-      {
-        id: "deep_core_mining",
-        name: "Abbau im Erdkern",
-        duration: 1800,
-        requiredClass: "miner",
-        difficulty: 3,
-        rewards: {
-          guildXP: 400,
-          mercXP: 800,
-          smileys: 250000,
-          diamonds: 15,
-          gems: 3,
-        },
-      },
-    ],
-  },
-};
 
 export const guildQuestData: GuildQuestData = {
   locations: [
