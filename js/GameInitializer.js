@@ -9,7 +9,7 @@ import { PetSystem } from "./systems/PetSystem";
 import { ChatSystem } from "./systems/ChatSystem.js";
 import { SoundSystem } from "./systems/SoundSystem.js";
 import { GemSystem } from "./systems/GemSystem";
-import { SkinSystem } from "./systems/SkinSystem.js";
+import { SkinSystem } from "./systems/SkinSystem";
 import { WikiSystem } from "./systems/WikiSystem.js";
 import { PrestigeSystem } from "./systems/PrestigeSystem.js";
 import { BuildingSystem } from "./systems/BuildingSystem";

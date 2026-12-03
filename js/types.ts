@@ -226,6 +226,19 @@ export interface MercenaryTalents {
   level10: MercenaryTalent[];
 }
 
+// ------------------------------------------------------------------- Skins
+
+export interface Skin {
+  id: string;
+  name: string;
+  icon: string;
+  /** Preis in Corrupted Smileys (gems) */
+  cost: number;
+  desc: string;
+  /** Zusätzliche CSS-Klasse für Effekte (leer = keine) */
+  css: string;
+}
+
 // ------------------------------------------------------------ Schwarzmarkt
 
 export interface GemUpgradeDefinition {

@@ -4,8 +4,22 @@
 // === SUB-SYSTEM: DER KLEIDERSCHRANK (Skins & Visuals) ===
 // ================================================================================================================
 
- export class SkinSystem {
-  constructor(gameInstance) {
+import type { GameState, Skin } from "../types";
+
+/** Was SkinSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface SkinHost {
+  gameState: GameState;
+  playBuySound(): void;
+  showNotification(message: string, type?: string): void;
+  updateUI(): void;
+  speichereSpiel(): void;
+}
+
+export class SkinSystem {
+  game: SkinHost;
+  skins: Skin[];
+
+  constructor(gameInstance: SkinHost) {
     this.game = gameInstance;
     console.log("👕 SkinSystem geladen.");
 
@@ -111,7 +125,7 @@
   }
 
   // Rendert das Fenster
-  renderWardrobe() {
+  renderWardrobe(): void {
     const container = document.getElementById("wardrobe-grid");
     const modal = document.getElementById("wardrobe-modal");
     const state = this.game.gameState;
@@ -119,13 +133,13 @@
     if (!container || !modal) return;
 
     // Sicherstellen, dass Datenstruktur existiert
-    if (!state.unlockedSkins) state.unlockedSkins = ["default"];
+    const unlockedSkins = (state.unlockedSkins ??= ["default"]);
     if (!state.activeSkin) state.activeSkin = "default";
 
     container.innerHTML = "";
 
     this.skins.forEach((skin) => {
-      const isUnlocked = state.unlockedSkins.includes(skin.id);
+      const isUnlocked = unlockedSkins.includes(skin.id);
       const isActive = state.activeSkin === skin.id;
       const canAfford = state.gems >= skin.cost;
 
@@ -153,7 +167,7 @@
 
       // Event Listener
       if (!isActive) {
-        const btn = card.querySelector("button");
+        const btn = card.querySelector("button")!;
         if (btn.classList.contains("btn-buy-skin")) {
           btn.onclick = () => this.buySkin(skin.id);
         } else if (btn.classList.contains("btn-equip-skin")) {
@@ -167,15 +181,16 @@
     modal.style.display = "flex";
   }
 
-  buySkin(skinId) {
+  buySkin(skinId: string): void {
     const state = this.game.gameState;
     const skin = this.skins.find((s) => s.id === skinId);
+    const unlockedSkins = (state.unlockedSkins ??= ["default"]);
 
-    if (!skin || state.unlockedSkins.includes(skinId)) return;
+    if (!skin || unlockedSkins.includes(skinId)) return;
 
     if (state.gems >= skin.cost) {
       state.gems -= skin.cost;
-      state.unlockedSkins.push(skinId);
+      unlockedSkins.push(skinId);
       this.game.playBuySound();
       this.game.showNotification(`👕 Skin "${skin.name}" gekauft!`, "success");
       this.game.updateUI(); // Updated Gems Anzeige
@@ -186,9 +201,9 @@
     }
   }
 
-  equipSkin(skinId) {
+  equipSkin(skinId: string): void {
     const state = this.game.gameState;
-    if (!state.unlockedSkins.includes(skinId)) return;
+    if (!state.unlockedSkins?.includes(skinId)) return;
 
     state.activeSkin = skinId;
     this.updateSmileyAppearance();
@@ -197,7 +212,7 @@
     this.game.speichereSpiel();
   }
 
-  updateSmileyAppearance() {
+  updateSmileyAppearance(): void {
     const state = this.game.gameState;
     const btn = document.getElementById("smiley_button");
     if (!btn) return;
@@ -210,7 +225,7 @@
 
     // 2. CSS Klassen resetten und neue setzen
     // Wir behalten 'active-key' und 'anim-squish' bei, falls sie gerade laufen
-    const keepClasses = [];
+    const keepClasses: string[] = [];
     if (btn.classList.contains("active-key")) keepClasses.push("active-key");
     if (btn.classList.contains("anim-squish")) keepClasses.push("anim-squish");
 
