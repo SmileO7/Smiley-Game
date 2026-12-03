@@ -40,7 +40,7 @@ Smiley-Game/
 │   ├── data/                  # Spieldaten nach Themen
 │   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts
-│   │   └── guild.js           # Gilden-, Quest- und Söldner-Daten
+│   │   └── guild.ts           # Gilden-, Quest- und Söldner-Daten
 │   ├── game/                  # Teile von SmileyGame (Mixins)
 │   │   ├── applyMixin.js
 │   │   ├── listeners.js       # Event-Listener, Settings, Tooltips

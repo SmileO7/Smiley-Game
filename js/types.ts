@@ -171,6 +171,85 @@ export interface DiamondShopUpgrade {
   maxPurchases: number;
 }
 
+// ------------------------------------------------------------------ Gilde
+
+export type MercenaryClassKey = "fighter" | "scout" | "miner";
+
+export interface MercenaryClass {
+  name: string;
+  icon: string;
+  description: string;
+  baseBonus: number;
+  levelScaling: number;
+}
+
+export interface GuildQuestTemplate {
+  id: string;
+  name: string;
+  /** Sekunden */
+  duration: number;
+  requiredClass: MercenaryClassKey;
+  difficulty: number;
+  rewards: {
+    guildXP: number;
+    mercXP: number;
+    smileys: number;
+    diamonds: number;
+    gems: number;
+  };
+}
+
+/** `questPool` liegt in den Daten (historisch) direkt neben den Klassen. */
+export type GuildData = {
+  mercenaryClasses: Record<MercenaryClassKey, MercenaryClass> & {
+    questPool: GuildQuestTemplate[];
+  };
+};
+
+export interface GuildQuestData {
+  locations: string[];
+  actions: string[];
+  classes: Record<
+    MercenaryClassKey,
+    { name: string; icon: string; bonusText: string }
+  >;
+}
+
+export interface GuildUpgradeDefinition {
+  name: string;
+  desc: string;
+  baseCost: number;
+  costFactor: number;
+  bonusPerLevel: number;
+  icon: string;
+}
+
+export type MercenaryTalentType =
+  | "time"
+  | "risk"
+  | "gxp"
+  | "mxp"
+  | "emerald"
+  | "tools"
+  | "diamonds"
+  | "gems"
+  | "gold"
+  | "items";
+
+export interface MercenaryTalent {
+  id: string;
+  name: string;
+  icon: string;
+  desc: string;
+  value: number;
+  type: MercenaryTalentType;
+}
+
+export interface MercenaryTalents {
+  level5: MercenaryTalent[];
+  level10: MercenaryTalent[];
+}
+
 // -------------------------------------------------------------- Spielstand
 
 export interface Skill {

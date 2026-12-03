@@ -1,4 +1,12 @@
-export const GUILD_DATA = {
+import type {
+  GuildData,
+  GuildQuestData,
+  GuildUpgradeDefinition,
+  MercenaryClassKey,
+  MercenaryTalents,
+} from "../types";
+
+export const GUILD_DATA: GuildData = {
   mercenaryClasses: {
     fighter: {
       name: "Kämpfer",
@@ -69,7 +77,7 @@ export const GUILD_DATA = {
   },
 };
 
-export const guildQuestData = {
+export const guildQuestData: GuildQuestData = {
   locations: [
     "den Emoji-Wald",
     "die Pixel-Mine",
@@ -99,7 +107,7 @@ export const guildQuestData = {
 /* ======================================================= */
 /* GILDEN-PROJEKTE (UPGRADES)                              */
 /* ======================================================= */
-export const guildUpgradesData = {
+export const guildUpgradesData: Record<string, GuildUpgradeDefinition> = {
   guild_sps: {
     name: "Synergie-Netzwerk",
     desc: "+1% SPS Produktion für alle Mitglieder.",
@@ -129,7 +137,7 @@ export const guildUpgradesData = {
 // =========================================================
 // GLOBALER ZUGRIFF: SÖLDNER TALENTE
 // =========================================================
-export const MERCENARY_TALENTS = {
+export const MERCENARY_TALENTS: Record<MercenaryClassKey, MercenaryTalents> = {
   fighter: {
     level5: [
       {
