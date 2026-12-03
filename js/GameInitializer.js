@@ -10,7 +10,7 @@ import { ChatSystem } from "./systems/ChatSystem";
 import { SoundSystem } from "./systems/SoundSystem";
 import { GemSystem } from "./systems/GemSystem";
 import { SkinSystem } from "./systems/SkinSystem";
-import { WikiSystem } from "./systems/WikiSystem.js";
+import { WikiSystem } from "./systems/WikiSystem";
 import { PrestigeSystem } from "./systems/PrestigeSystem.js";
 import { BuildingSystem } from "./systems/BuildingSystem";
 import { Utils } from "./Utils";

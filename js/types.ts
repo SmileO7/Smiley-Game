@@ -74,8 +74,9 @@ export type PetEffectType =
   | "auto_click"
   | "sps_mult"
   | "cost_reduction_buildings"
-  // Wird von Mechanicalc abgefragt, kommt in den Daten aktuell nicht vor
-  | "prestige_point_eff";
+  // Werden von Mechanicalc/WikiSystem abgefragt, kommen in den Daten aktuell nicht vor
+  | "prestige_point_eff"
+  | "cost_reduction_upgrades";
 
 export interface Pet {
   id: string;

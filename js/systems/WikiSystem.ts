@@ -5,13 +5,52 @@ import {
   petsData,
   achievementsData,
 } from "../../data.js";
+import type {
+  Achievement,
+  GameState,
+  GlobalUpgrade,
+  Pet,
+  PetStat,
+} from "../types";
+
+/** Was WikiSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface WikiHost {
+  gameState: GameState;
+  utils: { formatNumber(num: number): string };
+  gemSystem: { renderGemShop(containerId: string): void };
+  getById(id: string): HTMLElement | null;
+  openModal(id: string): void;
+  closeModal(id: string): void;
+  getBuildingIcon(index: number): string;
+  getUpgradeIcon(type: string): string;
+  getGlobalUpgradeCost(upgrade: GlobalUpgrade): number;
+  getClickStrength(): number;
+  calculatePrestigeEffects(): { costReduction: number };
+  calculatePetStat(pet: Pet, level: number): PetStat;
+  renderMuseum(container: HTMLElement): void;
+  createBuildingInfoElements(): void;
+  createInfoGlobalUpgradeElements(): void;
+  createPrestigeInfoList(): void;
+  createInfoAchievementElements(): void;
+  createInfoPetsElements(): void;
+  createInfoStatsElements(): void;
+}
+
+interface StatEntry {
+  label: string;
+  value: string | number;
+  detail?: string;
+  highlight?: boolean;
+}
 
 export class WikiSystem {
-  constructor(game) {
+  game: WikiHost;
+
+  constructor(game: WikiHost) {
     this.game = game;
   }
 
-  openWiki() {
+  openWiki(): void {
     const modal = document.getElementById("wiki-modal");
     if (modal) {
       // ✅ RICHTIG: openModal verwenden (setzt is-open Klasse)
@@ -22,21 +61,21 @@ export class WikiSystem {
       const closeBtn = document.getElementById("close-wiki-button");
       if (closeBtn) {
         // removeEventListener trick um doppelte Events zu vermeiden
-        const newBtn = closeBtn.cloneNode(true);
-        closeBtn.parentNode.replaceChild(newBtn, closeBtn);
+        const newBtn = closeBtn.cloneNode(true) as HTMLElement;
+        closeBtn.parentNode?.replaceChild(newBtn, closeBtn);
         newBtn.onclick = () => this.game.closeModal("wiki-modal"); // ✅ Auch closeModal verwenden
       }
     }
   }
 
-  openWikiPage(pageName) {
+  openWikiPage(pageName: string): void {
     const container = document.getElementById("wiki-content-area");
     if (!container) return;
 
     // 1. Sidebar Buttons aktualisieren (Highlight setzen)
     document.querySelectorAll(".wiki-nav-btn").forEach((btn) => {
       btn.classList.remove("active");
-      if (btn.getAttribute("onclick").includes(pageName)) {
+      if (btn.getAttribute("onclick")?.includes(pageName)) {
         btn.classList.add("active");
       }
     });
@@ -93,7 +132,7 @@ export class WikiSystem {
     }
   }
 
-  setupInfoPageEventListeners() {
+  setupInfoPageEventListeners(): void {
     // Veraltete Listener entfernt.
     // Das Wiki wird jetzt über openWiki() gesteuert.
     console.log("ℹ️ Info-System auf Smileypedia umgestellt.");
@@ -106,7 +145,7 @@ export class WikiSystem {
     }
   }
 
-  createBuildingInfoElements() {
+  createBuildingInfoElements(): void {
     const container = this.game.getById("info_buildings_container");
     if (!container) return;
 
@@ -163,7 +202,7 @@ export class WikiSystem {
     });
   }
 
-  createInfoGlobalUpgradeElements() {
+  createInfoGlobalUpgradeElements(): void {
     const container = this.game.getById("info_global_upgrades_container");
     if (!container) return;
 
@@ -174,7 +213,7 @@ export class WikiSystem {
       const bought = this.game.gameState.researchStatus[u.id];
 
       // 1. Passendes Icon holen
-      let icon = this.game.getUpgradeIcon(u.type);
+      const icon = this.game.getUpgradeIcon(u.type);
 
       // 2. Name Fallback (Falls in data.js kein Name steht)
       let name = u.name;
@@ -231,7 +270,7 @@ export class WikiSystem {
     });
   }
 
-  createInfoAchievementElements() {
+  createInfoAchievementElements(): void {
     const container = this.game.getById("info_achievements_container");
     if (!container) return;
 
@@ -253,7 +292,7 @@ export class WikiSystem {
     });
   }
 
-  createPrestigeInfoList() {
+  createPrestigeInfoList(): void {
     const container = this.game.getById("info_prestige_container");
     if (!container) return;
     container.className = "info-grid";
@@ -289,7 +328,7 @@ export class WikiSystem {
     });
   }
 
-  createInfoStatsElements() {
+  createInfoStatsElements(): void {
     const container = this.game.getById("info_stats_container");
     if (!container) return;
 
@@ -338,17 +377,17 @@ export class WikiSystem {
     const resetBonusVal = this.game.gameState.prestigeResetBonus || 0.01;
     const multResets = 1 + resets * resetBonusVal;
     const multGuild = 1 + (this.game.gameState.guildSPSMultiplier || 0);
-    let totalGlobal = this.game.gameState.globalerPrestigeMultiplikator || 1;
+    const totalGlobal = this.game.gameState.globalerPrestigeMultiplikator || 1;
 
     // Versuchen, den reinen Upgrade-Multiplikator zu isolieren
     const divisor = multPoints * multResets * multGuild || 1;
     const multUpgrades = totalGlobal / divisor;
 
-    const fmt = (val) => (val * 100).toFixed(1) + "%";
-    const xFmt = (val) => "x" + val.toFixed(2);
+    const fmt = (val: number) => (val * 100).toFixed(1) + "%";
+    const xFmt = (val: number) => "x" + val.toFixed(2);
 
     // --- LISTE DER STATS ---
-    const stats = [
+    const stats: StatEntry[] = [
       {
         label: "💰 Aktuelle Smileys",
         value: this.game.utils.formatNumber(this.game.gameState.aktuelle_smileys),
@@ -425,7 +464,7 @@ export class WikiSystem {
     // HIER WURDE DER TEIL MIT DEN BALKEN ENTFERNT
   }
 
-  getAchievementBonusText(bonus) {
+  getAchievementBonusText(bonus: Achievement["bonus"]): string {
     switch (bonus.type) {
       case "sps_mult":
         return `+${bonus.value * 100}% SPS`;

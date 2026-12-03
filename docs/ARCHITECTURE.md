@@ -60,7 +60,7 @@ Smiley-Game/
 │       │   ├── boss.js        # Gilden-Boss
 │       │   └── render.js      # Gilden-Ansicht
 │       ├── ChatSystem.ts, PetSystem.ts, GemSystem.ts
-│       ├── SkinSystem.ts, SoundSystem.ts, WikiSystem.js
+│       ├── SkinSystem.ts, SoundSystem.ts, WikiSystem.ts
 ├── styles/                    # CSS, nummeriert (00-tokens … 09-mobile)
 ├── tests/smoke.mjs            # Smoke-Test (Playwright)
 └── .github/workflows/smoke.yml
