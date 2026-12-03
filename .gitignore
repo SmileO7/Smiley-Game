@@ -1,3 +1,5 @@
 node_modules/
 .superpowers/
 dist/
+config.js
+public/config.js

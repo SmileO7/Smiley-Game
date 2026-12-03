@@ -7,7 +7,10 @@ import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/1
 // Dynamischer Import, damit Vite/Build nicht an der fehlenden Datei scheitern.
 let firebaseConfig = null;
 try {
-  firebaseConfig = (await import(/* @vite-ignore */ "./config.js")).default;
+  // Pfad als Variable, sonst versucht Vite die Datei beim Start aufzulösen.
+  // "/config.js" liegt im Dev-Server im Projektroot oder in public/, im Build in dist/.
+  const configUrl = "/config.js";
+  firebaseConfig = (await import(/* @vite-ignore */ configUrl)).default;
 } catch {
   console.warn("config.js fehlt – Cloud-Funktionen sind deaktiviert.");
 }
