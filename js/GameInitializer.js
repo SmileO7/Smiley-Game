@@ -13,8 +13,8 @@ import { SkinSystem } from "./systems/SkinSystem.js";
 import { WikiSystem } from "./systems/WikiSystem.js";
 import { PrestigeSystem } from "./systems/PrestigeSystem.js";
 import { BuildingSystem } from "./systems/BuildingSystem.js";
-import { Utils } from "./Utils.js";
-import { Mechanicalc } from "./Mechanicalc.js";
+import { Utils } from "./Utils";
+import { Mechanicalc } from "./Mechanicalc";
 
 export class GameInitializer {
   constructor(game) {

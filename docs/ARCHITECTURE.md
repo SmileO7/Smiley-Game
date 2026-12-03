@@ -35,8 +35,8 @@ Smiley-Game/
 │   ├── GameInitializer.js     # Startreihenfolge (Systeme anlegen, UI aufbauen)
 │   ├── GameState.ts           # createInitialGameState()
 │   ├── types.ts               # Typen: Spieldaten und GameState
-│   ├── Utils.js               # formatNumber, Intervalle, Offline-Fortschritt
-│   ├── Mechanicalc.js         # Berechnungen (Boni, SPS, Prestige-Effekte)
+│   ├── Utils.ts               # formatNumber, Intervalle, Offline-Fortschritt
+│   ├── Mechanicalc.ts         # Berechnungen (Boni, SPS, Prestige-Effekte)
 │   ├── data/                  # Spieldaten nach Themen
 │   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts

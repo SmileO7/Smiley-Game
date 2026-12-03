@@ -7,26 +7,55 @@ import {
   achievementsData,
   artifactsData,
 } from "../data.js";
+import type { Artifact, GameState, Pet } from "./types";
+
+/** Was Mechanicalc vom Spiel braucht (SmileyGame erfüllt das). */
+interface MechanicalcHost {
+  gameState: GameState;
+  artifactsData: Artifact[];
+  petSystem: { calculatePetStat(pet: Pet, level: number): PetStat };
+  calculatePetStat(pet: Pet, level: number): PetStat;
+}
+
+interface PetStat {
+  currentEffect: number;
+  [key: string]: unknown;
+}
+
+export interface PrestigeEffects {
+  spsMultiplier: number;
+  clickMultiplier: number;
+  costReduction: number;
+  pointEfficiency: number;
+  petsUnlocked: boolean;
+  mineUnlocked: boolean;
+  guildsUnlocked: boolean;
+  critChanceBonus: number;
+  offlineBoost: number;
+  buildingSynergy: number;
+}
 
 export class Mechanicalc {
-  constructor(game) {
+  game: MechanicalcHost;
+
+  constructor(game: MechanicalcHost) {
     this.game = game;
   }
 
-  get gameState() {
+  get gameState(): GameState {
     return this.game.gameState;
   }
 
-  get artifactsData() {
+  get artifactsData(): Artifact[] {
     return this.game.artifactsData;
   }
 
-  calculatePetStat(pet, currentLevel) {
+  calculatePetStat(pet: Pet, currentLevel: number) {
     return this.game.petSystem.calculatePetStat(pet, currentLevel);
   }
 
-  calculatePrestigeEffects() {
-    let effects = {
+  calculatePrestigeEffects(): PrestigeEffects {
+    const effects: PrestigeEffects = {
       spsMultiplier: 1.0,
       clickMultiplier: 1.0,
       costReduction: 0.0,
@@ -82,7 +111,7 @@ export class Mechanicalc {
     return effects;
   }
 
-  applyAllBoni() {
+  applyAllBoni(): void {
     // 1. Reset der Basis-Werte
     this.gameState.globalSPSMultiplier = 1;
     this.gameState.prestigePointMultiplier = 0.05;
@@ -310,7 +339,8 @@ export class Mechanicalc {
               this.gameState.prestigePointMultiplier += art.value;
               break;
             case "mine_cost":
-              this.gameState.artifactMineCostRed += art.value;
+              this.gameState.artifactMineCostRed =
+                (this.gameState.artifactMineCostRed ?? 0) + art.value;
               break;
             case "offline_boost":
               // Offline Boost ist kein globaler Multiplier, sondern wirkt beim Laden.
@@ -325,7 +355,7 @@ export class Mechanicalc {
     const gUpgrades = this.gameState.guildServerUpgrades || {};
 
     // Hilfsfunktion: Holt das Level, egal ob alte (Zahl) oder neue (Objekt) Datenstruktur
-    const getGuildLvl = (key) =>
+    const getGuildLvl = (key: string): number =>
       typeof gUpgrades[key] === "object"
         ? gUpgrades[key].level || 0
         : gUpgrades[key] || 0;
@@ -394,7 +424,7 @@ export class Mechanicalc {
       prestigeTreeEffects.spsMultiplier;
   }
 
-  computeTotalSPS() {
+  computeTotalSPS(): number {
     let baseSPS = this.getSmileysPerSecond();
     const prestigeEffects = this.calculatePrestigeEffects();
     const points = this.gameState.gesamt_prestige_punkte || 0;
@@ -427,7 +457,7 @@ export class Mechanicalc {
     return this.gameState.totalSPS;
   }
 
-  getSmileysPerSecond() {
+  getSmileysPerSecond(): number {
     let baseSPS = 0;
     buildingsData.forEach((item, index) => {
       const buildingSPS =

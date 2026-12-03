@@ -26,7 +26,11 @@ export type GlobalUpgradeType =
   | "building_mult"
   | "cost_reduction_buildings"
   | "combo_time"
-  | "combo_max";
+  | "combo_max"
+  // Werden von Mechanicalc abgefragt, kommen in den Daten aktuell nicht vor
+  | "sps_mult"
+  | "cost_reduction_global"
+  | "global_god_mode";
 
 export interface GlobalUpgrade {
   id: number;
@@ -69,7 +73,9 @@ export type PetEffectType =
   | "click_mult"
   | "auto_click"
   | "sps_mult"
-  | "cost_reduction_buildings";
+  | "cost_reduction_buildings"
+  // Wird von Mechanicalc abgefragt, kommt in den Daten aktuell nicht vor
+  | "prestige_point_eff";
 
 export interface Pet {
   id: string;
@@ -293,8 +299,9 @@ export interface GameState {
   unlockedSkins?: string[];
   activeSkin?: string;
   guildUpgradeStatus?: unknown;
-  guildServerUpgrades?: unknown;
-  gemUpgrades?: unknown;
+  /** Level je Upgrade; alte Spielstände speichern eine Zahl, neue ein Objekt */
+  guildServerUpgrades?: Record<string, number | { level?: number }>;
+  gemUpgrades?: Record<string, number>;
   gemOfflineBonus?: number;
   artifactMineCostRed?: number;
   autoDiamondMineUnlocked?: boolean;

@@ -1,13 +1,36 @@
+import type { GameState } from "./types";
+
+/** Was Utils vom Spiel braucht (SmileyGame erfüllt das). */
+interface UtilsHost {
+  gameState: GameState;
+  utils: Utils;
+  saveSystem: { save(): void };
+  guildSystem: { checkBossAlarm(): void; updateGuildTimers(): void };
+  computeTotalSPS(): number;
+  calculatePrestigeEffects(): { offlineBoost: number };
+  addSmileys(amount: number): void;
+  updateUI(): void;
+  playBuySound?: () => void;
+  showNotification(message: string, type?: string): void;
+  sanityCheck(): void;
+  getById(id: string): HTMLElement | null;
+  updateNewsTicker(): void;
+  spawnRandomEvent(): void;
+}
+
 export class Utils {
-  constructor(game) {
+  game: UtilsHost;
+  pickaxeTimer?: number;
+
+  constructor(game: UtilsHost) {
     this.game = game;
   }
 
-  get gameState() {
+  get gameState(): GameState {
     return this.game.gameState;
   }
 
-  checkOfflineProgress() {
+  checkOfflineProgress(): void {
     if (!this.gameState.lastSaveTime) return;
 
     const now = Date.now();
@@ -32,8 +55,8 @@ export class Utils {
     }
 
     // 👇 NEU: GEM-BONUS (Zeit-Dehner)
-    if (this.gameState.gemOfflineBonus > 0) {
-      earned *= 1 + this.gameState.gemOfflineBonus;
+    if ((this.gameState.gemOfflineBonus ?? 0) > 0) {
+      earned *= 1 + (this.gameState.gemOfflineBonus ?? 0);
     }
 
     if (earned > 0) {
@@ -75,8 +98,8 @@ export class Utils {
       // 4. Button Logik (Schließen)
       if (btn) {
         // removeEventListener verhindert, dass der Button mehrere Events sammelt
-        const newBtn = btn.cloneNode(true);
-        btn.parentNode.replaceChild(newBtn, btn);
+        const newBtn = btn.cloneNode(true) as HTMLElement;
+        btn.parentNode?.replaceChild(newBtn, btn);
 
         newBtn.addEventListener("click", () => {
           if (modal) modal.style.display = "none";
@@ -89,7 +112,7 @@ export class Utils {
     }
   }
 
-  formatNumber(num) {
+  formatNumber(num: number): string {
     if (typeof num !== "number" || isNaN(num)) return "0";
     if (num < 1000) return Math.floor(num).toString();
     const suffixes = [
@@ -113,11 +136,11 @@ export class Utils {
     return num.toFixed(2) + (i > 0 ? suffixes[i - 1] : "");
   }
 
-  getById(id) {
+  getById(id: string): HTMLElement | null {
     return document.getElementById(id);
   }
 
-  startIntervals() {
+  startIntervals(): void {
     // 1. Der Haupt-Loop für SPS (jede Sekunde)
     setInterval(() => {
       this.game.sanityCheck();
@@ -134,7 +157,7 @@ export class Utils {
         if (inv.pickaxe < maxPicks) {
           inv.pickaxe++;
           const qEl = document.getElementById("qty-pickaxe");
-          if (qEl) qEl.innerText = inv.pickaxe;
+          if (qEl) qEl.innerText = String(inv.pickaxe);
         }
         this.pickaxeTimer = 0;
       }
@@ -174,7 +197,7 @@ export class Utils {
     }, 60000);
   }
 
-  produzierePassiveErträge() {
+  produzierePassiveErträge(): void {
     const actualSPS = this.game.computeTotalSPS();
     if (actualSPS > 0) {
       this.game.addSmileys(actualSPS);
