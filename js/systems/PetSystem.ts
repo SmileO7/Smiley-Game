@@ -3,18 +3,33 @@
 // ================================================================================================================
 // === SUB-SYSTEM: PET SYSTEM ===
 // ================================================================================================================
-import {
-  petsData,
-} from "../../data.js";
+import { petsData } from "../../data.js";
+import type { GameState, Pet, PetStat } from "../types";
+
+/** Was PetSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface PetHost {
+  gameState: GameState;
+  getById(id: string): HTMLElement | null;
+  showNotification(message: string, type?: string): void;
+  calculatePetStat(pet: Pet, level: number): PetStat;
+  applyAllBoni(): void;
+  updateUI(): void;
+  updateGlobalUpgradeUI(): void;
+  speichereSpiel(): void;
+  klickeSmiley(event: MouseEvent | null): void;
+}
 
 export class PetSystem {
-  constructor(gameInstance) {
+  game: PetHost;
+  petAutoClickTimer: ReturnType<typeof setInterval> | null;
+
+  constructor(gameInstance: PetHost) {
     this.game = gameInstance;
     this.petAutoClickTimer = null;
     console.log("🐶 PetSystem geladen.");
   }
 
-  calculatePetStat(pet, currentLevel) {
+  calculatePetStat(pet: Pet, currentLevel: number): PetStat {
     const nextLevel = currentLevel + 1;
     const baseCost = pet.levelCost;
     const growth = pet.costGrowth;
@@ -30,7 +45,7 @@ export class PetSystem {
     };
   }
 
-  levelUpPet(petId) {
+  levelUpPet(petId: string): void {
     const state = this.game.gameState;
     if (!state.petsUnlocked) return;
 
@@ -59,7 +74,7 @@ export class PetSystem {
     this.game.speichereSpiel();
   }
 
-  activatePet(petId) {
+  activatePet(petId: string): void {
     const state = this.game.gameState;
     if ((state.petLevels[petId] || 0) <= 0) return;
 
@@ -77,7 +92,7 @@ export class PetSystem {
     this.game.speichereSpiel();
   }
 
-  updatePetInterval() {
+  updatePetInterval(): void {
     if (this.petAutoClickTimer !== null) {
       clearInterval(this.petAutoClickTimer);
       this.petAutoClickTimer = null;
@@ -101,7 +116,7 @@ export class PetSystem {
 
   // --- RENDERING & UI ---
 
-  renderPetShop() {
+  renderPetShop(): void {
     const petGrid = this.game.getById("pet-shop-grid");
     const lockMessage = this.game.getById("pet-lock-message");
     const state = this.game.gameState;
@@ -187,12 +202,13 @@ export class PetSystem {
                 </div>
             `;
 
-      const buyBtn = petDiv.querySelector(".btn-buy-pet");
+      const buyBtn = petDiv.querySelector<HTMLButtonElement>(".btn-buy-pet");
       if (buyBtn) {
         buyBtn.onclick = () => this.levelUpPet(pet.id);
       }
 
-      const equipBtn = petDiv.querySelector(".btn-pet-activate");
+      const equipBtn =
+        petDiv.querySelector<HTMLButtonElement>(".btn-pet-activate");
       if (equipBtn) {
         equipBtn.onclick = () => this.activatePet(pet.id);
       }
@@ -200,7 +216,7 @@ export class PetSystem {
     });
   }
 
-  updatePetButtons() {
+  updatePetButtons(): void {
     const openButton = this.game.getById("open_pet_shop_button");
     const state = this.game.gameState;
 
@@ -212,8 +228,8 @@ export class PetSystem {
     // Anzeige des aktiven Pets oben im UI
     const activePetDisplayElement = this.game.getById("active_pet_display");
     if (activePetDisplayElement) {
-      if (state.activePet) {
-        const pet = petsData.find((p) => p.id === state.activePet);
+      const pet = petsData.find((p) => p.id === state.activePet);
+      if (state.activePet && pet) {
         const currentLevel = state.petLevels[state.activePet] || 0;
         const stats = this.game.calculatePetStat(pet, currentLevel);
         const currentEffectDisplay = (stats.currentEffect * 100).toFixed(1);
@@ -240,7 +256,7 @@ export class PetSystem {
     }
   }
 
-  createInfoPetsElements() {
+  createInfoPetsElements(): void {
     const container = this.game.getById("info_pets_container");
     if (!container) return;
 

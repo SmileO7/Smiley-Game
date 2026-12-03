@@ -7,7 +7,7 @@ import {
   achievementsData,
   artifactsData,
 } from "../data.js";
-import type { Artifact, GameState, Pet } from "./types";
+import type { Artifact, GameState, Pet, PetStat } from "./types";
 
 /** Was Mechanicalc vom Spiel braucht (SmileyGame erfüllt das). */
 interface MechanicalcHost {
@@ -15,11 +15,6 @@ interface MechanicalcHost {
   artifactsData: Artifact[];
   petSystem: { calculatePetStat(pet: Pet, level: number): PetStat };
   calculatePetStat(pet: Pet, level: number): PetStat;
-}
-
-interface PetStat {
-  currentEffect: number;
-  [key: string]: unknown;
 }
 
 export interface PrestigeEffects {

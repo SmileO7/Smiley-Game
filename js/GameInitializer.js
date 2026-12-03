@@ -5,7 +5,7 @@ import { InputSystem } from "./systems/InputSystem.js";
 import { ModalSystem } from "./systems/ModalSystem.js";
 import { DiamondMine } from "./systems/DiamondMine.js";
 import { GuildSystem } from "./systems/GuildSystem.js";
-import { PetSystem } from "./systems/PetSystem.js";
+import { PetSystem } from "./systems/PetSystem";
 import { ChatSystem } from "./systems/ChatSystem.js";
 import { SoundSystem } from "./systems/SoundSystem.js";
 import { GemSystem } from "./systems/GemSystem.js";

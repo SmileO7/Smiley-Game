@@ -89,6 +89,13 @@ export interface Pet {
   maxLevel: number;
 }
 
+/** Ergebnis von calculatePetStat */
+export interface PetStat {
+  nextCost: number;
+  currentEffect: number;
+  isMaxLevel: boolean;
+}
+
 export type AchievementRequirementType =
   | "total_clicks"
   | "crit_chance_reach"
