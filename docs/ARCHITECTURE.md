@@ -24,7 +24,7 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 Smiley-Game/
 ├── index.html                 # Entry Point (lädt js/SG.ts als Modul)
 ├── data.js                    # Bündelt alle Spieldaten (Re-Exports aus js/data/)
-├── firebase-logic.js          # Cloud-Save/Login (wird lazy geladen, optional)
+├── firebase-logic.ts          # Cloud-Save/Login (wird lazy geladen, optional)
 ├── config.js                  # Firebase-Keys (nicht im Repo, optional)
 ├── vite.config.js
 ├── tsconfig.json
@@ -70,7 +70,7 @@ Smiley-Game/
 
 ## 🚀 Start-Ablauf
 
-1. `index.html` lädt `js/SG.ts`. Dort wird `SmileyGame` definiert, die Mixins werden angehängt, und `firebase-logic.js` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
+1. `index.html` lädt `js/SG.ts`. Dort wird `SmileyGame` definiert, die Mixins werden angehängt, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
 2. Bei `DOMContentLoaded` entsteht `new SmileyGame()`, danach `await game.init()`. Die Instanz liegt auch unter `window.gameInstance` (für Konsole und Tests).
 3. `GameInitializer.init()` führt der Reihe nach aus:
    1. `registerSystems()`: legt `utils`, `mechanicalc` und `game.systems` an
@@ -201,7 +201,7 @@ Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn `config.js` vorha
 
 ## 🔌 Firebase
 
-`firebase-logic.js` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
+`firebase-logic.ts` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
 
 ---
 

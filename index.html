@@ -829,7 +829,7 @@
 
       function loadGameFromCloud() {
         if (!window.cloudSystem) return;
-        window.cloudSystem.load().then((data) => {
+        window.cloudSystem.loadFromCloud().then((data) => {
           if (data && window.gameInstance) {
             gameInstance.loadGame(data);
           }

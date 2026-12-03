@@ -9,7 +9,7 @@ import {
 import { createFirebaseCompat } from "./js/cloud/firebaseCompat";
 // config.js ist optional (enthält die Firebase-Keys, nicht im Repo).
 // Dynamischer Import, damit Vite/Build nicht an der fehlenden Datei scheitern.
-let firebaseConfig = null;
+let firebaseConfig: object | null = null;
 try {
   // Pfad als Variable, sonst versucht Vite die Datei beim Start aufzulösen.
   // "/config.js" liegt im Dev-Server im Projektroot oder in public/, im Build in dist/.
@@ -19,7 +19,7 @@ try {
   console.warn("config.js fehlt – Cloud-Funktionen sind deaktiviert.");
 }
 
-function initCloud(firebaseConfig) {
+function initCloud(firebaseConfig: object) {
 
 // 1. Initialisierung (Verhindert "No App created" Fehler)
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
@@ -36,7 +36,26 @@ window.firebase = createFirebaseCompat(
 );
 window.dispatchEvent(new Event("firebase-ready"));
 
+// Gilden-Beitritt Funktion (angepasst auf rtdb)
+const joinGuild = async (guildName: string): Promise<void> => {
+    const user = auth.currentUser;
+    if (!user) return;
+    const memberId = user.uid;
+    const guildRef = ref(rtdb, `guilds/${guildName}/members/${memberId}`);
+    try {
+        await set(guildRef, {
+            role: "Member",
+            joinedAt: Date.now(),
+            playerName: user.displayName || "Anonymer Smiley"
+        });
+        location.reload(); // Seite neu laden, um UI zu refreshen
+    } catch (error) {
+        alert("Fehler beim Beitritt: " + (error as Error).message);
+    }
+};
+
 window.cloudSystem = {
+    joinGuild,
     // 1. Die fehlende getUser Funktion wieder einbauen
     getUser: () => auth.currentUser,
 
@@ -70,7 +89,7 @@ window.cloudSystem = {
     },
 
     // 3. Umbenennen von save zu saveToCloud
-    saveToCloud: async (jsonData) => {
+    saveToCloud: async (jsonData: unknown) => {
     const user = auth.currentUser;
     if (!user) return Promise.reject(new Error("Nicht eingeloggt")); 
 
@@ -109,38 +128,20 @@ window.cloudSystem = {
     }
 };
 
-// Gilden-Beitritt Funktion (angepasst auf rtdb)
-window.cloudSystem.joinGuild = async (guildName) => {
-    const user = auth.currentUser;
-    if (!user) return;
-    const memberId = user.uid;
-    const guildRef = ref(rtdb, `guilds/${guildName}/members/${memberId}`);
-    try {
-        await set(guildRef, {
-            role: "Member",
-            joinedAt: Date.now(),
-            playerName: user.displayName || "Anonymer Smiley"
-        });
-        location.reload(); // Seite neu laden, um UI zu refreshen
-    } catch (error) {
-        alert("Fehler beim Beitritt: " + error.message);
-    }
-};
-
 // --- STATUS ÜBERWACHUNG ---
 onAuthStateChanged(auth, async (user) => {
     if (user) {
         console.log("👤 User eingeloggt:", user.email);
         
         // Jetzt passt der Name!
-        const cloudData = await window.cloudSystem.loadFromCloud();
+        const cloudData = await window.cloudSystem!.loadFromCloud();
         
         if (cloudData && window.gameInstance) {
             window.gameInstance.loadGame(cloudData);
             window.gameInstance.updateUI();
         }
 
-        const userGuild = await window.cloudSystem.checkUserGuild();
+        const userGuild = await window.cloudSystem!.checkUserGuild();
         const guildDisplay = document.getElementById('guilds-content');
         
         if (userGuild && guildDisplay) {
@@ -150,7 +151,7 @@ onAuthStateChanged(auth, async (user) => {
                     <p>Rolle: ${userGuild.data.members[user.uid].role}</p>
                     <button class="buy-button">Chat öffnen</button>
                 </div>`;
-            const inputCont = document.querySelector('.guild-input-container');
+            const inputCont = document.querySelector<HTMLElement>('.guild-input-container');
             if(inputCont) inputCont.style.display = 'none';
         }
     }
@@ -160,15 +161,15 @@ onAuthStateChanged(auth, async (user) => {
 document.addEventListener("DOMContentLoaded", () => {
     const loginBtn = document.getElementById("google-login-btn");
     const logoutBtn = document.getElementById("google-logout-btn");
-    if (loginBtn) loginBtn.addEventListener("click", window.cloudSystem.login);
-    if (logoutBtn) logoutBtn.addEventListener("click", window.cloudSystem.logout);
+    if (loginBtn) loginBtn.addEventListener("click", window.cloudSystem!.login);
+    if (logoutBtn) logoutBtn.addEventListener("click", window.cloudSystem!.logout);
 
     const joinBtn = document.getElementById("join-guild-btn");
-    const inputField = document.getElementById("guild-name-input");
+    const inputField = document.getElementById("guild-name-input") as HTMLInputElement | null;
     if (joinBtn && inputField) {
         joinBtn.addEventListener("click", () => {
             const name = inputField.value.trim();
-            if (name) window.cloudSystem.joinGuild(name);
+            if (name) window.cloudSystem!.joinGuild(name);
         });
     }
 });

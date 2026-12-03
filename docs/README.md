@@ -103,7 +103,7 @@ Starte mit einem einzigen Klick und baue ein Imperium auf, das Dimensionen über
 Smiley-Game/
 ├── index.html # Haupt-HTML Datei
 ├── data.js # Spiel-Daten (Gebude, Upgrades, Achievements, etc.)
-├── firebase-logic.js # Cloud-Speicher & Multiplayer Logik
+├── firebase-logic.ts # Cloud-Speicher & Multiplayer Logik
 ├── favicon.svg # Browser Icon
 ├── manifest.json # PWA Manifest
 ├── Smiley.png # Haupt-Icon
@@ -176,7 +176,7 @@ npm run dev      # Dev-Server (Vite)
 Fr Cloud-Save & Multiplayer:
 1. Firebase Projekt erstellen auf [firebase.google.com](https://firebase.google.com)
 2. Realtime Database aktivieren
-3. `firebase-logic.js` mit deinen Keys konfigurieren
+3. `firebase-logic.ts` mit deinen Keys konfigurieren
 
 
 ### Tests

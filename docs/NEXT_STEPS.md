@@ -47,9 +47,9 @@ Noch kein Umbau, nur messen:
 - Dann Systeme Datei für Datei von `.js` nach `.ts`
 - Spielstand-Kompatibilität (Save/Load) im Blick behalten
 
-**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts`, `WikiSystem.ts`, `GuildSystem.ts` samt den Mixins in `guild/`, `PrestigeSystem.ts`, `DiamondMine.ts`, `SG.ts`, `GameInitializer.ts`, den Mixins in `js/game/` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
+**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts`, `WikiSystem.ts`, `GuildSystem.ts` samt den Mixins in `guild/`, `PrestigeSystem.ts`, `DiamondMine.ts`, `SG.ts`, `GameInitializer.ts`, `firebase-logic.ts`, den Mixins in `js/game/` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
 
-**Nächste Kandidaten:** nur noch `firebase-logic.js` (lädt das Firebase-SDK per CDN-URL, braucht eine eigene Typisierung). Die Mixins (`applyMixin`) sind per `this: SmileyGame` typisiert; mittelfristig lieber echte Systeme.
+**Stand:** Alle Spiel-Dateien sind TypeScript, auch `firebase-logic.ts` (Typen für die per CDN geladene Firebase-SDK stehen in `js/cloud/firebaseSdk.d.ts`). Offen: die Mixins (`applyMixin`) mittelfristig durch echte Systeme ersetzen. `data.js` und `vite.config.js` bleiben JavaScript (Re-Export bzw. Konfiguration).
 
 ## 6. Dokumentation aktualisieren — ✅ erledigt
 
@@ -62,7 +62,7 @@ Noch kein Umbau, nur messen:
 
 `ChatSystem`, `GuildSystem` und `guild/boss.js` benutzen ein globales `firebase` (Compat-API). Seit `7bb49cf` (Feb 2026) wurde es nicht mehr geladen, Chat, Gilden-Sync, Projekte und Boss waren still aus.
 
-**Stand:** `js/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.js` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
+**Stand:** `js/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.ts` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
 
 **Noch offen:** Mit echter `config.js` und Datenbank ausprobieren (Firebase-Regeln für `chat/…` und `guilds/…`?). Systemnachrichten gehen jetzt nach `chat/guilds/<name>` (dorthin, wo der Chat liest); falls deine Regeln das nicht erlauben, dort anpassen.
 
