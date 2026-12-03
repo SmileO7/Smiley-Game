@@ -7,7 +7,7 @@ import { DiamondMine } from "./systems/DiamondMine.js";
 import { GuildSystem } from "./systems/GuildSystem.js";
 import { PetSystem } from "./systems/PetSystem";
 import { ChatSystem } from "./systems/ChatSystem.js";
-import { SoundSystem } from "./systems/SoundSystem.js";
+import { SoundSystem } from "./systems/SoundSystem";
 import { GemSystem } from "./systems/GemSystem";
 import { SkinSystem } from "./systems/SkinSystem";
 import { WikiSystem } from "./systems/WikiSystem.js";

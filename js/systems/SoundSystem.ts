@@ -4,8 +4,21 @@
 // === SUB-SYSTEM: AUDIO & SFX (Retro Synthesizer) ===
 // ================================================================================================================
 
+/** Was SoundSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface SoundHost {
+  getById(id: string): HTMLElement | null;
+  settingsToasts: boolean;
+  settingsDesktop: boolean;
+}
+
 export class SoundSystem {
-  constructor(gameInstance) {
+  game: SoundHost;
+  ctx: AudioContext | null;
+  masterGain: GainNode | null;
+  sfxVolume: number;
+  musicVolume: number;
+
+  constructor(gameInstance: SoundHost) {
     this.game = gameInstance;
     this.ctx = null; // AudioContext
     this.masterGain = null;
@@ -15,7 +28,7 @@ export class SoundSystem {
     console.log("🔊 SoundSystem (Arcade Synth) geladen.");
   }
 
-  init() {
+  init(): void {
     // Lautstärke laden
     const storedSfx = localStorage.getItem("soundVolume");
     if (storedSfx !== null) this.sfxVolume = parseInt(storedSfx) / 100;
@@ -29,9 +42,12 @@ export class SoundSystem {
     });
   }
 
-  checkContext() {
+  checkContext(): void {
     if (!this.ctx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const AudioContext =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof window.AudioContext })
+          .webkitAudioContext;
       this.ctx = new AudioContext();
       this.masterGain = this.ctx.createGain();
       this.masterGain.connect(this.ctx.destination);
@@ -41,7 +57,13 @@ export class SoundSystem {
   }
 
   // Hilfsfunktion: Spielt einen Ton
-  playTone(freq, type, duration, volRel = 1.0, slideTo = null) {
+  playTone(
+    freq: number,
+    type: OscillatorType,
+    duration: number,
+    volRel = 1.0,
+    slideTo: number | null = null,
+  ): void {
     if (!this.ctx || this.sfxVolume <= 0) return;
 
     const osc = this.ctx.createOscillator();
@@ -66,7 +88,7 @@ export class SoundSystem {
     );
 
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.masterGain!);
 
     osc.start();
     osc.stop(this.ctx.currentTime + duration);
@@ -74,29 +96,29 @@ export class SoundSystem {
 
   // --- DIE SOUND EFFEKTE ---
 
-  playClick() {
+  playClick(): void {
     // Sanftes "Plop"
     this.playTone(400, "sine", 0.1, 0.5, 200);
   }
 
-  playCrit() {
+  playCrit(): void {
     // Wuchtigeres "Zack!"
     this.playTone(150, "square", 0.15, 0.4, 50);
     setTimeout(() => this.playTone(200, "sawtooth", 0.1, 0.2), 10); // Layering
   }
 
-  playBuy() {
+  playBuy(): void {
     // Klassisches "Ka-Ching" (Münze)
     this.playTone(1200, "sine", 0.1, 0.4);
     setTimeout(() => this.playTone(2000, "sine", 0.2, 0.4), 80);
   }
 
-  playError() {
+  playError(): void {
     // Dumpfes "Buzz"
     this.playTone(150, "sawtooth", 0.2, 0.3, 100);
   }
 
-  playLevelUp() {
+  playLevelUp(): void {
     // Fanfare "Ta-Da!"
     this.playTone(440, "triangle", 0.1, 0.4); // A4
     setTimeout(() => this.playTone(554, "triangle", 0.1, 0.4), 100); // C#5
@@ -104,41 +126,45 @@ export class SoundSystem {
     setTimeout(() => this.playTone(880, "square", 0.4, 0.3, 1200), 300); // A5 (lang)
   }
 
-  playLegendary() {
+  playLegendary(): void {
     // Epischer Sound für Artefakte/Legendäres
     [300, 400, 500, 600, 800].forEach((f, i) => {
       setTimeout(() => this.playTone(f, "sine", 0.3, 0.3), i * 60);
     });
   }
 
-  updateVolume(val) {
+  updateVolume(val: number): void {
     this.sfxVolume = val / 100;
     this.checkContext();
   }
 
   // --- Kompatible Kurznamen (werden vom Spiel über game.* aufgerufen) ---
-  playClickSound() {
+  playClickSound(): void {
     this.playClick();
   }
 
-  playAchievementSound() {
+  playAchievementSound(): void {
     this.playLegendary();
   }
 
-  playLevelUpSound() {
+  playLevelUpSound(): void {
     this.playLevelUp();
   }
 
-  playBuySound() {
+  playBuySound(): void {
     this.playBuy();
   }
 
-  ladeAudioEinstellungen() {
+  ladeAudioEinstellungen(): void {
     // 1. Audio laden
     const musicVolume = localStorage.getItem("musicVolume");
     const soundVolume = localStorage.getItem("soundVolume");
-    const musicSlider = this.game.getById("music-volume");
-    const soundSlider = this.game.getById("sound-volume");
+    const musicSlider = this.game.getById(
+      "music-volume",
+    ) as HTMLInputElement | null;
+    const soundSlider = this.game.getById(
+      "sound-volume",
+    ) as HTMLInputElement | null;
 
     if (musicSlider && musicVolume !== null) musicSlider.value = musicVolume;
     if (soundSlider && soundVolume !== null) soundSlider.value = soundVolume;
@@ -148,8 +174,12 @@ export class SoundSystem {
     const toastSetting = localStorage.getItem("setting_toasts");
     const desktopSetting = localStorage.getItem("setting_desktop");
 
-    const toastCheck = this.game.getById("setting-toast-toggle");
-    const desktopCheck = this.game.getById("setting-desktop-toggle");
+    const toastCheck = this.game.getById(
+      "setting-toast-toggle",
+    ) as HTMLInputElement | null;
+    const desktopCheck = this.game.getById(
+      "setting-desktop-toggle",
+    ) as HTMLInputElement | null;
 
     // Standard: Toasts AN (true), wenn noch nichts gespeichert wurde
     this.game.settingsToasts =
@@ -160,12 +190,14 @@ export class SoundSystem {
     if (desktopCheck) desktopCheck.checked = this.game.settingsDesktop;
   }
 
-  setzeLautstaerke() {
+  setzeLautstaerke(): void {
     const musicVolume =
-      parseFloat(localStorage.getItem("musicVolume") || 100) / 100;
+      parseFloat(localStorage.getItem("musicVolume") || "100") / 100;
     const soundVolume =
-      parseFloat(localStorage.getItem("soundVolume") || 100) / 100;
-    const musicPlayer = this.game.getById("background-music");
+      parseFloat(localStorage.getItem("soundVolume") || "100") / 100;
+    const musicPlayer = this.game.getById(
+      "background-music",
+    ) as HTMLMediaElement | null;
     if (musicPlayer) musicPlayer.volume = musicVolume;
     // Klick-Sound wird live generiert, nutzt soundVolume direkt beim Abspielen
   }
