@@ -49,7 +49,7 @@ Smiley-Game/
 │   │   └── activeSkills.js    # Aktive Skills
 │   └── systems/               # Feature-Systeme
 │       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
-│       ├── InputSystem.js     # Tastatur/Hotkeys
+│       ├── InputSystem.ts     # Tastatur/Hotkeys
 │       ├── ModalSystem.js     # Fenster auf/zu, Esc
 │       ├── BuildingSystem.ts  # Gebäude kaufen, Kosten, Karten
 │       ├── PrestigeSystem.js  # Urknall, Skill-Tree
