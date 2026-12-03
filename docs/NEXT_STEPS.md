@@ -47,9 +47,9 @@ Noch kein Umbau, nur messen:
 - Dann Systeme Datei für Datei von `.js` nach `.ts`
 - Spielstand-Kompatibilität (Save/Load) im Blick behalten
 
-**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts`, `WikiSystem.ts`, `GuildSystem.ts` samt den Mixins in `guild/`, `PrestigeSystem.ts`, `DiamondMine.ts`, `SG.ts`, `GameInitializer.ts`, `firebase-logic.ts`, den Mixins in `js/game/` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
+**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts`, `WikiSystem.ts`, `GuildSystem.ts` samt den Mixins in `guild/`, `PrestigeSystem.ts`, `DiamondMine.ts`, `SG.ts`, `GameInitializer.ts`, `firebase-logic.ts`, den Systemen `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
 
-**Stand:** Alle Spiel-Dateien sind TypeScript, auch `firebase-logic.ts` (Typen für die per CDN geladene Firebase-SDK stehen in `js/cloud/firebaseSdk.d.ts`). Offen: die Mixins (`applyMixin`) mittelfristig durch echte Systeme ersetzen. Nur `vite.config.js` bleibt JavaScript (Konfiguration).
+**Stand:** Alle Spiel-Dateien sind TypeScript, auch `firebase-logic.ts` (Typen für die per CDN geladene Firebase-SDK stehen in `js/cloud/firebaseSdk.d.ts`). Die Mixins von `SmileyGame` sind echte Systeme; nur `GuildSystem` nutzt noch `applyMixin`. Nur `vite.config.js` bleibt JavaScript (Konfiguration).
 
 ## 6. Dokumentation aktualisieren — ✅ erledigt
 

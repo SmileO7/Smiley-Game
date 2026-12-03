@@ -1,22 +1,35 @@
-// js/game/activeSkills.js – Aktive Skills
-// Methoden von SmileyGame (siehe applyMixin in SG.ts).
+// js/systems/ActiveSkillSystem.ts – Aktive Skills
 
 import type { SmileyGame } from "../SG";
 import type { SkillKey } from "../types";
 
-export class ActiveSkillsMixin {
-  useSkill(this: SmileyGame, skillKey: SkillKey): void {
-    const skill = this.gameState.skills[skillKey];
+export class ActiveSkillSystem {
+  game: SmileyGame;
+
+  constructor(game: SmileyGame) {
+    this.game = game;
+  }
+
+  /** Hängt die Klick-Handler an die Skill-Buttons (die HTML-Buttons haben kein onclick). */
+  setupButtons() {
+    (Object.keys(this.game.gameState.skills) as SkillKey[]).forEach((key) => {
+      const btn = this.game.getById(`btn-skill-${key}`);
+      if (btn) btn.addEventListener("click", () => this.useSkill(key));
+    });
+  }
+
+  useSkill(skillKey: SkillKey): void {
+    const skill = this.game.gameState.skills[skillKey];
     if (!skill || skill.active || skill.cooldown) return;
 
     // --- NEU: Sicherheitsspeicherung (Anti-Cheat) ---
     // Wir speichern den exakten Zeitpunkt, wann der Skill wieder bereit ist.
     skill.readyAt = Date.now() + skill.duration + skill.cooldownTime;
-    this.saveSystem.save();
+    this.game.saveSystem.save();
     // ------------------------------------------------
 
-    const btn = this.getById(`btn-skill-${skillKey}`) as HTMLButtonElement | null;
-    const timerText = this.getById(`timer-${skillKey}`);
+    const btn = this.game.getById(`btn-skill-${skillKey}`) as HTMLButtonElement | null;
+    const timerText = this.game.getById(`timer-${skillKey}`);
 
     // --- AKTIVIERUNG ---
     skill.active = true;
@@ -26,8 +39,8 @@ export class ActiveSkillsMixin {
     }
 
     this.handleImmediateSkillEffects(skillKey);
-    this.applyAllBoni();
-    this.updateUI();
+    this.game.applyAllBoni();
+    this.game.updateUI();
 
     let timeLeft = Math.ceil(skill.duration / 1000);
     if (timerText) timerText.innerText = timeLeft + "s";
@@ -47,17 +60,17 @@ export class ActiveSkillsMixin {
           btn.disabled = true;
         }
 
-        this.applyAllBoni();
-        this.updateUI();
+        this.game.applyAllBoni();
+        this.game.updateUI();
         this.startCooldownLogic(skillKey, skill.cooldownTime);
       }
     }, 1000);
   }
 
-  startCooldownLogic(this: SmileyGame, skillKey: SkillKey, cooldownTime: number): void {
-    const timerText = this.getById(`timer-${skillKey}`);
-    const bar = this.getById(`cooldown-${skillKey}`);
-    const btn = this.getById(`btn-skill-${skillKey}`) as HTMLButtonElement | null;
+  startCooldownLogic(skillKey: SkillKey, cooldownTime: number): void {
+    const timerText = this.game.getById(`timer-${skillKey}`);
+    const bar = this.game.getById(`cooldown-${skillKey}`);
+    const btn = this.game.getById(`btn-skill-${skillKey}`) as HTMLButtonElement | null;
 
     let cdLeft = Math.ceil(cooldownTime / 1000);
     if (timerText) timerText.innerText = cdLeft + "s";
@@ -71,14 +84,14 @@ export class ActiveSkillsMixin {
 
       if (cdLeft <= 0) {
         clearInterval(cdInterval);
-        this.gameState.skills[skillKey].cooldown = false;
+        this.game.gameState.skills[skillKey].cooldown = false;
         if (btn) {
           btn.disabled = false;
           btn.classList.add("ready"); // Wieder Blau machen
         }
         if (timerText) timerText.innerText = "BEREIT";
         if (bar) bar.style.width = "0%";
-        this.showNotification(
+        this.game.showNotification(
           `⭐ ${skillKey.toUpperCase()} wieder einsatzbereit!`,
           "success",
         );
@@ -86,20 +99,20 @@ export class ActiveSkillsMixin {
     }, 1000);
   }
 
-  handleImmediateSkillEffects(this: SmileyGame, skillKey: SkillKey): void {
+  handleImmediateSkillEffects(skillKey: SkillKey): void {
     if (skillKey === "goldRush") {
-      const gain = this.gameState.totalSPS * 60 * 15;
-      this.addSmileys(gain);
+      const gain = this.game.gameState.totalSPS * 60 * 15;
+      this.game.addSmileys(gain);
     }
     if (skillKey === "diamondPulse") {
-      const dGain = (this.gameState.buildingCounts[8] || 0) * 5 + 10;
-      this.gameState.diamanten += dGain;
+      const dGain = (this.game.gameState.buildingCounts[8] || 0) * 5 + 10;
+      this.game.gameState.diamanten += dGain;
     }
   }
 
   // Prüft, ob Skills basierend auf Resets freigeschaltet sind
-  checkSkillUnlocks(this: SmileyGame) {
-    const resets = this.gameState.prestigeResets || 0;
+  checkSkillUnlocks() {
+    const resets = this.game.gameState.prestigeResets || 0;
 
     // Liste: Welcher Skill braucht wie viele Resets?
     const unlockMap: Record<SkillKey, number> = {
@@ -114,7 +127,7 @@ export class ActiveSkillsMixin {
     };
 
     (Object.keys(unlockMap) as SkillKey[]).forEach((skillKey) => {
-      const btn = this.getById(`btn-skill-${skillKey}`) as HTMLButtonElement | null;
+      const btn = this.game.getById(`btn-skill-${skillKey}`) as HTMLButtonElement | null;
       const container = btn ? btn.parentElement : null;
 
       if (container) {
@@ -137,10 +150,10 @@ export class ActiveSkillsMixin {
   }
 
   // Stellt Cooldowns nach dem Neuladen der Seite wieder her
-  restoreCooldowns(this: SmileyGame) {
+  restoreCooldowns() {
     const now = Date.now();
-    (Object.keys(this.gameState.skills) as SkillKey[]).forEach((key) => {
-      const skill = this.gameState.skills[key];
+    (Object.keys(this.game.gameState.skills) as SkillKey[]).forEach((key) => {
+      const skill = this.game.gameState.skills[key];
 
       if (skill.readyAt && skill.readyAt > now) {
         // Cooldown läuft noch
@@ -148,8 +161,8 @@ export class ActiveSkillsMixin {
         skill.cooldown = true;
         skill.active = false;
 
-        const btn = this.getById(`btn-skill-${key}`) as HTMLButtonElement | null;
-        const timerText = this.getById(`timer-${key}`);
+        const btn = this.game.getById(`btn-skill-${key}`) as HTMLButtonElement | null;
+        const timerText = this.game.getById(`timer-${key}`);
 
         if (btn) {
           btn.disabled = true;
@@ -161,8 +174,8 @@ export class ActiveSkillsMixin {
         // Skill ist bereit
         skill.cooldown = false;
         skill.active = false;
-        const btn = this.getById(`btn-skill-${key}`) as HTMLButtonElement | null;
-        const timerText = this.getById(`timer-${key}`);
+        const btn = this.game.getById(`btn-skill-${key}`) as HTMLButtonElement | null;
+        const timerText = this.game.getById(`timer-${key}`);
 
         if (btn) {
           btn.disabled = false;

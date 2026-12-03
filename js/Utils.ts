@@ -14,8 +14,8 @@ interface UtilsHost {
   showNotification(message: string, type?: string): void;
   sanityCheck(): void;
   getById(id: string): HTMLElement | null;
-  updateNewsTicker(): void;
-  spawnRandomEvent(): void;
+  newsTickerSystem: { updateNewsTicker(): void };
+  randomEventSystem: { spawnRandomEvent(): void };
 }
 
 export class Utils {
@@ -185,14 +185,14 @@ export class Utils {
     setInterval(() => {
       const ticker = this.game.getById("news-ticker-text");
       if (ticker && ticker.style.color !== "rgb(0, 159, 253)") {
-        this.game.updateNewsTicker();
+        this.game.newsTickerSystem.updateNewsTicker();
       }
     }, 30000);
 
     // 4. RNG-Events (Fragezeichen alle 1-3 Minuten)
     setInterval(() => {
       if (Math.random() < 0.3) {
-        this.game.spawnRandomEvent();
+        this.game.randomEventSystem.spawnRandomEvent();
       }
     }, 60000);
   }

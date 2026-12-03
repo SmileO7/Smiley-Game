@@ -215,6 +215,21 @@ try {
     assert.equal(name, "Importiert");
   });
 
+  await check("Klick auf Skill-Button aktiviert den Skill", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const result = await page.evaluate(() => {
+      const game = window.gameInstance;
+      game.gameState.prestigeResets = 1;
+      game.activeSkillSystem.checkSkillUnlocks();
+      document.getElementById("btn-skill-frenzy").click();
+      return game.gameState.skills.frenzy.active;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(result, true);
+  });
+
   await check("neues Spiel ohne Spielstand startet ohne Fehler", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

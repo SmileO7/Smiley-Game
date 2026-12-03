@@ -1,10 +1,15 @@
-// js/game/newsTicker.js – News-Ticker
-// Methoden von SmileyGame (siehe applyMixin in SG.ts).
+// js/systems/NewsTickerSystem.ts – News-Ticker
 
 import type { SmileyGame } from "../SG";
 
-export class NewsTickerMixin {
-  updateNewsTicker(this: SmileyGame, manualText: string | null = null): void {
+export class NewsTickerSystem {
+  game: SmileyGame;
+
+  constructor(game: SmileyGame) {
+    this.game = game;
+  }
+
+  updateNewsTicker(manualText: string | null = null): void {
     const ticker = document.getElementById("news-ticker-text");
     if (!ticker) return;
 
@@ -29,9 +34,9 @@ export class NewsTickerMixin {
       "Tipp: Iss zwischendurch mal einen Apfel. Das ist gesund.",
     ];
 
-    const smileys = this.gameState.aktuelle_smileys;
-    const sps = this.gameState.totalSPS;
-    const clicks = this.gameState.totalClicksLifetime;
+    const smileys = this.game.gameState.aktuelle_smileys;
+    const sps = this.game.gameState.totalSPS;
+    const clicks = this.game.gameState.totalClicksLifetime;
 
     // --- Phase 1: Der Anfang (Armut) ---
     if (smileys < 100) {
@@ -55,22 +60,22 @@ export class NewsTickerMixin {
 
     // --- Phase 4: Gebäude-Spezifisch ---
     // Cursor (Index 0)
-    if (this.gameState.buildingCounts[0] > 50) {
+    if (this.game.gameState.buildingCounts[0] > 50) {
       newsOptions.push("Autonomer Mauszeiger entwickelt Bewusstsein.");
     }
     // Oma (Index 1)
-    if (this.gameState.buildingCounts[1] > 0) {
+    if (this.game.gameState.buildingCounts[1] > 0) {
       newsOptions.push("Omas backen Kekse... äh, Smileys.");
       newsOptions.push("Keks-Markt bricht ein, Smiley-Markt steigt.");
     }
     // Fabrik (Index 4 - Beispiel)
-    if (this.gameState.buildingCounts[4] > 10) {
+    if (this.game.gameState.buildingCounts[4] > 10) {
       newsOptions.push("Rauchwolken über der Smiley-Fabrik gesichtet.");
       newsOptions.push("Gewerkschaft der Smileys fordert Urlaub.");
     }
 
     // --- Phase 5: Prestige ---
-    if (this.gameState.prestigeResets > 0) {
+    if (this.game.gameState.prestigeResets > 0) {
       newsOptions.push("Déjà-vu? Wir haben das doch schon mal gemacht...");
       newsOptions.push("Zeitreisen verursachen Kopfschmerzen, sagen Experten.");
       newsOptions.push("Das Universum fühlt sich heute anders an.");

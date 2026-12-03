@@ -40,12 +40,6 @@ Smiley-Game/
 │   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts
 │   │   └── guild.ts           # Quest-, Projekt- und Söldner-Talent-Daten
-│   ├── game/                  # Teile von SmileyGame (Mixins)
-│   │   ├── applyMixin.ts
-│   │   ├── listeners.ts       # Event-Listener, Settings, Tooltips
-│   │   ├── randomEvents.ts    # Zufalls-Events (Buffs/Debuffs)
-│   │   ├── newsTicker.ts
-│   │   └── activeSkills.ts    # Aktive Skills
 │   └── systems/               # Feature-Systeme
 │       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
 │       ├── InputSystem.ts     # Tastatur/Hotkeys
@@ -54,7 +48,12 @@ Smiley-Game/
 │       ├── PrestigeSystem.ts  # Urknall, Skill-Tree
 │       ├── DiamondMine.ts     # Minenspiel, Museum
 │       ├── GuildSystem.ts     # Gilde (Kern)
+│       ├── ListenerSystem.ts  # Event-Listener, Settings, Tooltips
+│       ├── RandomEventSystem.ts # Zufalls-Events (Buffs/Debuffs)
+│       ├── NewsTickerSystem.ts
+│       ├── ActiveSkillSystem.ts # Aktive Skills
 │       ├── guild/             # Teile des GuildSystem (Mixins)
+│       │   ├── applyMixin.ts
 │       │   ├── mercenaries.ts # Söldner, Quests, Talente
 │       │   ├── boss.ts        # Gilden-Boss
 │       │   └── render.ts      # Gilden-Ansicht
@@ -69,7 +68,7 @@ Smiley-Game/
 
 ## 🚀 Start-Ablauf
 
-1. `index.html` lädt `js/SG.ts`. Dort wird `SmileyGame` definiert, die Mixins werden angehängt, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
+1. `index.html` lädt `js/SG.ts`. Dort wird `SmileyGame` definiert, `GameInitializer` legt die Systeme an, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
 2. Bei `DOMContentLoaded` entsteht `new SmileyGame()`, danach `await game.init()`. Die Instanz liegt auch unter `window.gameInstance` (für Konsole und Tests).
 3. `GameInitializer.init()` führt der Reihe nach aus:
    1. `registerSystems()`: legt `utils`, `mechanicalc` und `game.systems` an
@@ -89,19 +88,9 @@ Smiley-Game/
 
 Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die Aliase und bietet viele kurze Methoden, die an die Systeme **weiterleiten** (z. B. `renderPetShop()` → `petSystem.renderPetShop()`). Eigene Logik: Klicken, Achievements, `updateUI()`, Buffs-Anzeige, Ansichtenwechsel.
 
-### Mixins: SmileyGame und GuildSystem auf mehrere Dateien verteilt
+### Mixins nur noch im GuildSystem
 
-Größere Methodengruppen liegen in eigenen Dateien als Klassen und werden mit `applyMixin(Ziel, Mixin)` an das Original gehängt:
-
-```javascript
-// js/SG.ts
-import { applyMixin } from "./game/applyMixin";
-import { ActiveSkillsMixin } from "./game/activeSkills";
-// ...
-applyMixin(SmileyGame, ActiveSkillsMixin);
-```
-
-`this` und alle Aufrufstellen bleiben dadurch unverändert, die Methoden verhalten sich wie eingebaut. Es ist ein Zwischenschritt: Für TypeScript wären echte Systeme mit klaren Schnittstellen besser.
+`SmileyGame` besteht aus echten Systemen (auch `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem`). Nur das `GuildSystem` verteilt sich noch per `applyMixin(Ziel, Mixin)` auf mehrere Dateien (`js/systems/guild/`), damit `this` und alle Aufrufstellen unverändert bleiben.
 
 **Typen bei GuildSystem (TypeScript):** Die Mixin-Methoden in `js/systems/guild/*.ts` deklarieren `this: GuildSystem`, und `GuildSystem.ts` führt per `export interface GuildSystem extends GuildMercenariesMixin, GuildBossMixin, GuildRenderMixin {}` die Methoden in den Typ ein. So prüft TypeScript Aufrufe über die Dateigrenzen hinweg.
 
@@ -124,6 +113,10 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 | `SkinSystem` | Kleiderschrank, Skins |
 | `SoundSystem` | Sound-Effekte, Musik, Lautstärke |
 | `WikiSystem` | Smileypedia (Infoseiten) |
+| `ListenerSystem` | Event-Listener, Settings-Dialog, Tooltips |
+| `RandomEventSystem` | Zufalls-Events, Buff-Ablauf |
+| `NewsTickerSystem` | News-Ticker |
+| `ActiveSkillSystem` | Aktive Skills (Buttons, Cooldowns, Freischaltung) |
 
 ### Hilfsklassen
 
@@ -229,7 +222,7 @@ Der **Smoke-Test** (`tests/smoke.mjs`) öffnet das gebaute Spiel in Chromium (Pl
 
 ## 🧭 Bekannte Schwächen
 
-- Mixins sind ein Zwischenschritt (siehe oben).
+- Das `GuildSystem` hängt noch per Mixin an mehreren Dateien (siehe oben).
 - `SG.ts` (`updateUI`, Klick-Logik), `DiamondMine.ts` bleibt groß.
 - Viele Methoden in `SmileyGame` sind reine Weiterleitungen an Systeme. Aufrufer sollten mittelfristig direkt das System ansprechen.
 - Der Smoke-Test deckt nur Kernpfade ab, keine Balance-Rechnung und keine Firebase-Anbindung.

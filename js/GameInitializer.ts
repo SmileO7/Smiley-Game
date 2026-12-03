@@ -13,6 +13,10 @@ import { SkinSystem } from "./systems/SkinSystem";
 import { WikiSystem } from "./systems/WikiSystem";
 import { PrestigeSystem } from "./systems/PrestigeSystem";
 import { BuildingSystem } from "./systems/BuildingSystem";
+import { ListenerSystem } from "./systems/ListenerSystem";
+import { RandomEventSystem } from "./systems/RandomEventSystem";
+import { NewsTickerSystem } from "./systems/NewsTickerSystem";
+import { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
 import { Utils } from "./Utils";
 import { Mechanicalc } from "./Mechanicalc";
 import type { SmileyGame } from "./SG";
@@ -58,6 +62,10 @@ export class GameInitializer {
       skin: new SkinSystem(game),
       wiki: new WikiSystem(game),
       prestige: new PrestigeSystem(game),
+      listeners: new ListenerSystem(game),
+      randomEvents: new RandomEventSystem(game),
+      newsTicker: new NewsTickerSystem(game),
+      activeSkills: new ActiveSkillSystem(game),
     };
   }
 
@@ -79,6 +87,10 @@ export class GameInitializer {
     game.skinSystem = systems.skin;
     game.wikiSystem = systems.wiki;
     game.prestigeSystem = systems.prestige;
+    game.listenerSystem = systems.listeners;
+    game.randomEventSystem = systems.randomEvents;
+    game.newsTickerSystem = systems.newsTicker;
+    game.activeSkillSystem = systems.activeSkills;
   }
 
   initializeSystems() {
@@ -105,22 +117,23 @@ export class GameInitializer {
   setupEventListeners() {
     const { game } = this;
 
-    game.setupMainEventListeners();
-    game.setupPrestigeButtons();
-    game.setupSettingsModalListeners();
-    game.setupInfoPageEventListeners();
+    game.listenerSystem.setupMainEventListeners();
+    game.prestigeSystem.setupPrestigeButtons();
+    game.listenerSystem.setupSettingsModalListeners();
+    game.wikiSystem.setupInfoPageEventListeners();
     game.setupSkillTreeControls();
-    game.setupTooltips();
+    game.listenerSystem.setupTooltips();
+    game.activeSkillSystem.setupButtons();
   }
 
   startGameProcesses() {
     const { game } = this;
 
-    game.restoreCooldowns();
-    game.checkSkillUnlocks();
+    game.activeSkillSystem.restoreCooldowns();
+    game.activeSkillSystem.checkSkillUnlocks();
     game.startIntervals();
     game.updatePetInterval();
-    game.updateNewsTicker();
+    game.newsTickerSystem.updateNewsTicker();
   }
 
   initializeOnlineFeatures() {

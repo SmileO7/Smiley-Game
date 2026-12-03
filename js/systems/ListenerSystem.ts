@@ -1,5 +1,4 @@
-// js/game/listeners.js – Event-Listener, Settings-Dialog und Tooltips
-// Methoden von SmileyGame (siehe applyMixin in SG.ts).
+// js/systems/ListenerSystem.ts – Event-Listener, Settings-Dialog und Tooltips
 
 import {
   buildingsData,
@@ -8,15 +7,21 @@ import {
 
 import type { SmileyGame } from "../SG";
 
-export class ListenersMixin {
-  setupMainEventListeners(this: SmileyGame) {
+export class ListenerSystem {
+  game: SmileyGame;
+
+  constructor(game: SmileyGame) {
+    this.game = game;
+  }
+
+  setupMainEventListeners() {
 
     // --- 1. NAVBAR HANDLER ---
     const navHome = document.getElementById("nav-home");
     if (navHome) {
       navHome.addEventListener("click", (e) => {
         e.preventDefault();
-        this.switchView("home");
+        this.game.switchView("home");
       });
     }
 
@@ -24,19 +29,19 @@ export class ListenersMixin {
     if (navPrestige) {
       navPrestige.addEventListener("click", (e) => {
         e.preventDefault();
-        this.openModal("prestige-shop-modal");
-        this.updatePrestigeUI();
+        this.game.openModal("prestige-shop-modal");
+        this.game.updatePrestigeUI();
       });
     }
 
     // --- 2. GLOBALE LISTENER ---
     window.addEventListener("beforeunload", () => {
-      this.saveSystem.save();
+      this.game.saveSystem.save();
     });
 
     const smileyBtn = document.getElementById("smiley_button");
     if (smileyBtn)
-      smileyBtn.addEventListener("click", (e) => this.klickeSmiley(e));
+      smileyBtn.addEventListener("click", (e) => this.game.klickeSmiley(e));
 
     // --- 3. FEATURE BUTTONS ---
 
@@ -46,7 +51,7 @@ export class ListenersMixin {
     if (btnWiki) {
       btnWiki.addEventListener("click", (e) => {
         e.preventDefault();
-        this.openWiki();
+        this.game.openWiki();
       });
     } else {
       console.error("❌ Button open_wiki_btn nicht gefunden!");
@@ -56,7 +61,7 @@ export class ListenersMixin {
     const closeWikiBtn = document.getElementById("close-wiki-button");
     if (closeWikiBtn) {
       closeWikiBtn.addEventListener("click", () => {
-        this.closeModal("wiki-modal");
+        this.game.closeModal("wiki-modal");
       });
     } else {
       console.error("❌ Close-Button close-wiki-button nicht gefunden!");
@@ -67,8 +72,8 @@ export class ListenersMixin {
     if (btnPets) {
       btnPets.addEventListener("click", (e) => {
         e.preventDefault();
-        this.updatePetButtons();
-        this.openModal("pet-shop-modal");
+        this.game.updatePetButtons();
+        this.game.openModal("pet-shop-modal");
       });
     } else {
       console.error("❌ Button open_pet_shop_button nicht gefunden!");
@@ -79,8 +84,8 @@ export class ListenersMixin {
     if (btnMine) {
       btnMine.addEventListener("click", (e) => {
         e.preventDefault();
-        this.updateDiamondMineStatus();
-        this.openModal("diamond-mine-modal");
+        this.game.updateDiamondMineStatus();
+        this.game.openModal("diamond-mine-modal");
       });
     }
 
@@ -89,8 +94,8 @@ export class ListenersMixin {
     if (btnGuilds) {
       btnGuilds.addEventListener("click", (e) => {
         e.preventDefault();
-        this.renderGuildsContent();
-        this.openModal("guilds-modal");
+        this.game.renderGuildsContent();
+        this.game.openModal("guilds-modal");
       });
     }
 
@@ -119,24 +124,24 @@ export class ListenersMixin {
           const closeBtn = bmModal.querySelector(".close-button");
           if (closeBtn) {
             closeBtn.addEventListener("click", () => {
-              this.closeModal("blackmarket-modal");
+              this.game.closeModal("blackmarket-modal");
             });
           }
 
           // Overlay Click Listener
           bmModal.addEventListener("click", (e) => {
             if (e.target === bmModal) {
-              this.closeModal("blackmarket-modal");
+              this.game.closeModal("blackmarket-modal");
             }
           });
         }
 
         // Modal öffnen
-        this.openModal("blackmarket-modal");
+        this.game.openModal("blackmarket-modal");
 
         // Inhalt rendern
-        if (this.gemSystem) {
-          this.gemSystem.renderGemShop("gem_shop_container_main");
+        if (this.game.gemSystem) {
+          this.game.gemSystem.renderGemShop("gem_shop_container_main");
         }
       });
     } else {
@@ -148,7 +153,7 @@ export class ListenersMixin {
     if (btnSettings) {
       btnSettings.addEventListener("click", (e) => {
         e.preventDefault();
-        this.openModal("settings-modal");
+        this.game.openModal("settings-modal");
       });
     }
 
@@ -156,7 +161,7 @@ export class ListenersMixin {
     const closeSettingsBtn = document.getElementById("close-settings-button");
     if (closeSettingsBtn) {
       closeSettingsBtn.addEventListener("click", () => {
-        this.closeModal("settings-modal");
+        this.game.closeModal("settings-modal");
       });
     }
 
@@ -186,24 +191,24 @@ export class ListenersMixin {
           const closeBtn = wModal.querySelector(".close-button");
           if (closeBtn) {
             closeBtn.addEventListener("click", () => {
-              this.closeModal("wardrobe-modal");
+              this.game.closeModal("wardrobe-modal");
             });
           }
 
           // Overlay Click Listener
           wModal.addEventListener("click", (e) => {
             if (e.target === wModal) {
-              this.closeModal("wardrobe-modal");
+              this.game.closeModal("wardrobe-modal");
             }
           });
         }
 
         // Modal öffnen
-        this.openModal("wardrobe-modal");
+        this.game.openModal("wardrobe-modal");
 
         // Inhalt rendern
-        if (this.skinSystem) {
-          this.skinSystem.renderWardrobe();
+        if (this.game.skinSystem) {
+          this.game.skinSystem.renderWardrobe();
         }
       });
     } else {
@@ -215,8 +220,8 @@ export class ListenersMixin {
     if (btnAchieve) {
       btnAchieve.addEventListener("click", (e) => {
         e.preventDefault();
-        this.createInfoAchievementElements();
-        this.openModal("achievements_info_modal");
+        this.game.createInfoAchievementElements();
+        this.game.openModal("achievements_info_modal");
       });
     }
 
@@ -224,8 +229,8 @@ export class ListenersMixin {
     const btnSkillTree = document.getElementById("open_skill_tree_button");
     if (btnSkillTree) {
       btnSkillTree.addEventListener("click", () => {
-        this.closeModal("prestige-shop-modal");
-        this.openModal("skill_tree_modal");
+        this.game.closeModal("prestige-shop-modal");
+        this.game.openModal("skill_tree_modal");
       });
     }
 
@@ -235,7 +240,7 @@ export class ListenersMixin {
     );
     if (btnPrestigeReset) {
       btnPrestigeReset.addEventListener("click", () => {
-        this.openPrestigeConfirmModal();
+        this.game.openPrestigeConfirmModal();
       });
     }
 
@@ -251,7 +256,7 @@ export class ListenersMixin {
       const btn = document.getElementById(btnId);
       if (btn) {
         btn.addEventListener("click", () => {
-          this.closeModal(closeMap[btnId]);
+          this.game.closeModal(closeMap[btnId]);
         });
       }
     });
@@ -268,9 +273,9 @@ export class ListenersMixin {
           .forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
 
-        this.selectedBuyAmount = parseInt(btn.dataset.amount ?? "1", 10);
-        this.currentBuyAmount = this.selectedBuyAmount;
-        this.updateBuildingUI();
+        this.game.selectedBuyAmount = parseInt(btn.dataset.amount ?? "1", 10);
+        this.game.currentBuyAmount = this.game.selectedBuyAmount;
+        this.game.updateBuildingUI();
       });
     }
 
@@ -284,70 +289,58 @@ export class ListenersMixin {
         if (!buildingItem) return;
         const index = parseInt(buildingItem.dataset.index ?? "", 10);
         if (!isNaN(index)) {
-          this.kaufeMehrereGebaeude(index, this.currentBuyAmount || 1);
+          this.game.kaufeMehrereGebaeude(index, this.game.currentBuyAmount || 1);
         }
       });
     }
 
   }
 
-  setupPrestigeButtons(this: SmileyGame) {
-    return this.prestigeSystem.setupPrestigeButtons();
-  }
-
-  respecPrestigeUpgrades(this: SmileyGame) {
-    return this.prestigeSystem.respecPrestigeUpgrades();
-  }
-
-  setupInfoPageEventListeners(this: SmileyGame) {
-    return this.wikiSystem.setupInfoPageEventListeners();
-  }
-
-  setupSettingsModalListeners(this: SmileyGame) {
-    const settingsModal = this.getById("settings-modal");
-    const openSettingsButton = this.getById("open-settings-button");
-    const closeSettingsButton = this.getById("close-settings-button");
-    const exportButton = this.getById("export-save-button");
-    const importButton = this.getById("import-save-button");
-    const saveDataTextarea = this.getById("save-data-textarea") as HTMLTextAreaElement | null;
+  setupSettingsModalListeners() {
+    const settingsModal = this.game.getById("settings-modal");
+    const openSettingsButton = this.game.getById("open-settings-button");
+    const closeSettingsButton = this.game.getById("close-settings-button");
+    const exportButton = this.game.getById("export-save-button");
+    const importButton = this.game.getById("import-save-button");
+    const saveDataTextarea = this.game.getById("save-data-textarea") as HTMLTextAreaElement | null;
 
     // Audio Inputs
-    const musicVolumeSlider = this.getById("music-volume") as HTMLInputElement | null;
-    const soundVolumeSlider = this.getById("sound-volume") as HTMLInputElement | null;
+    const musicVolumeSlider = this.game.getById("music-volume") as HTMLInputElement | null;
+    const soundVolumeSlider = this.game.getById("sound-volume") as HTMLInputElement | null;
 
     // --- NEU: Benachrichtigungs Inputs ---
-    const toastCheck = this.getById("setting-toast-toggle") as HTMLInputElement | null;
-    const desktopCheck = this.getById("setting-desktop-toggle") as HTMLInputElement | null;
+    const toastCheck = this.game.getById("setting-toast-toggle") as HTMLInputElement | null;
+    const desktopCheck = this.game.getById("setting-desktop-toggle") as HTMLInputElement | null;
 
     // 1. Audio Listener
     if (musicVolumeSlider) {
       musicVolumeSlider.addEventListener("input", (e) => {
         localStorage.setItem("musicVolume", (e.target as HTMLInputElement).value);
-        this.soundSystem.setzeLautstaerke();
+        this.game.soundSystem.setzeLautstaerke();
       });
     }
     if (soundVolumeSlider) {
       soundVolumeSlider.addEventListener("input", (e) => {
         localStorage.setItem("soundVolume", (e.target as HTMLInputElement).value);
-        this.soundSystem.setzeLautstaerke();
+        this.game.soundSystem.setzeLautstaerke();
       });
     }
 
     // 2. Benachrichtigungs Listener (NEU)
     if (toastCheck) {
       toastCheck.addEventListener("change", (e) => {
-        this.settingsToasts = (e.target as HTMLInputElement).checked;
+        this.game.settingsToasts = (e.target as HTMLInputElement).checked;
         localStorage.setItem("setting_toasts", String((e.target as HTMLInputElement).checked));
         // Feedback nur wenn aktiviert (sonst sieht man es ja nicht)
         if ((e.target as HTMLInputElement).checked)
-          this.showNotification("Popups aktiviert!", "success");
+          this.game.showNotification("Popups aktiviert!", "success");
       });
     }
 
     if (desktopCheck) {
       desktopCheck.addEventListener("change", (e) => {
         const isActive = (e.target as HTMLInputElement).checked;
-        this.settingsDesktop = isActive;
+        this.game.settingsDesktop = isActive;
         localStorage.setItem("setting_desktop", String(isActive));
 
         if (isActive) {
@@ -362,13 +355,13 @@ export class ListenersMixin {
               } else {
                 // Wenn abgelehnt, Haken wieder rausnehmen
                 (e.target as HTMLInputElement).checked = false;
-                this.settingsDesktop = false;
+                this.game.settingsDesktop = false;
                 localStorage.setItem("setting_desktop", "false");
-                this.showNotification("Berechtigung verweigert.", "error");
+                this.game.showNotification("Berechtigung verweigert.", "error");
               }
             });
           } else {
-            this.showNotification("Browser unterstützt keine Notis.", "error");
+            this.game.showNotification("Browser unterstützt keine Notis.", "error");
             (e.target as HTMLInputElement).checked = false;
           }
         }
@@ -378,8 +371,8 @@ export class ListenersMixin {
     // 3. Modal & Speicher Buttons
     openSettingsButton?.addEventListener("click", (e) => {
       e.preventDefault();
-      this.saveSystem.save();
-      this.showNotification(
+      this.game.saveSystem.save();
+      this.game.showNotification(
         "💾 Spielstand erfolgreich gespeichert.",
         "success",
       );
@@ -395,14 +388,14 @@ export class ListenersMixin {
     });
 
     exportButton?.addEventListener("click", () => {
-      this.saveSystem.save();
+      this.game.saveSystem.save();
       const saveData = localStorage.getItem("smileyGameSave");
       if (saveData && saveDataTextarea) {
         saveDataTextarea.value = saveData;
         try {
           navigator.clipboard.writeText(saveData).then(
             () => {
-              this.showNotification(
+              this.game.showNotification(
                 "Spielstand in Zwischenablage kopiert.",
                 "success",
               );
@@ -412,7 +405,7 @@ export class ListenersMixin {
               if (document.execCommand && saveDataTextarea.select) {
                 saveDataTextarea.select();
                 document.execCommand("copy");
-                this.showNotification("Spielstand kopiert.", "success");
+                this.game.showNotification("Spielstand kopiert.", "success");
               }
             },
           );
@@ -434,19 +427,19 @@ export class ListenersMixin {
           "Möchtest du diesen Spielstand wirklich importieren? Dein aktueller Fortschritt wird überschrieben.",
         )
       ) {
-        if (this.saveSystem.load(saveData)) {
-          this.saveSystem.save();
+        if (this.game.saveSystem.load(saveData)) {
+          this.game.saveSystem.save();
           location.reload();
         } else {
           console.error("Import fehlgeschlagen. Überprüfe den Code.");
-          this.showNotification("Code ungültig!", "error");
+          this.game.showNotification("Code ungültig!", "error");
         }
       }
     });
   }
 
-  setupTooltips(this: SmileyGame) {
-    const tooltip = this.getById("custom-tooltip");
+  setupTooltips() {
+    const tooltip = this.game.getById("custom-tooltip");
     if (!tooltip) return;
 
     // Event-Listener für das ganze Dokument delegieren
@@ -489,8 +482,8 @@ export class ListenersMixin {
     });
   }
 
-  showCustomTooltip(this: SmileyGame, type: string, index?: string): void {
-    const tooltip = this.getById("custom-tooltip");
+  showCustomTooltip(type: string, index?: string): void {
+    const tooltip = this.game.getById("custom-tooltip");
     if (!tooltip) return;
 
     let htmlContent = "";
@@ -504,41 +497,41 @@ export class ListenersMixin {
           : buildingsData[i];
 
       if (building) {
-        const count = this.gameState.buildingCounts[i];
+        const count = this.game.gameState.buildingCounts[i];
         // Die Diamanten-Mine (unique) hat keine SPS-Werte
         const isRegular = "baseSPS" in building;
         const baseSPS = isRegular
           ? building.baseSPS * (building.prestigeMulti || 1)
           : 0;
         const totalSPS =
-          baseSPS * count * this.gameState.globalerPrestigeMultiplikator;
+          baseSPS * count * this.game.gameState.globalerPrestigeMultiplikator;
 
         // Kosten berechnen
         let cost = 0;
-        const amount = this.currentBuyAmount || 1;
+        const amount = this.game.currentBuyAmount || 1;
         if (i === 8) {
           // Mine ist unique
-          cost = this.getBuildingCost(i, count);
+          cost = this.game.getBuildingCost(i, count);
         } else {
           for (let k = 0; k < amount; k++)
-            cost += this.getBuildingCost(i, count + k);
+            cost += this.game.getBuildingCost(i, count + k);
         }
 
-        const canAfford = this.gameState.aktuelle_smileys >= cost;
+        const canAfford = this.game.gameState.aktuelle_smileys >= cost;
 
         htmlContent = `
                     <h4>${building.name}</h4>
                     <div class="tooltip-stat"><span>Besitz:</span> <span class="highlight-gold">${count}</span></div>
                     ${
                       isRegular
-                        ? `<div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${this.utils.formatNumber(baseSPS)} SPS</span></div>
-                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${this.utils.formatNumber(totalSPS)} SPS</span></div>`
+                        ? `<div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${this.game.utils.formatNumber(baseSPS)} SPS</span></div>
+                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${this.game.utils.formatNumber(totalSPS)} SPS</span></div>`
                         : ""
                     }
                     <hr style="border-color:#555; margin:5px 0;">
                     <div class="tooltip-stat">
                         <span>Kosten (${i === 8 ? "1x" : amount + "x"}):</span> 
-                        <span class="${canAfford ? "highlight-green" : "highlight-red"}">${this.utils.formatNumber(cost)} Smileys</span>
+                        <span class="${canAfford ? "highlight-green" : "highlight-red"}">${this.game.utils.formatNumber(cost)} Smileys</span>
                     </div>
                     <div style="font-size:0.75rem; color:#aaa; margin-top:5px; font-style:italic;">
                         ${i === 8 ? "Produziert Diamanten." : "Klicke zum Kaufen."}
@@ -552,8 +545,8 @@ export class ListenersMixin {
       htmlContent = `
                 <h4>SPS Berechnung</h4>
                 <p>Deine Smileys pro Sekunde setzen sich zusammen aus:</p>
-                <div class="tooltip-stat"><span>1. Gebäude Basis:</span> <span>${this.utils.formatNumber(this.getSmileysPerSecond())}</span></div>
-                <div class="tooltip-stat"><span>2. Globaler Multi:</span> <span class="highlight-gold">x${this.gameState.globalerPrestigeMultiplikator.toFixed(2)}</span></div>
+                <div class="tooltip-stat"><span>1. Gebäude Basis:</span> <span>${this.game.utils.formatNumber(this.game.getSmileysPerSecond())}</span></div>
+                <div class="tooltip-stat"><span>2. Globaler Multi:</span> <span class="highlight-gold">x${this.game.gameState.globalerPrestigeMultiplikator.toFixed(2)}</span></div>
                 <hr style="border-color:#555; margin:5px 0;">
                 <div style="font-size:0.8em; color:#ccc;">
                     Enthält Boni aus Prestige-Punkten, Resets, Upgrades, Gilden und Skills.

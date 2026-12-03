@@ -16,13 +16,12 @@ import type { GemSystem } from "./systems/GemSystem";
 import type { SkinSystem } from "./systems/SkinSystem";
 import type { WikiSystem } from "./systems/WikiSystem";
 import type { PrestigeSystem } from "./systems/PrestigeSystem";
+import type { ListenerSystem } from "./systems/ListenerSystem";
+import type { RandomEventSystem } from "./systems/RandomEventSystem";
+import type { NewsTickerSystem } from "./systems/NewsTickerSystem";
+import type { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
 import type { BuildingSystem } from "./systems/BuildingSystem";
 import type { GameState, PrestigeUpgrade, Artifact, GlobalUpgrade } from "./types";
-import { applyMixin } from "./game/applyMixin";
-import { ListenersMixin } from "./game/listeners";
-import { RandomEventsMixin } from "./game/randomEvents";
-import { NewsTickerMixin } from "./game/newsTicker";
-import { ActiveSkillsMixin } from "./game/activeSkills";
 import {
   buildingsData,
   uniqueBuildingsData,
@@ -56,6 +55,10 @@ export interface GameSystems {
   skin: SkinSystem;
   wiki: WikiSystem;
   prestige: PrestigeSystem;
+  listeners: ListenerSystem;
+  randomEvents: RandomEventSystem;
+  newsTicker: NewsTickerSystem;
+  activeSkills: ActiveSkillSystem;
 }
 
 declare global {
@@ -72,14 +75,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await game.init();
 });
-
-// Methoden aus js/game/*.ts (per applyMixin angehängt) für TypeScript sichtbar machen.
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-export interface SmileyGame
-  extends ListenersMixin,
-    RandomEventsMixin,
-    NewsTickerMixin,
-    ActiveSkillsMixin {}
 
 export class SmileyGame {
   // --- Systeme (legt GameInitializer an) ---
@@ -100,6 +95,10 @@ export class SmileyGame {
   skinSystem!: SkinSystem;
   wikiSystem!: WikiSystem;
   prestigeSystem!: PrestigeSystem;
+  listenerSystem!: ListenerSystem;
+  randomEventSystem!: RandomEventSystem;
+  newsTickerSystem!: NewsTickerSystem;
+  activeSkillSystem!: ActiveSkillSystem;
 
   // --- Zustand ---
   gameState: GameState;
@@ -948,7 +947,7 @@ export class SmileyGame {
         this.renderGuildsContent();
       }
     }
-    this.checkSkillUnlocks();
+    this.activeSkillSystem.checkSkillUnlocks();
     this.updateGlobalUpgradeUI();
     this.renderBuffs();
 
@@ -1042,7 +1041,7 @@ export class SmileyGame {
   // ==========================================
   renderBuffs() {
     // Erst prüfen, ob was abgelaufen ist
-    if (this.checkBuffExpiration()) {
+    if (this.randomEventSystem.checkBuffExpiration()) {
       this.saveSystem.save(); // Speichern, wenn Buff endet
     }
 
@@ -1329,7 +1328,3 @@ export class SmileyGame {
   }
 }
 
-applyMixin(SmileyGame, ListenersMixin);
-applyMixin(SmileyGame, RandomEventsMixin);
-applyMixin(SmileyGame, NewsTickerMixin);
-applyMixin(SmileyGame, ActiveSkillsMixin);
