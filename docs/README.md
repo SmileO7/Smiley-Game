@@ -109,7 +109,7 @@ Smiley-Game/
 ├── Smiley.png # Haupt-Icon
 ├── icon.png # App Icon
 ├── js/
-│ ├── SG.js # Haupt-Game-Code (~200KB, ~3000 Zeilen)
+│ ├── SG.ts # Haupt-Game-Code (~200KB, ~3000 Zeilen)
 │ └── systems/ # Modularisierte Systeme
 │ ├── ChatSystem.ts # Global & Gilden Chat
 │ ├── DiamondMine.ts # Minenspiel Logik

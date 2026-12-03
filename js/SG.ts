@@ -1,7 +1,23 @@
-// js/SG.js
+// js/SG.ts
 
 import { createInitialGameState } from "./GameState";
 import { GameInitializer } from "./GameInitializer.js";
+import type { Utils } from "./Utils";
+import type { Mechanicalc } from "./Mechanicalc";
+import type { SaveSystem } from "./systems/SaveSystem";
+import type { InputSystem } from "./systems/InputSystem";
+import type { ModalSystem } from "./systems/ModalSystem";
+import type { DiamondMine } from "./systems/DiamondMine";
+import type { GuildSystem } from "./systems/GuildSystem";
+import type { PetSystem } from "./systems/PetSystem";
+import type { ChatSystem } from "./systems/ChatSystem";
+import type { SoundSystem } from "./systems/SoundSystem";
+import type { GemSystem } from "./systems/GemSystem";
+import type { SkinSystem } from "./systems/SkinSystem";
+import type { WikiSystem } from "./systems/WikiSystem";
+import type { PrestigeSystem } from "./systems/PrestigeSystem";
+import type { BuildingSystem } from "./systems/BuildingSystem";
+import type { GameState, PrestigeUpgrade, Artifact, GlobalUpgrade } from "./types";
 import { applyMixin } from "./game/applyMixin.js";
 import { ListenersMixin } from "./game/listeners.js";
 import { RandomEventsMixin } from "./game/randomEvents.js";
@@ -26,25 +42,76 @@ import("../firebase-logic.js").catch((err) =>
   console.warn("Cloud-Funktionen nicht verfügbar:", err.message),
 );
 
-document.addEventListener("DOMContentLoaded", async () => {
-  if (window.gameInstance) {
-    console.log("Spiel läuft bereits.");
-    return;
+declare global {
+  interface Window {
+    gameInstance?: SmileyGame;
   }
+}
 
-  console.log("Starte SmileyGame...");
+document.addEventListener("DOMContentLoaded", async () => {
+  if (window.gameInstance) return;
 
   const game = new SmileyGame();
   window.gameInstance = game;
 
   await game.init();
-
-  console.log(
-    "✅ SmileyGame gestartet und global als 'gameInstance' verfügbar!",
-  );
 });
 
+// Methoden aus js/game/*.js (per applyMixin angehängt) für TypeScript sichtbar machen.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
+interface SmileyGame
+  extends ListenersMixin,
+    RandomEventsMixin,
+    NewsTickerMixin,
+    ActiveSkillsMixin {}
+
 class SmileyGame {
+  // --- Systeme (legt GameInitializer an) ---
+  utils!: Utils;
+  mechanicalc!: Mechanicalc;
+  systems: Record<string, unknown>;
+  initializer: GameInitializer;
+  saveSystem!: SaveSystem;
+  inputSystem!: InputSystem;
+  modalSystem!: ModalSystem;
+  buildingSystem!: BuildingSystem;
+  mineSystem!: DiamondMine;
+  guildSystem!: GuildSystem;
+  chatSystem!: ChatSystem;
+  petSystem!: PetSystem;
+  soundSystem!: SoundSystem;
+  gemSystem!: GemSystem;
+  skinSystem!: SkinSystem;
+  wikiSystem!: WikiSystem;
+  prestigeSystem!: PrestigeSystem;
+
+  // --- Zustand ---
+  gameState: GameState;
+  prestigeUpgrades: PrestigeUpgrade[];
+  artifactsData: Artifact[];
+  currentBuyAmount: number;
+  selectedBuyAmount: number;
+  activeModals: Set<string>;
+  productionInterval: ReturnType<typeof setInterval> | null;
+  uiInterval: ReturnType<typeof setInterval> | null;
+  saveInterval: ReturnType<typeof setInterval> | null;
+
+  // Skill-Tree-Ansicht und Ziehen
+  treeX: number;
+  treeY: number;
+  treeZoom: number;
+  isDragging = false;
+  startX = 0;
+  startY = 0;
+
+  // Combo
+  comboCount = 0;
+  comboMulti = 1;
+  comboTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** Aktiver Reiter der Diamantmine */
+  diamondMineView?: string;
+
   // ================================================================================================================
   // 0. KLASSE & CONSTRUCTOR
   // ================================================================================================================
@@ -83,7 +150,7 @@ class SmileyGame {
     await this.initializer.init();
   }
 
-  getById(id) {
+  getById(id: string): HTMLElement | null {
     return document.getElementById(id);
   }
 
@@ -91,8 +158,8 @@ class SmileyGame {
   // 2. ÜBERGANGS AUFRUFE
   // ================================================================================================================
 
-  formatNumber(num) {
-    return this.utils.formatNumber(num);
+  formatNumber(...args: Parameters<Utils["formatNumber"]>) {
+    return this.utils.formatNumber(...args);
   }
 
   // --- Speichern & Laden (SaveSystem) ---
@@ -106,7 +173,7 @@ class SmileyGame {
     this.saveSystem.save();
   }
 
-  loadGame(saveData) {
+  loadGame(saveData?: Parameters<SaveSystem["applySaveData"]>[0]) {
     if (!saveData) return;
     this.saveSystem.applySaveData(saveData);
     this.skinSystem.updateSmileyAppearance();
@@ -114,134 +181,118 @@ class SmileyGame {
   }
 
   // --- Berechnungen (Mechanicalc) ---
-  applyAllBoni() {
-    this.mechanicalc.applyAllBoni();
+  applyAllBoni(...args: Parameters<Mechanicalc["applyAllBoni"]>) {
+    return this.mechanicalc.applyAllBoni(...args);
   }
 
-  calculatePrestigeEffects() {
-    return this.mechanicalc.calculatePrestigeEffects();
+  calculatePrestigeEffects(...args: Parameters<Mechanicalc["calculatePrestigeEffects"]>) {
+    return this.mechanicalc.calculatePrestigeEffects(...args);
   }
 
-  computeTotalSPS() {
-    return this.mechanicalc.computeTotalSPS();
+  computeTotalSPS(...args: Parameters<Mechanicalc["computeTotalSPS"]>) {
+    return this.mechanicalc.computeTotalSPS(...args);
   }
 
-  getSmileysPerSecond() {
-    return this.mechanicalc.getSmileysPerSecond();
+  getSmileysPerSecond(...args: Parameters<Mechanicalc["getSmileysPerSecond"]>) {
+    return this.mechanicalc.getSmileysPerSecond(...args);
   }
 
   // --- Hintergrundprozesse (Utils) ---
-  startIntervals() {
-    this.utils.startIntervals();
+  startIntervals(...args: Parameters<Utils["startIntervals"]>) {
+    return this.utils.startIntervals(...args);
   }
 
-  checkOfflineProgress() {
-    this.utils.checkOfflineProgress();
+  checkOfflineProgress(...args: Parameters<Utils["checkOfflineProgress"]>) {
+    return this.utils.checkOfflineProgress(...args);
   }
 
   // --- Modals ---
-  openModal(id) {
+  openModal(id: string): void {
     this.modalSystem.open(id);
   }
 
-  closeModal(id) {
+  closeModal(id: string): void {
     this.modalSystem.close(id);
   }
 
   // --- Wiki ---
-  openWiki() {
-    this.wikiSystem.openWiki();
+  openWiki(...args: Parameters<WikiSystem["openWiki"]>) {
+    return this.wikiSystem.openWiki(...args);
   }
 
-  openWikiPage(pageName) {
-    this.wikiSystem.openWikiPage(pageName);
+  openWikiPage(...args: Parameters<WikiSystem["openWikiPage"]>) {
+    return this.wikiSystem.openWikiPage(...args);
   }
 
   // --- Sound ---
-  playClickSound() {
-    this.soundSystem.playClickSound();
+  playClickSound(...args: Parameters<SoundSystem["playClickSound"]>) {
+    return this.soundSystem.playClickSound(...args);
   }
 
-  playLevelUpSound() {
-    this.soundSystem.playLevelUpSound();
+  playLevelUpSound(...args: Parameters<SoundSystem["playLevelUpSound"]>) {
+    return this.soundSystem.playLevelUpSound(...args);
   }
 
-  playBuySound() {
-    this.soundSystem.playBuySound();
+  playBuySound(...args: Parameters<SoundSystem["playBuySound"]>) {
+    return this.soundSystem.playBuySound(...args);
   }
 
-  playAchievementSound() {
-    this.soundSystem.playAchievementSound();
-  }
 
   // --- Prestige ---
-  calculatePrestigeGain() {
-    return this.prestigeSystem.calculatePrestigeGain();
+  calculatePrestigeGain(...args: Parameters<PrestigeSystem["calculatePrestigeGain"]>) {
+    return this.prestigeSystem.calculatePrestigeGain(...args);
   }
 
-  canBuyPrestigeUpgrade(upgrade) {
-    return this.prestigeSystem.canBuyPrestigeUpgrade(upgrade);
+
+
+  prestigeReset(...args: Parameters<PrestigeSystem["prestigeReset"]>) {
+    return this.prestigeSystem.prestigeReset(...args);
   }
 
-  tryBuyPrestigeUpgrade(upgrade) {
-    return this.prestigeSystem.tryBuyPrestigeUpgrade(upgrade);
-  }
-
-  prestigeReset() {
-    this.prestigeSystem.prestigeReset();
-  }
-
-  zeigePrestigeDetails(...args) {
+  zeigePrestigeDetails(...args: Parameters<PrestigeSystem["zeigePrestigeDetails"]>) {
     return this.prestigeSystem.zeigePrestigeDetails(...args);
   }
 
-  createBuildingElements() {
-    this.buildingSystem.createBuildingElements();
+  createBuildingElements(...args: Parameters<BuildingSystem["createBuildingElements"]>) {
+    return this.buildingSystem.createBuildingElements(...args);
   }
 
-  updateBuildingUI() {
-    this.buildingSystem.updateBuildingUI();
+  updateBuildingUI(...args: Parameters<BuildingSystem["updateBuildingUI"]>) {
+    return this.buildingSystem.updateBuildingUI(...args);
   }
 
-  getBuildingCost(index, count) {
-    return this.buildingSystem.getBuildingCost(index, count);
+  getBuildingCost(...args: Parameters<BuildingSystem["getBuildingCost"]>) {
+    return this.buildingSystem.getBuildingCost(...args);
   }
 
-  getBuildingIcon(index) {
-    return this.buildingSystem.getBuildingIcon(index);
+  getBuildingIcon(...args: Parameters<BuildingSystem["getBuildingIcon"]>) {
+    return this.buildingSystem.getBuildingIcon(...args);
   }
 
-  kaufeMehrereGebaeude(index, amount) {
-    this.buildingSystem.kaufeMehrereGebaeude(index, amount);
+  kaufeMehrereGebaeude(...args: Parameters<BuildingSystem["kaufeMehrereGebaeude"]>) {
+    return this.buildingSystem.kaufeMehrereGebaeude(...args);
   }
 
   // ================================================================================================================
   // 2. SPEICHERUNG & HILFSFUNKTIONEN
   // ================================================================================================================
 
-  syncGuildStats() {
-    this.chatSystem.syncGuildStats();
+  syncGuildStats(...args: Parameters<ChatSystem["syncGuildStats"]>) {
+    return this.chatSystem.syncGuildStats(...args);
   }
 
-  addSmileys(menge) {
+  addSmileys(menge: number): void {
     if (!menge || menge <= 0) return;
     this.gameState.aktuelle_smileys += menge;
     if (!this.gameState.lifetime_smileys) this.gameState.lifetime_smileys = 0;
     this.gameState.lifetime_smileys += menge;
   }
 
-  getGlobalUpgradeCost(upgrade) {
+  getGlobalUpgradeCost(upgrade: GlobalUpgrade): number {
     let price = upgrade.cost;
     let discount = 0;
 
-    const prestigeEffects =
-      typeof this.calculatePrestigeEffects === "function"
-        ? this.calculatePrestigeEffects()
-        : { costReduction: 0 };
-
-    if (prestigeEffects && prestigeEffects.costReduction) {
-      discount += prestigeEffects.costReduction;
-    }
+    discount += this.calculatePrestigeEffects().costReduction || 0;
     if (this.gameState.activePet) {
       const pet = petsData.find((p) => p.id === this.gameState.activePet);
       if (pet && pet.effectType === "cost_reduction_upgrades") {
@@ -256,14 +307,21 @@ class SmileyGame {
     return Math.ceil(price * (1 - discount));
   }
 
-  spawnFloatingText(event, amount, type = "normal") {
+  spawnFloatingText(
+    event: MouseEvent | null,
+    amount: number,
+    type = "normal",
+    label?: string,
+  ): void {
     let x = event ? event.clientX : window.innerWidth / 2;
     let y = event ? event.clientY : window.innerHeight / 2;
     const randomX = (Math.random() - 0.5) * 40;
     const randomY = (Math.random() - 0.5) * 40;
     const el = document.createElement("div");
     el.className = `floating-text ${type}`;
-    if (type === "boss-damage") {
+    if (label) {
+      el.innerText = label;
+    } else if (type === "boss-damage") {
       el.innerText = `-${this.utils.formatNumber(amount)}`;
     } else {
       el.innerText = `+${this.utils.formatNumber(amount)}`;
@@ -274,7 +332,7 @@ class SmileyGame {
     setTimeout(() => el.remove(), 1000);
   }
 
-  triggerShake(elementId) {
+  triggerShake(elementId: string): void {
     const el = this.getById(elementId);
     if (!el) return;
 
@@ -296,18 +354,16 @@ class SmileyGame {
     }, 300);
   }
 
-  triggerBigBang() {
-    return this.prestigeSystem.triggerBigBang();
+  triggerBigBang(...args: Parameters<PrestigeSystem["triggerBigBang"]>) {
+    return this.prestigeSystem.triggerBigBang(...args);
   }
 
   // ================================================================================================================
   // 3. KERNLOGIK (Kauf & Reset)
   // ================================================================================================================
 
-  klickeSmiley(e) {
+  klickeSmiley(e?: MouseEvent): void {
     // --- 1. COMBO LOGIK & PRESTIGE CHECKS ---
-    if (!this.comboCount) this.comboCount = 0;
-
     let maxCombo = 3.0;
     let comboTime = 2000;
     let comboGain = 1; // Basis: 1 Klick = 1 Combo-Punkt
@@ -388,7 +444,7 @@ class SmileyGame {
       // Kleines visuelles Feedback
       if (e) {
         // Zeigt "+1 👾" in Neon-Lila an der Mausposition
-        this.spawnFloatingText("+1 👾", "glitch");
+        this.spawnFloatingText(e, 1, "glitch", "+1 👾");
       }
       this.showNotification(
         "SYSTEM GLITCH! Corrupted Smiley gefunden.",
@@ -410,7 +466,7 @@ class SmileyGame {
     this.updateUI();
   }
 
-  createClickParticles(e) {
+  createClickParticles(e: MouseEvent): void {
     // Deine Branding-Farben: Rot (#6b0504), Hellblau (#009ffd), Dunkelblau (#011638)
     const colors = ["#6b0504", "#009ffd", "#011638", "#ffffff"];
     const particleCount = 6; // Anzahl der Teilchen pro Klick
@@ -492,15 +548,15 @@ class SmileyGame {
     container.innerHTML = "";
 
     // Wir sammeln alle noch nicht gekauften Upgrades
-    const upgradesToRender = [];
+    const upgradesToRender: GlobalUpgrade[] = [];
 
     globalUpgrades.forEach((upgrade) => {
       // Prüfen, ob das Upgrade noch NICHT gekauft wurde
       if (!this.gameState.researchStatus[upgrade.id]) {
-        const bIndex = upgrade.buildingIndex;
+        const bIndex = upgrade.buildingIndex ?? -1;
 
         // Logik: Anzeigen wenn global (-1/undefined) ODER wenn man das Gebäude besitzt
-        const isGlobal = bIndex === undefined || bIndex === -1;
+        const isGlobal = bIndex === -1;
         const hasBuilding =
           bIndex >= 0 && this.gameState.buildingCounts[bIndex] > 0;
 
@@ -543,7 +599,7 @@ class SmileyGame {
             `;
 
       // WICHTIG: Klick-Event hier anhängen!
-      const btn = div.querySelector(".btn-buy-research");
+      const btn = div.querySelector<HTMLButtonElement>(".btn-buy-research");
       if (btn) {
         btn.onclick = () => this.kaufeGlobalUpgrade(upgrade.id);
       }
@@ -552,7 +608,7 @@ class SmileyGame {
     });
   }
 
-  kaufeGlobalUpgrade(id) {
+  kaufeGlobalUpgrade(id: number): void {
     const upgrade = globalUpgrades.find((u) => u.id === id);
     if (!upgrade) return;
     if (this.gameState.researchStatus[upgrade.id]) {
@@ -576,9 +632,6 @@ class SmileyGame {
     }
   }
 
-  buyDiamondShopUpgrade(id) {
-    return this.mineSystem.buyDiamondShopUpgrade(id);
-  }
 
   checkAchievements() {
     achievementsData.forEach((achievement, index) => {
@@ -587,42 +640,44 @@ class SmileyGame {
 
       let isMet = false;
       const req = achievement.requirement;
+      const value = Number(req.value);
+      const target = req.target ?? 0;
 
       switch (req.type) {
         // --- BASIS ---
         case "building_count":
-          if (this.gameState.buildingCounts[req.target] >= req.value)
+          if (this.gameState.buildingCounts[target] >= value)
             isMet = true;
           break;
         case "total_clicks":
-          if (this.gameState.totalClicksLifetime >= req.value) isMet = true;
+          if (this.gameState.totalClicksLifetime >= value) isMet = true;
           break;
         case "lifetime_smileys":
-          if (this.gameState.lifetime_smileys >= req.value) isMet = true;
+          if (this.gameState.lifetime_smileys >= value) isMet = true;
           break;
 
         // --- FORTSCHRITT ---
         case "sps_reach":
-          if (this.gameState.totalSPS >= req.value) isMet = true;
+          if (this.gameState.totalSPS >= value) isMet = true;
           break;
         case "total_buildings": // NEU: Summe aller Gebäude
           const total = this.gameState.buildingCounts.reduce(
             (a, b) => a + b,
             0,
           );
-          if (total >= req.value) isMet = true;
+          if (total >= value) isMet = true;
           break;
 
         // --- PRESTIGE & DIAMANTEN ---
         case "prestige_count":
-          if (this.gameState.prestigeResets >= req.value) isMet = true;
+          if (this.gameState.prestigeResets >= value) isMet = true;
           break;
         case "prestige_points_held": // NEU: Punkte auf der Hand
-          if (this.gameState.prestige_punkte_verfügbar >= req.value)
+          if (this.gameState.prestige_punkte_verfügbar >= value)
             isMet = true;
           break;
         case "diamond_count":
-          if (this.gameState.diamanten >= req.value) isMet = true;
+          if (this.gameState.diamanten >= value) isMet = true;
           break;
 
         // --- GILDE ---
@@ -630,18 +685,18 @@ class SmileyGame {
           if (this.gameState.guildName !== null) isMet = true;
           break;
         case "guild_level":
-          if (this.gameState.guildLevel >= req.value) isMet = true;
+          if (this.gameState.guildLevel >= value) isMet = true;
           break;
 
         // --- STATS ---
         case "crit_chance_reach": // NEU: Kritische Chance
-          if (this.gameState.critChance >= req.value) isMet = true;
+          if (this.gameState.critChance >= value) isMet = true;
           break;
         // --- GEHEIMNISSE (NEU) ---
         case "artifact_count":
           if (
             this.gameState.collectedArtifacts &&
-            this.gameState.collectedArtifacts.length >= req.value
+            this.gameState.collectedArtifacts.length >= value
           )
             isMet = true;
           break;
@@ -653,21 +708,21 @@ class SmileyGame {
               0,
             );
           }
-          if (gemUpsCount >= req.value) isMet = true;
+          if (gemUpsCount >= value) isMet = true;
           break;
 
         // --- SÖLDNER (NEU) ---
         case "mercenary_count":
           if (
             this.gameState.guildMercenaries &&
-            this.gameState.guildMercenaries.length >= req.value
+            this.gameState.guildMercenaries.length >= value
           )
             isMet = true;
           break;
         case "mercenary_level":
           if (
             this.gameState.guildMercenaries &&
-            this.gameState.guildMercenaries.some((m) => m.level >= req.value)
+            this.gameState.guildMercenaries.some((m) => m.level >= value)
           )
             isMet = true;
           break;
@@ -687,78 +742,53 @@ class SmileyGame {
   // 4. PETS LOGIK
   // ================================================================================================================
 
-  levelUpPet(petId) {
-    this.petSystem.levelUpPet(petId);
+
+
+  updatePetInterval(...args: Parameters<PetSystem["updatePetInterval"]>) {
+    return this.petSystem.updatePetInterval(...args);
   }
 
-  activatePet(petId) {
-    this.petSystem.activatePet(petId);
+  renderPetShop(...args: Parameters<PetSystem["renderPetShop"]>) {
+    return this.petSystem.renderPetShop(...args);
   }
 
-  updatePetInterval() {
-    this.petSystem.updatePetInterval();
+  updatePetButtons(...args: Parameters<PetSystem["updatePetButtons"]>) {
+    return this.petSystem.updatePetButtons(...args);
   }
 
-  renderPetShop() {
-    this.petSystem.renderPetShop();
+  createInfoPetsElements(...args: Parameters<PetSystem["createInfoPetsElements"]>) {
+    return this.petSystem.createInfoPetsElements(...args);
   }
 
-  updatePetButtons() {
-    this.petSystem.updatePetButtons();
-  }
-
-  createInfoPetsElements() {
-    this.petSystem.createInfoPetsElements();
-  }
-
-  calculatePetStat(pet, currentLevel) {
-    // WICHTIG: Hier fehlte das 'return' in deinem Code!
-    return this.petSystem.calculatePetStat(pet, currentLevel);
+  calculatePetStat(...args: Parameters<PetSystem["calculatePetStat"]>) {
+    return this.petSystem.calculatePetStat(...args);
   }
 
   // ================================================================================================================
   // 5. DIAMANTEN MINE LOGIK (Delegation an MineSystem)
   // ================================================================================================================
 
-  renderDiamondMineContent() {
-    this.mineSystem.renderDiamondMineContent();
-  }
 
-  switchMineTab(tabName) {
-    this.mineSystem.switchMineTab(tabName);
-  }
 
-  renderDiamondMinigame(targetContainer) {
-    this.mineSystem.renderDiamondMinigame(targetContainer);
-  }
 
-  updateMineVisuals() {
-    this.mineSystem.updateMineVisuals();
-  }
 
-  handleMineClick(index) {
-    this.mineSystem.handleMineClick(index);
-  }
 
   // ================================================================================================================
   // 6. GILDEN LOGIK + weiter Leitung an die Guild Class
   // ================================================================================================================
 
-  addGuildXP(amount) {
-    this.guildSystem.addGuildXP(amount);
+  addGuildXP(...args: Parameters<GuildSystem["addGuildXP"]>) {
+    return this.guildSystem.addGuildXP(...args);
   }
 
   // Schaltet zwischen Chat und Liste um
-  toggleGuildView() {
-    this.chatSystem.toggleGuildView();
-  }
 
   // ================================================================================================================
   // 7. RENDERING & UI-UPDATES
   // ================================================================================================================
 
-  renderMuseum(targetContainer = null) {
-    return this.mineSystem.renderMuseum(targetContainer);
+  renderMuseum(...args: Parameters<DiamondMine["renderMuseum"]>) {
+    return this.mineSystem.renderMuseum(...args);
   }
 
 
@@ -879,8 +909,7 @@ class SmileyGame {
 
     const prestigeView = document.getElementById("view-prestige");
     if (prestigeView && prestigeView.classList.contains("active")) {
-      if (typeof this.updatePrestigeUIView === "function")
-        this.updatePrestigeUIView();
+      this.updatePrestigeUIView();
     }
 
     this.updatePetButtons();
@@ -919,16 +948,14 @@ class SmileyGame {
   }
 
   updatePrestigeUI() {
-    if (this.prestigeSystem && this.prestigeSystem.updatePrestigeUI) {
-      this.prestigeSystem.updatePrestigeUI();
-    }
+    this.prestigeSystem.updatePrestigeUI();
   }
 
-  renderSkillUI() {
-    return this.prestigeSystem.renderSkillUI();
+  renderSkillUI(...args: Parameters<PrestigeSystem["renderSkillUI"]>) {
+    return this.prestigeSystem.renderSkillUI(...args);
   }
 
-  showNotification(message, type = "info") {
+  showNotification(message: string, type = "info"): void {
     // --- KORREKTUR START ---
     // Wir prüfen zuerst, ob der Spieler Popups deaktiviert hat.
     // Wenn settingsToasts 'false' ist, brechen wir sofort ab.
@@ -958,19 +985,16 @@ class SmileyGame {
     }, 3000);
   }
 
-  showSkillTooltip(upgrade, e) {
-    return this.prestigeSystem.showSkillTooltip(upgrade, e);
+
+  updateDiamondMineStatus(...args: Parameters<DiamondMine["updateDiamondMineStatus"]>) {
+    return this.mineSystem.updateDiamondMineStatus(...args);
   }
 
-  updateDiamondMineStatus() {
-    return this.mineSystem.updateDiamondMineStatus();
+  updateGuildsButton(...args: Parameters<GuildSystem["updateGuildsButton"]>) {
+    return this.guildSystem.updateGuildsButton(...args);
   }
 
-  updateGuildsButton() {
-    return this.guildSystem.updateGuildsButton();
-  }
-
-  showClickEffect(event, amount, type = "normal") {
+  showClickEffect(event: MouseEvent, amount: string, type = "normal"): void {
     const effect = document.createElement("div");
     effect.className = "click-effect";
     if (type === "crit") {
@@ -1088,7 +1112,7 @@ class SmileyGame {
   }
 
   // Kleiner Helfer für sauberen HTML Code
-  getBadgeHtml(title, value, type) {
+  getBadgeHtml(title: string, value: string, type: string): string {
     return `
         <div class="buff-badge ${type}">
             <span>${title}</span> 
@@ -1096,41 +1120,28 @@ class SmileyGame {
         </div>`;
   }
 
-  // Hilfsfunktion zum Bauen des HTML-Elements
-  createBuffBadge(container, title, value, type) {
-    const div = document.createElement("div");
-    div.className = `buff-badge ${type}`;
-    div.innerHTML = `<span>${title}</span> <small style="opacity:0.8; margin-left:3px;">| ${value}</small>`;
-    container.appendChild(div);
-  }
 
   // ================================================================================================================
   // 8. CONTENT RENDERING
   // ================================================================================================================
 
-  renderPrestigeTree() {
-    return this.prestigeSystem.renderPrestigeTree();
+  renderPrestigeTree(...args: Parameters<PrestigeSystem["renderPrestigeTree"]>) {
+    return this.prestigeSystem.renderPrestigeTree(...args);
   }
 
-  setupSkillTreeControls() {
-    return this.prestigeSystem.setupSkillTreeControls();
+  setupSkillTreeControls(...args: Parameters<PrestigeSystem["setupSkillTreeControls"]>) {
+    return this.prestigeSystem.setupSkillTreeControls(...args);
   }
 
-  drawPrestigeLines() {
-    return this.prestigeSystem.drawPrestigeLines();
+  drawPrestigeLines(...args: Parameters<PrestigeSystem["drawPrestigeLines"]>) {
+    return this.prestigeSystem.drawPrestigeLines(...args);
   }
 
-  getUpgradeIcon(type) {
-    return this.prestigeSystem.getUpgradeIcon(type);
+  getUpgradeIcon(...args: Parameters<PrestigeSystem["getUpgradeIcon"]>) {
+    return this.prestigeSystem.getUpgradeIcon(...args);
   }
 
-  showPrestigeTooltip(e, upgrade, isBought, isLocked) {
-    return this.prestigeSystem.showPrestigeTooltip(e, upgrade, isBought, isLocked);
-  }
 
-  hidePrestigeTooltip() {
-    return this.prestigeSystem.hidePrestigeTooltip();
-  }
 
   checkFeatureUnlocks() {
     const hasPets = this.gameState.petsUnlocked;
@@ -1160,50 +1171,47 @@ class SmileyGame {
     // daher müssen sie hier nicht behandelt werden.
   }
 
-  renderGuildsContent() {
-    this.guildSystem.renderGuildsContent();
+  renderGuildsContent(...args: Parameters<GuildSystem["renderGuildsContent"]>) {
+    return this.guildSystem.renderGuildsContent(...args);
   }
 
-  createPrestigeUpgradeElements() {
-    return this.prestigeSystem.createPrestigeUpgradeElements();
+  createPrestigeUpgradeElements(...args: Parameters<PrestigeSystem["createPrestigeUpgradeElements"]>) {
+    return this.prestigeSystem.createPrestigeUpgradeElements(...args);
   }
 
   // ================================================================================================================
   // 9. EVENT LISTENERS
   // ================================================================================================================
 
-  openPrestigeConfirmModal() {
-    return this.prestigeSystem.openPrestigeConfirmModal();
+  openPrestigeConfirmModal(...args: Parameters<PrestigeSystem["openPrestigeConfirmModal"]>) {
+    return this.prestigeSystem.openPrestigeConfirmModal(...args);
   }
 
   // ================================================================================================================
   // 10. INFO SEITEN RENDERING
   // ================================================================================================================
 
-  createBuildingInfoElements() {
-    return this.wikiSystem.createBuildingInfoElements();
+  createBuildingInfoElements(...args: Parameters<WikiSystem["createBuildingInfoElements"]>) {
+    return this.wikiSystem.createBuildingInfoElements(...args);
   }
 
-  createInfoGlobalUpgradeElements() {
-    return this.wikiSystem.createInfoGlobalUpgradeElements();
+  createInfoGlobalUpgradeElements(...args: Parameters<WikiSystem["createInfoGlobalUpgradeElements"]>) {
+    return this.wikiSystem.createInfoGlobalUpgradeElements(...args);
   }
 
-  createInfoAchievementElements() {
-    return this.wikiSystem.createInfoAchievementElements();
+  createInfoAchievementElements(...args: Parameters<WikiSystem["createInfoAchievementElements"]>) {
+    return this.wikiSystem.createInfoAchievementElements(...args);
   }
-  createPrestigeInfoList() {
-    return this.wikiSystem.createPrestigeInfoList();
-  }
-
-  createInfoStatsElements() {
-    return this.wikiSystem.createInfoStatsElements();
+  createPrestigeInfoList(...args: Parameters<WikiSystem["createPrestigeInfoList"]>) {
+    return this.wikiSystem.createPrestigeInfoList(...args);
   }
 
-  getAchievementBonusText(bonus) {
-    return this.wikiSystem.getAchievementBonusText(bonus);
+  createInfoStatsElements(...args: Parameters<WikiSystem["createInfoStatsElements"]>) {
+    return this.wikiSystem.createInfoStatsElements(...args);
   }
 
-  switchView(viewName) {
+
+  switchView(viewName: string): void {
     // --- 1. NAVBAR UPDATE (Der blaue Strich) ---
     document
       .querySelectorAll(".navbar a")
@@ -1250,22 +1258,20 @@ class SmileyGame {
     // --- INFO / WIKI ---
     else if (viewName === "info" || viewName === "wiki") {
       this.openModal("wiki-modal");
-      if (typeof this.openWikiPage === "function") {
-        this.openWikiPage("buildings");
-      }
+      this.openWikiPage("buildings");
     }
 
     // --- OPTIONEN / SETTINGS ---
     else if (viewName === "settings") {
       this.saveSystem.save();
-      const textArea = document.getElementById("save-data-textarea");
+      const textArea = document.getElementById("save-data-textarea") as HTMLTextAreaElement | null;
       if (textArea)
         textArea.value = localStorage.getItem("smileyGameSave") || "";
       this.openModal("settings-modal");
     }
   }
-  updatePrestigeUIView() {
-    return this.prestigeSystem.updatePrestigeUIView();
+  updatePrestigeUIView(...args: Parameters<PrestigeSystem["updatePrestigeUIView"]>) {
+    return this.prestigeSystem.updatePrestigeUIView(...args);
   }
 
   // =========================================================
@@ -1280,8 +1286,8 @@ class SmileyGame {
   // 13. ACTIVE SKILLS SYSTEM
   // =========================================================
 
-  initChat() {
-    this.chatSystem.initChat();
+  initChat(...args: Parameters<ChatSystem["initChat"]>) {
+    return this.chatSystem.initChat(...args);
   }
 
   // Prüft alle wichtigen Zahlen und repariert sie notfalls

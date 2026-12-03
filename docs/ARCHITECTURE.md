@@ -22,7 +22,7 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 
 ```
 Smiley-Game/
-├── index.html                 # Entry Point (lädt js/SG.js als Modul)
+├── index.html                 # Entry Point (lädt js/SG.ts als Modul)
 ├── data.js                    # Bündelt alle Spieldaten (Re-Exports aus js/data/)
 ├── firebase-logic.js          # Cloud-Save/Login (wird lazy geladen, optional)
 ├── config.js                  # Firebase-Keys (nicht im Repo, optional)
@@ -31,7 +31,7 @@ Smiley-Game/
 ├── public/                    # Statische Dateien (im Browser im Wurzelverzeichnis)
 │   ├── smiley.png, icon.png, favicon.svg, manifest.json
 ├── js/
-│   ├── SG.js                  # Hauptklasse SmileyGame
+│   ├── SG.ts                  # Hauptklasse SmileyGame
 │   ├── GameInitializer.js     # Startreihenfolge (Systeme anlegen, UI aufbauen)
 │   ├── GameState.ts           # createInitialGameState()
 │   ├── types.ts               # Typen: Spieldaten und GameState
@@ -70,7 +70,7 @@ Smiley-Game/
 
 ## 🚀 Start-Ablauf
 
-1. `index.html` lädt `js/SG.js`. Dort wird `SmileyGame` definiert, die Mixins werden angehängt, und `firebase-logic.js` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
+1. `index.html` lädt `js/SG.ts`. Dort wird `SmileyGame` definiert, die Mixins werden angehängt, und `firebase-logic.js` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
 2. Bei `DOMContentLoaded` entsteht `new SmileyGame()`, danach `await game.init()`. Die Instanz liegt auch unter `window.gameInstance` (für Konsole und Tests).
 3. `GameInitializer.init()` führt der Reihe nach aus:
    1. `registerSystems()`: legt `utils`, `mechanicalc` und `game.systems` an
@@ -86,7 +86,7 @@ Smiley-Game/
 
 ## 🎯 Kern-Klassen
 
-### `SmileyGame` (js/SG.js)
+### `SmileyGame` (js/SG.ts)
 
 Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die Aliase und bietet viele kurze Methoden, die an die Systeme **weiterleiten** (z. B. `renderPetShop()` → `petSystem.renderPetShop()`). Eigene Logik: Klicken, Achievements, `updateUI()`, Buffs-Anzeige, Ansichtenwechsel.
 
@@ -95,7 +95,7 @@ Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die 
 Größere Methodengruppen liegen in eigenen Dateien als Klassen und werden mit `applyMixin(Ziel, Mixin)` an das Original gehängt:
 
 ```javascript
-// js/SG.js
+// js/SG.ts
 import { applyMixin } from "./game/applyMixin.js";
 import { ActiveSkillsMixin } from "./game/activeSkills.js";
 // ...
@@ -201,7 +201,7 @@ Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn `config.js` vorha
 
 ## 🔌 Firebase
 
-`firebase-logic.js` wird von `SG.js` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
+`firebase-logic.js` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
 
 ---
 
@@ -231,7 +231,7 @@ Der **Smoke-Test** (`tests/smoke.mjs`) öffnet das gebaute Spiel in Chromium (Pl
 ## 🧭 Bekannte Schwächen
 
 - Mixins sind ein Zwischenschritt (siehe oben).
-- `SG.js` (`updateUI`, Klick-Logik), `DiamondMine.ts` bleibt groß.
+- `SG.ts` (`updateUI`, Klick-Logik), `DiamondMine.ts` bleibt groß.
 - Viele Methoden in `SmileyGame` sind reine Weiterleitungen an Systeme. Aufrufer sollten mittelfristig direkt das System ansprechen.
 - Der Smoke-Test deckt nur Kernpfade ab, keine Balance-Rechnung und keine Firebase-Anbindung.
 
