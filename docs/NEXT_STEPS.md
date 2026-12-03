@@ -1,0 +1,63 @@
+# Nächste Schritte
+
+Entscheidung: **Kein Neuaufbau.** Wir behalten Vanilla JavaScript und verbessern die Codebasis schrittweise. Fehler wie die letzten (fehlende Templates, ID-Kollisionen, vergessene Funktionen) sind ein Test- und Strukturproblem, kein Sprachproblem.
+
+---
+
+## 1. Smoke-Test umsetzen — ✅ erledigt
+
+Design und Plan liegen bereits vor:
+
+- [Design](superpowers/specs/2026-12-03-smoke-test-design.md)
+- [Plan](superpowers/plans/2026-12-03-smoke-test.md)
+
+Ziel: lokales `npm test` plus GitHub Action, die grobe Fehler (Ladefehler, fehlende Funktionen/Templates, ID-Kollisionen) automatisch findet.
+
+**Stand:** `npm test` läuft lokal grün (13 Checks), Action liegt in `.github/workflows/smoke.yml`.
+
+## 2. `@ts-check` testweise einschalten
+
+Noch kein Umbau, nur messen:
+
+- `// @ts-check` bzw. `jsconfig.json` mit `checkJs` aktivieren
+- Anzahl und Art der Fehler ansehen (zuerst `GameState.js`, `data.js`, `SG.js`)
+- Entscheiden, wie groß der Aufwand für TypeScript wirklich ist
+
+**Fertig, wenn:** wir eine Fehlerliste und eine Aufwandsschätzung haben.
+
+## 3. ES-Module und Build-Setup (Vite)
+
+- Skripte in `index.html` auf `import`/`export` umstellen
+- Vite einrichten (Dev-Server, Build)
+- Smoke-Test an das neue Setup anpassen
+
+**Fertig, wenn:** das Spiel mit `npm run dev` und als Build identisch läuft.
+
+## 4. Große Dateien aufteilen
+
+- `SG.js` (~2250 Zeilen) in kleinere Module
+- `data.js` (~3100 Zeilen) nach Themen trennen (Gebäude, Forschung, Achievements, Skins, ...)
+- `GuildSystem.js` (~1590 Zeilen) prüfen
+
+**Fertig, wenn:** keine Datei mehr unübersichtlich groß ist und der Smoke-Test grün bleibt.
+
+## 5. TypeScript schrittweise einführen
+
+- Zuerst Typen für `GameState` und die Datenstrukturen aus `data.js`
+- Dann Systeme Datei für Datei von `.js` nach `.ts`
+- Spielstand-Kompatibilität (Save/Load) im Blick behalten
+
+**Fertig, wenn:** der Kern (`GameState`, `data`, `SaveSystem`) typisiert ist.
+
+## 6. Dokumentation aktualisieren
+
+- `ARCHITECTURE.md` ist veraltet (u. a. fehlen `BuildingSystem`, `PrestigeSystem`, `SaveSystem`)
+- Nach den Umbauten Code-Struktur und Setup-Anleitung nachziehen
+
+---
+
+## Reihenfolge
+
+1 → 2 → 3 → 4 → 5, Dokumentation (6) laufend mitziehen.
+
+Schritt 1 hat Vorrang, weil der Smoke-Test alle späteren Umbauten absichert.
