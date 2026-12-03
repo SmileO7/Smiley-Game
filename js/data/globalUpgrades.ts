@@ -1,8 +1,10 @@
+import type { GlobalUpgrade } from "../types";
+
 /* ======================================================= */
 /* 2. GLOBAL UPGRADES (RESEARCH)                          */
 /* ======================================================= */
 
-export const globalUpgrades = [
+export const globalUpgrades: GlobalUpgrade[] = [
   // --- KLICKKRAFT UPGRADES ---
   {
     id: 0,

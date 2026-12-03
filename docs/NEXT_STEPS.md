@@ -41,13 +41,15 @@ Noch kein Umbau, nur messen:
 
 **Stand:** `data.js` ist in `js/data/*` aufgeteilt (`data.js` re-exportiert). `SG.js` (2251 → 1319 Zeilen) hat Listener, Zufalls-Events, News-Ticker und Aktive Skills nach `js/game/` abgegeben, `GuildSystem.js` (1593 → 442) Söldner/Quests, Boss und Rendering nach `js/systems/guild/`. Die Teile hängen per `applyMixin` am Original, daher ändert sich kein Aufruf. Danach noch groß: `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.js`, `DiamondMine.js`.
 
-## 5. TypeScript schrittweise einführen
+## 5. TypeScript schrittweise einführen — ✅ Kern erledigt
 
 - Zuerst Typen für `GameState` und die Datenstrukturen aus `data.js`
 - Dann Systeme Datei für Datei von `.js` nach `.ts`
 - Spielstand-Kompatibilität (Save/Load) im Blick behalten
 
-**Fertig, wenn:** der Kern (`GameState`, `data`, `SaveSystem`) typisiert ist.
+**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts` und `js/data/*` (außer `guild.js`). Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
+
+**Nächste Kandidaten:** `Utils`, `Mechanicalc`, `guild.js` (Daten), dann die Systeme einzeln (`PetSystem`, `BuildingSystem`, ...). Die Mixins (`applyMixin`) sind für TypeScript unpraktisch; mittelfristig lieber echte Systeme.
 
 ## 6. Dokumentation aktualisieren
 

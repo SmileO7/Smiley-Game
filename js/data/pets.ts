@@ -1,7 +1,9 @@
+import type { Pet, DiamondShopUpgrade } from "../types";
+
 /* ======================================================= */
 /* 4. PET SYSTEM DATA                                     */
 /* ======================================================= */
-export const petsData = [
+export const petsData: Pet[] = [
   {
     id: "pet_rock",
     name: "Haus-Stein",
@@ -55,7 +57,7 @@ export const petsData = [
 // ================================================================================================================
 // === DIAMANTEN SHOP UPGRADES (10 Slots) ===
 // ================================================================================================================
-export const diamondShopUpgrades = [
+export const diamondShopUpgrades: DiamondShopUpgrade[] = [
   // --- BASIS UPGRADES (ID 0-3) ---
   {
     id: 0,

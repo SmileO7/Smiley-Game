@@ -1,6 +1,6 @@
 // js/SG.js
 
-import { createInitialGameState } from "./GameState.js";
+import { createInitialGameState } from "./GameState";
 import { Utils } from "./Utils.js";
 import { GameInitializer } from "./GameInitializer.js";
 import { applyMixin } from "./game/applyMixin.js";

@@ -1,7 +1,22 @@
-// js/systems/SaveSystem.js
+// js/systems/SaveSystem.ts
+
+import type { GameState } from "../types";
+
+/** Was SaveSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface SaveHost {
+  gameState: GameState;
+  showNotification(message: string, type?: string): void;
+}
+
+/** Das, was im localStorage landet. */
+export type SaveData = Partial<GameState> & { version: string };
 
 export class SaveSystem {
-  constructor(game) {
+  game: SaveHost;
+  saveKey: string;
+  deviceKey: string;
+
+  constructor(game: SaveHost) {
     this.game = game;
     this.saveKey = "smileyGameSave";
     this.deviceKey = "smiley_device_id";
@@ -38,7 +53,7 @@ export class SaveSystem {
   }
 
   // Emoji-sicheres Base64 (kompatibel zu älteren Spielständen und Cloud-Saves)
-  encode(data) {
+  encode(data: SaveData): string {
     const utf8 = encodeURIComponent(JSON.stringify(data)).replace(
       /%([0-9A-F]{2})/g,
       (_, hex) => String.fromCharCode(parseInt(hex, 16)),
@@ -46,7 +61,7 @@ export class SaveSystem {
     return btoa(utf8);
   }
 
-  decode(raw) {
+  decode(raw: string): Partial<GameState> & { gameState?: Partial<GameState> } {
     let str = raw;
     if (str.startsWith('"') && str.endsWith('"')) str = str.slice(1, -1);
 
@@ -127,7 +142,7 @@ export class SaveSystem {
     };
   }
 
-  applySaveData(saveData) {
+  applySaveData(saveData: Partial<GameState>) {
     const state = this.game.gameState;
 
     Object.assign(state, {

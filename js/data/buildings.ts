@@ -1,8 +1,10 @@
+import type { Building, UniqueBuilding } from "../types";
+
 /* ======================================================= */
 /* 1. GEBÄUDE-DEFINITIONEN (BASE & UNIQUE)                */
 /* ======================================================= */
 
-export const buildingsData = [
+export const buildingsData: Building[] = [
   {
     name: "Auto-Klicker",
     basePrice: 25,
@@ -110,7 +112,7 @@ export const buildingsData = [
   },
 ];
 
-export const uniqueBuildingsData = [
+export const uniqueBuildingsData: UniqueBuilding[] = [
   {
     id: "diamond_mine",
     name: "Diamanten-Mine",

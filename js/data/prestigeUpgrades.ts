@@ -1,7 +1,9 @@
+import type { PrestigeUpgrade } from "../types";
+
 /* ======================================================= */
 /* 3. PRESTIGE SYSTEM (POE-STYLE MEGA SKILL TREE)         */
 /* ======================================================= */
-export const prestigeUpgrades = [
+export const prestigeUpgrades: PrestigeUpgrade[] = [
   // ==========================================
   // 🌟 ZENTRUM
   // ==========================================

@@ -1,8 +1,10 @@
+import type { Achievement } from "../types";
+
 /* ======================================================= */
 /* 5. ACHIEVEMENT SYSTEM (MEILENSTEINE)                   */
 /* ======================================================= */
 
-export const achievementsData = [
+export const achievementsData: Achievement[] = [
   // =========================================================================
   // 🖱️ KATEGORIE: KLICKER (Aktives Spielen)
   // =========================================================================

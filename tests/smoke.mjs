@@ -12,9 +12,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const ROOT = process.env.SMOKE_ROOT
-  ? path.resolve(process.env.SMOKE_ROOT) // z. B. SMOKE_ROOT=dist: Test gegen den Build
-  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+// Der Browser kann kein TypeScript laden: getestet wird immer der Vite-Build (dist/).
+// Anderes Verzeichnis per SMOKE_ROOT.
+const ROOT = path.resolve(
+  process.env.SMOKE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist"),
+);
 
 const CONTENT_TYPES = {
   ".html": "text/html",

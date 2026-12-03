@@ -1,6 +1,6 @@
 // js/GameInitializer.js
 
-import { SaveSystem } from "./systems/SaveSystem.js";
+import { SaveSystem } from "./systems/SaveSystem";
 import { InputSystem } from "./systems/InputSystem.js";
 import { ModalSystem } from "./systems/ModalSystem.js";
 import { DiamondMine } from "./systems/DiamondMine.js";

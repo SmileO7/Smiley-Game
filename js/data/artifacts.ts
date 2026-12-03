@@ -1,8 +1,10 @@
+import type { Artifact } from "../types";
+
 /* ======================================================= */
 /* 7. ARTEFAKTE (MUSEUM)                                   */
 /* ======================================================= */
 
-export const artifactsData = [
+export const artifactsData: Artifact[] = [
   {
     id: "art_coin",
     name: "Antike Münze",

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    // Schrittweise Migration: .ts-Dateien werden streng geprüft, die übrigen
+    // .js-Dateien werden nur eingelesen (für Typen) und nicht geprüft.
+    // Zum Prüfen einzelner JS-Dateien: "// @ts-check" in die Datei schreiben.
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["data.js", "firebase-logic.js", "js/**/*"]
+}

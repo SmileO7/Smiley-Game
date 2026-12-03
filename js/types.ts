@@ -1,0 +1,303 @@
+// js/types.ts – gemeinsame Typen für Spieldaten und Spielstand
+
+// ------------------------------------------------------------------ Daten
+
+export interface Building {
+  name: string;
+  basePrice: number;
+  growthRate: number;
+  baseSPS: number;
+  prestigeMulti: number;
+}
+
+export interface UniqueBuilding {
+  id: string;
+  name: string;
+  basePrice: number;
+  growthRate: number;
+  isSpecial: boolean;
+  maxCount: number;
+  baseDPS: number;
+  diamondMultiplier: number;
+}
+
+export type GlobalUpgradeType =
+  | "click_mult"
+  | "building_mult"
+  | "cost_reduction_buildings"
+  | "combo_time"
+  | "combo_max";
+
+export interface GlobalUpgrade {
+  id: number;
+  cost: number;
+  description: string;
+  type: GlobalUpgradeType;
+  value: number;
+  buildingIndex?: number;
+  name?: string;
+}
+
+export type PrestigeUpgradeType =
+  | "sps_mult"
+  | "click_mult"
+  | "crit_chance"
+  | "cost_reduction"
+  | "offline_boost"
+  | "unlock_pets"
+  | "global_mult"
+  | "unlock_guilds"
+  | "building_synergy"
+  | "prestige_efficiency"
+  | "unlock_mine";
+
+export interface PrestigeUpgrade {
+  id: number;
+  name: string;
+  cost: number;
+  description: string;
+  type: PrestigeUpgradeType;
+  value: number;
+  /** Position im Skill-Tree */
+  x: number;
+  y: number;
+  /** IDs der Upgrades, die vorher gekauft sein müssen */
+  requirements: number[];
+}
+
+export type PetEffectType =
+  | "click_mult"
+  | "auto_click"
+  | "sps_mult"
+  | "cost_reduction_buildings";
+
+export interface Pet {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  effectType: PetEffectType;
+  baseEffect: number;
+  costGrowth: number;
+  levelCost: number;
+  maxLevel: number;
+}
+
+export type AchievementRequirementType =
+  | "total_clicks"
+  | "crit_chance_reach"
+  | "lifetime_smileys"
+  | "building_count"
+  | "total_buildings"
+  | "sps_reach"
+  | "prestige_count"
+  | "prestige_points_held"
+  | "diamond_count"
+  | "guild_joined"
+  | "guild_level"
+  | "artifact_count"
+  | "blackmarket_purchases"
+  | "mercenary_count"
+  | "mercenary_level";
+
+export type AchievementBonusType =
+  | "click_mult"
+  | "sps_mult"
+  | "prestige_efficiency"
+  | "global_mult"
+  | "cost_reduction_global"
+  | "mine_boost";
+
+export interface Achievement {
+  id: number;
+  name: string;
+  description: string;
+  requirement: {
+    type: AchievementRequirementType;
+    /** bei guild_joined nur ein Marker (true), sonst die Zielzahl */
+    value: number | boolean;
+    /** nur bei building_count: Index des Gebäudes */
+    target?: number;
+  };
+  bonus: { type: AchievementBonusType; value: number };
+  color: string;
+}
+
+export type ArtifactRarity = "common" | "rare" | "epic" | "legendary";
+
+export type ArtifactBonusType =
+  | "sps_mult"
+  | "click_mult"
+  | "prestige_efficiency"
+  | "mine_cost"
+  | "cooldown_red"
+  | "offline_boost"
+  | "cost_reduction_global";
+
+export interface Artifact {
+  id: string;
+  name: string;
+  desc: string;
+  rarity: ArtifactRarity;
+  bonusType: ArtifactBonusType;
+  value: number;
+}
+
+export type DiamondShopUpgradeType =
+  | "click_mult_static"
+  | "sps_mult_static"
+  | "prestige_point_eff"
+  | "auto_diamond_mine"
+  | "crit_chance"
+  | "crit_damage"
+  | "mine_boost"
+  | "cost_reduction_global"
+  | "click_sps_link"
+  | "global_god_mode";
+
+export interface DiamondShopUpgrade {
+  id: number;
+  name: string;
+  description: string;
+  cost: number;
+  value: number;
+  type: DiamondShopUpgradeType;
+  maxPurchases: number;
+}
+
+// -------------------------------------------------------------- Spielstand
+
+export interface Skill {
+  active: boolean;
+  cooldown: boolean;
+  duration: number;
+  cooldownTime: number;
+  color: string;
+  /** Laufzeit-Felder, die erst beim Benutzen gesetzt werden */
+  endTime?: number;
+  cooldownEnd?: number;
+}
+
+export type SkillKey =
+  | "frenzy"
+  | "overdrive"
+  | "critStorm"
+  | "goldRush"
+  | "diamondPulse"
+  | "efficiency"
+  | "shards"
+  | "hyperMinute";
+
+export interface ActiveBuffs {
+  spsMultiplier: number;
+  costMultiplier: number;
+  timerSPS: number;
+  timerCost: number;
+  spsEndTime: number | null;
+  costEndTime: number | null;
+}
+
+export type MineTool = "pickaxe" | "tnt" | "drill";
+
+export interface GameState {
+  // Währungen
+  aktuelle_smileys: number;
+  lifetime_smileys: number;
+  diamanten: number;
+  gems: number;
+
+  playerName: string;
+  playerId: string | null;
+
+  // Prestige
+  prestige_punkte_verfügbar: number;
+  gesamt_prestige_punkte: number;
+  prestigeResets: number;
+
+  // Klicks & Multiplikatoren
+  klickKraft: number;
+  klickKraftMultiplier: number;
+  globalerPrestigeMultiplikator: number;
+
+  // Gebäude & Forschung
+  buildingCounts: number[];
+  buildingPrices: number[];
+  researchStatus: boolean[];
+  prestigeUpgradeStatus: boolean[];
+
+  // Pets
+  petLevels: Record<string, number>;
+  activePet: string | null;
+
+  totalSPS: number;
+  globalSPSMultiplier: number;
+  prestigePointMultiplier: number;
+  prestigeResetBonus: number;
+
+  critChance: number;
+  critDamageMult: number;
+  diamondMineBoost: number;
+  globalCostReduction: number;
+  clickSPSRatio: number;
+  godModeMultiplier: number;
+
+  // Mine
+  mineGrid: unknown[];
+  mineDepth: number;
+  mineInventory: Record<MineTool, number>;
+  fossilien: number;
+  mineResearch: {
+    durable_picks: number;
+    explosive_yield: number;
+    fossil_scanner: number;
+  };
+  selectedTool: MineTool;
+  isTreasureRoom: boolean;
+  diamondShopPurchases: Record<string, number>;
+
+  // Freischaltungen
+  diamondMineUnlocked: boolean;
+  petsUnlocked: boolean;
+  guildsUnlocked: boolean;
+
+  petAutoClickTimer: number;
+  achievementsUnlocked: boolean[];
+  totalClicksLifetime: number;
+
+  // Gilde
+  guildName: string | null;
+  guildLevel: number;
+  guildXP: number;
+  guildXPReq: number;
+  guildSPSMultiplier: number;
+  guildCostReduction: number;
+  guildPrestigeBonus: number;
+  guildGlobalMultiplier: number;
+
+  lastBossDefeatTime: number;
+  guildBossLevel: number;
+  guildBossHP: number;
+  guildBossMaxHP: number;
+  guildBossFighting: boolean;
+  guildBossTimer: number;
+
+  guildAvailableQuests: unknown[];
+  guildActiveQuests: unknown[];
+  guildMercenaries: unknown[];
+
+  activeBuffs: ActiveBuffs;
+  skills: Record<SkillKey, Skill>;
+
+  // Felder, die erst im Spielverlauf oder durch Spielstände entstehen
+  collectedArtifacts?: string[];
+  unlockedSkins?: string[];
+  activeSkin?: string;
+  guildUpgradeStatus?: unknown;
+  guildServerUpgrades?: unknown;
+  gemUpgrades?: unknown;
+  gemOfflineBonus?: number;
+  artifactMineCostRed?: number;
+  autoDiamondMineUnlocked?: boolean;
+  chatSettings?: unknown;
+  lastSaveTime?: number;
+}

@@ -1,4 +1,23 @@
-// js/GameState.js
+// js/GameState.ts
+
+import type {
+  Achievement,
+  Building,
+  GameState,
+  GlobalUpgrade,
+  PrestigeUpgrade,
+  Skill,
+  SkillKey,
+  UniqueBuilding,
+} from "./types";
+
+interface GameData {
+  buildingsData: Building[];
+  uniqueBuildingsData: UniqueBuilding[];
+  globalUpgrades: GlobalUpgrade[];
+  prestigeUpgrades: PrestigeUpgrade[];
+  achievementsData: Achievement[];
+}
 
 export function createInitialGameState({
   buildingsData,
@@ -6,7 +25,7 @@ export function createInitialGameState({
   globalUpgrades,
   prestigeUpgrades,
   achievementsData,
-}) {
+}: GameData): GameState {
   return {
     aktuelle_smileys: 0,
     lifetime_smileys: 0,
@@ -112,7 +131,7 @@ export function createInitialGameState({
   };
 }
 
-function createInitialSkills() {
+function createInitialSkills(): Record<SkillKey, Skill> {
   return {
     frenzy: createSkill(15000, 120000, "#ff4d4d"),
     overdrive: createSkill(30000, 300000, "#009ffd"),
@@ -125,7 +144,11 @@ function createInitialSkills() {
   };
 }
 
-function createSkill(duration, cooldownTime, color) {
+function createSkill(
+  duration: number,
+  cooldownTime: number,
+  color: string,
+): Skill {
   return {
     active: false,
     cooldown: false,
