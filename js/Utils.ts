@@ -59,6 +59,11 @@ export class Utils {
       earned *= 1 + (this.gameState.gemOfflineBonus ?? 0);
     }
 
+    // Artefakt "Krone des Gierigen": verdoppelt die Offline-Einnahmen
+    if ((this.gameState.artifactOfflineBoost ?? 0) > 0) {
+      earned *= 1 + (this.gameState.artifactOfflineBoost ?? 0);
+    }
+
     if (earned > 0) {
       // Smileys gutschreiben
       this.game.addSmileys(earned);

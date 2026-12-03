@@ -51,7 +51,12 @@ export class ActiveSkillSystem {
 
     // --- NEU: Sicherheitsspeicherung (Anti-Cheat) ---
     // Wir speichern den exakten Zeitpunkt, wann der Skill wieder bereit ist.
-    skill.readyAt = Date.now() + skill.duration + skill.cooldownTime;
+    // Artefakt "Mana Kristall" verkürzt den Cooldown
+    const cooldownTime = Math.floor(
+      skill.cooldownTime *
+        (1 - Math.min(0.9, this.game.gameState.artifactCooldownRed ?? 0)),
+    );
+    skill.readyAt = Date.now() + skill.duration + cooldownTime;
     this.game.saveSystem.save();
     // ------------------------------------------------
 
@@ -89,7 +94,7 @@ export class ActiveSkillSystem {
 
         this.game.applyAllBoni();
         this.game.updateUI();
-        this.startCooldownLogic(skillKey, skill.cooldownTime);
+        this.startCooldownLogic(skillKey, cooldownTime);
       }
     }, 1000));
   }

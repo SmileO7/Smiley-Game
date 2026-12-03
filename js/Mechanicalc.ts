@@ -307,6 +307,8 @@ export class Mechanicalc {
 
     // 8.5 Artefakt Boni (NEU - WICHTIG FÜR DAS MUSEUM)
     this.gameState.artifactMineCostRed = 0; // Spezieller Stat für Mine
+    this.gameState.artifactCooldownRed = 0;
+    this.gameState.artifactOfflineBoost = 0;
 
     // Sicherstellen, dass das Array existiert
     if (this.gameState.collectedArtifacts && this.artifactsData) {
@@ -327,9 +329,17 @@ export class Mechanicalc {
               this.gameState.artifactMineCostRed =
                 (this.gameState.artifactMineCostRed ?? 0) + art.value;
               break;
+            case "cost_reduction_global":
+              this.gameState.globalCostReduction += art.value;
+              break;
+            case "cooldown_red":
+              this.gameState.artifactCooldownRed =
+                (this.gameState.artifactCooldownRed ?? 0) + art.value;
+              break;
             case "offline_boost":
-              // Offline Boost ist kein globaler Multiplier, sondern wirkt beim Laden.
-              // Wir speichern ihn hier nicht, sondern nutzen ihn in checkOfflineProgress.
+              // Wirkt beim Laden (Utils.checkOfflineProgress)
+              this.gameState.artifactOfflineBoost =
+                (this.gameState.artifactOfflineBoost ?? 0) + art.value;
               break;
           }
         }

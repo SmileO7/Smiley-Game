@@ -650,6 +650,52 @@ try {
     assert.equal(r.notFound, null);
   });
 
+  await check("Artefakte und Minen-Forschung wirken (Rabatt, Cooldown, Offline, TNT)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      const out = {};
+      s.collectedArtifacts = [];
+      game.applyAllBoni();
+      const base = s.globalCostReduction;
+      s.collectedArtifacts = ["art_void", "art_crystal", "art_crown"];
+      game.applyAllBoni();
+      out.costRed = s.globalCostReduction - base;
+      out.cooldownRed = s.artifactCooldownRed;
+      out.offline = s.artifactOfflineBoost;
+      // Skill-Cooldown: readyAt nutzt den verkürzten Wert
+      const sk = s.skills.overdrive;
+      sk.active = false; sk.cooldown = false;
+      const t0 = Date.now();
+      game.activeSkillSystem.useSkill("overdrive");
+      out.ready = sk.readyAt - t0 - sk.duration;
+      out.fullCd = sk.cooldownTime;
+      // TNT-Forschung: Gold auf gesprengten Feldern
+      const gold = (lvl) => {
+        s.mineResearch.explosive_yield = lvl;
+        s.mineDepth = 1; s.isTreasureRoom = false;
+        s.mineGrid = Array.from({ length: 25 }, (_, i) => ({ id: i, type: "diamond", revealed: false, content: 100 }));
+        s.mineInventory.tnt = 1;
+        s.diamondMineBoost = 0;
+        const before = s.diamanten;
+        game.mineSystem.useTNT(12);
+        return s.diamanten - before;
+      };
+      out.tnt0 = gold(0);
+      out.tnt3 = gold(3);
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(Math.abs(r.costRed - 0.03) < 1e-9, `Rabatt ${r.costRed}`);
+    assert.equal(r.cooldownRed, 0.05);
+    assert.equal(r.offline, 1);
+    assert.ok(r.ready < r.fullCd && r.ready >= Math.floor(r.fullCd * 0.95) - 50, `Cooldown ${r.ready}/${r.fullCd}`);
+    assert.ok(r.tnt3 > r.tnt0, `TNT ${r.tnt0} -> ${r.tnt3}`);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

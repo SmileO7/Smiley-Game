@@ -475,6 +475,10 @@ export interface GameState {
   gemUpgrades?: Record<string, number>;
   gemOfflineBonus?: number;
   artifactMineCostRed?: number;
+  /** Cooldown-Reduktion der aktiven Skills durch Artefakte (0.05 = -5 %) */
+  artifactCooldownRed?: number;
+  /** Zusätzlicher Offline-Ertrag durch Artefakte (1 = +100 %) */
+  artifactOfflineBoost?: number;
   autoDiamondMineUnlocked?: boolean;
   chatSettings?: ChatSettings;
   lastSaveTime?: number;

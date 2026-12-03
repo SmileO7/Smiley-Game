@@ -196,7 +196,8 @@ export class DiamondMine {
     this.processTile(index);
   }
 
-  processTile(index: number): void {
+  /** `extraLoot`: zusätzlicher Beute-Bonus nur für dieses Feld (z. B. TNT-Forschung). */
+  processTile(index: number, extraLoot = 0): void {
     const state = this.game.gameState;
     const tile = state.mineGrid[index];
     if (!tile || tile.revealed) return;
@@ -209,7 +210,7 @@ export class DiamondMine {
 
     // Minen-Ertrag-Bonus (Diamant-Bohrer, Gem "Gieriger Blick", Erfolge): auf
     // Diamanten, Smaragde, Schätze und Gold.
-    const lootMultiplier = 1 + (state.diamondMineBoost || 0);
+    const lootMultiplier = 1 + (state.diamondMineBoost || 0) + extraLoot;
 
     // --- LOOT LOGIK MIT FLOATING TEXT ---
 
@@ -276,13 +277,15 @@ export class DiamondMine {
     const row = Math.floor(centerIndex / size);
     const col = centerIndex % size;
     let hit = false;
+    // Forschung "Big Bada Boom": +15 % Beute pro Stufe auf gesprengten Feldern
+    const blastBonus = (state.mineResearch.explosive_yield || 0) * 0.15;
 
     for (let r = row - 1; r <= row + 1; r++) {
       for (let c = col - 1; c <= col + 1; c++) {
         if (r >= 0 && r < size && c >= 0 && c < size) {
           const idx = r * size + c;
           if (!state.mineGrid[idx].revealed) {
-            this.processTile(idx);
+            this.processTile(idx, blastBonus);
             hit = true;
           }
         }
@@ -763,7 +766,7 @@ export class DiamondMine {
       {
         id: "explosive_yield",
         name: "Big Bada Boom", // Referenz :)
-        desc: "TNT deckt mehr Ressourcen auf und sieht cooler aus.",
+        desc: "Gesprengte Felder werfen mehr Beute ab (+15% pro Stufe).",
         icon: "🧨",
         max: 3,
         baseCost: 20,
@@ -788,7 +791,7 @@ export class DiamondMine {
       if (u.id === "durable_picks") effectInfo = `Aktuell: ${currentLvl * 10}%`;
       if (u.id === "fossil_scanner")
         effectInfo = `Aktuell: +${currentLvl * 2}% Chance`;
-      if (u.id === "explosive_yield") effectInfo = `Aktuell: Stufe ${currentLvl}`;
+      if (u.id === "explosive_yield") effectInfo = `Aktuell: +${currentLvl * 15}% Beute durch TNT`;
 
       const div = document.createElement("div");
       div.className = `info-upgrade-item ${isMaxed ? "purchased" : canAfford ? "available" : "locked"}`;
