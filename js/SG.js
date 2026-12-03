@@ -1135,10 +1135,6 @@ class SmileyGame {
     return this.prestigeSystem.hidePrestigeTooltip();
   }
 
-  buyPrestigeUpgrade(id) {
-    return this.prestigeSystem.buyPrestigeUpgrade(id);
-  }
-
   checkFeatureUnlocks() {
     const hasPets = this.gameState.petsUnlocked;
     const hasMine = this.gameState.diamondMineUnlocked;

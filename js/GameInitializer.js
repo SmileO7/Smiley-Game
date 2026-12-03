@@ -11,7 +11,7 @@ import { SoundSystem } from "./systems/SoundSystem";
 import { GemSystem } from "./systems/GemSystem";
 import { SkinSystem } from "./systems/SkinSystem";
 import { WikiSystem } from "./systems/WikiSystem";
-import { PrestigeSystem } from "./systems/PrestigeSystem.js";
+import { PrestigeSystem } from "./systems/PrestigeSystem";
 import { BuildingSystem } from "./systems/BuildingSystem";
 import { Utils } from "./Utils";
 import { Mechanicalc } from "./Mechanicalc";

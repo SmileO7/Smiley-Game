@@ -4,8 +4,43 @@ import {
   prestigeUpgrades,
 } from "../../data.js";
 
+import type { GameState, PrestigeUpgrade, SkillKey } from "../types";
+
+/** Was PrestigeSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface PrestigeHost {
+  gameState: GameState;
+  utils: { formatNumber(num: number): string };
+  prestigeUpgrades: PrestigeUpgrade[];
+  saveSystem: { save(): void };
+  getById(id: string): HTMLElement | null;
+  showNotification(message: string, type?: string): void;
+  openModal(id: string): void;
+  closeModal(id: string): void;
+  updateUI(): void;
+  updateGlobalUpgradeUI(): void;
+  updatePrestigeUI(): void;
+  applyAllBoni(): void;
+  renderPrestigeTree(): void;
+  createPrestigeInfoList(): void;
+  playBuySound(): void;
+  playLevelUpSound(): void;
+  triggerBigBang(): void;
+  /** Zustand fürs Ziehen des Skill-Trees (liegt am Spiel-Objekt) */
+  isDragging: boolean;
+  startX: number;
+  startY: number;
+}
+
 export class PrestigeSystem {
-  constructor(game) {
+  game: PrestigeHost;
+  gameState: GameState;
+  utils: PrestigeHost["utils"];
+  prestigeUpgrades: PrestigeUpgrade[];
+  treeX = 0;
+  treeY = 0;
+  treeZoom = 1.0;
+
+  constructor(game: PrestigeHost) {
     this.game = game;
     this.gameState = game.gameState;
     this.utils = game.utils;
@@ -13,11 +48,11 @@ export class PrestigeSystem {
   }
 
   // Lazy: Das Alias game.saveSystem existiert beim Konstruieren noch nicht.
-  get saveSystem() {
+  get saveSystem(): PrestigeHost["saveSystem"] {
     return this.game.saveSystem;
   }
 
-  updatePrestigeUI() {
+  updatePrestigeUI(): void {
     const availablePoints = this.gameState.prestige_punkte_verfügbar || 0;
     const totalPoints = this.gameState.gesamt_prestige_punkte || 0;
     const safeLifetime = this.gameState.lifetime_smileys || 0;
@@ -82,31 +117,12 @@ export class PrestigeSystem {
     }
 
     if (gainDisp) {
-      gainDisp.innerText = pointsToGain;
+      gainDisp.innerText = String(pointsToGain);
       gainDisp.style.color = pointsToGain > 0 ? "#4CAF50" : "#009ffd";
     }
   }
 
-  fuehrePrestigeAus(points) {
-    this.gameState.prestige_punkte_verfügbar += points;
-    this.gameState.gesamt_prestige_punkte += points;
-    this.gameState.prestigeResets++;
-    this.gameState.aktuelle_smileys = 0;
-    this.gameState.buildingCounts = this.gameState.buildingCounts.map(() => 0);
-    this.gameState.researchStatus = this.gameState.researchStatus.map(
-      () => false,
-    );
-
-    this.game.updateUI();
-    this.game.updateGlobalUpgradeUI();
-    this.game.updatePrestigeUI();
-    this.game.showNotification(
-      `Prestige erfolgreich! +${points} Punkte erhalten!`,
-      "success",
-    );
-  }
-
-  zeigePrestigeDetails() {
+  zeigePrestigeDetails(): void {
     const modal = document.getElementById("prestige-modal");
     if (!modal) {
       console.error("prestige-modal nicht gefunden!");
@@ -130,7 +146,7 @@ export class PrestigeSystem {
     this.game.openModal("prestige-modal");
   }
 
-  calculatePrestigeGain() {
+  calculatePrestigeGain(): number {
     const totalSmileys = this.gameState.lifetime_smileys || 0;
     const BLOCKCOST = 100000;
 
@@ -160,34 +176,11 @@ export class PrestigeSystem {
     return gain;
   }
 
-  kaufePrestigeUpgrade(id) {
-    const upgrade = prestigeUpgrades.find((u) => u.id === id);
-    if (!upgrade) return;
-    const requirementsMet = upgrade.requirements.every(
-      (reqId) => this.gameState.prestigeUpgradeStatus[reqId],
-    );
-    if (
-      this.gameState.prestigeUpgradeStatus[id] ||
-      this.gameState.prestige_punkte_verfügbar < upgrade.cost ||
-      !requirementsMet
-    )
-      return;
-
-    this.gameState.prestige_punkte_verfügbar -= upgrade.cost;
-    this.gameState.prestigeUpgradeStatus[id] = true;
-    this.game.applyAllBoni();
-    this.game.updatePrestigeUI();
-    if (document.querySelector(".main-layout")) {
-      this.game.updateUI();
-    }
-    this.saveSystem.save();
-  }
-
-  canBuyPrestigeUpgrade(upgrade) {
+  canBuyPrestigeUpgrade(upgrade: PrestigeUpgrade): boolean {
     if (this.gameState.prestige_punkte_verfügbar < upgrade.cost) return false;
 
     // NEU: Unterstützt jetzt 'requirements' statt nur 'parents'
-    const reqs = upgrade.requirements || upgrade.parents || [];
+    const reqs = upgrade.requirements || [];
 
     if (reqs.length > 0) {
       for (let parentId of reqs) {
@@ -200,12 +193,12 @@ export class PrestigeSystem {
     return true;
   }
 
-  tryBuyPrestigeUpgrade(upgrade) {
+  tryBuyPrestigeUpgrade(upgrade: PrestigeUpgrade): void {
     // Prüfen ob bereits gekauft
     if (this.gameState.prestigeUpgradeStatus[upgrade.id]) return;
 
     // Prüfen ob Voraussetzungen erfüllt (Eltern-Upgrades gekauft)
-    const reqs = upgrade.requirements || upgrade.parents || [];
+    const reqs = upgrade.requirements || [];
     const requirementsMet = reqs.every((parentId) => {
       const parentIndex = this.prestigeUpgrades.findIndex(
         (u) => u.id === parentId,
@@ -257,7 +250,7 @@ export class PrestigeSystem {
     }
   }
 
-  prestigeReset() {
+  prestigeReset(): void {
     const pointsToGain = this.calculatePrestigeGain();
     console.log("=== PRESTIGE RESET ===");
     console.log("pointsToGain:", pointsToGain);
@@ -277,10 +270,8 @@ export class PrestigeSystem {
 
     // RESET
     this.gameState.aktuelle_smileys = 0;
-    this.gameState.gesammelte_smileys = 0;
     this.gameState.klickKraft = 1;
     this.gameState.totalSPS = 0;
-    this.gameState.forschungPunkte = 0;
 
     // Prestige-Punkte hinzufügen
     console.log(
@@ -328,90 +319,12 @@ export class PrestigeSystem {
     console.log("=== END RESET ===");
   }
 
-  resetPrestigeUpgrades() {
-    let refundedPoints = 0;
-    this.gameState.prestigeUpgradeStatus.forEach((bought, id) => {
-      if (bought) {
-        const upgrade = prestigeUpgrades.find((u) => u.id === id);
-        if (upgrade) refundedPoints += upgrade.cost;
-      }
-    });
-
-    if (refundedPoints > 0) {
-      if (!confirm("Punkte zurücksetzen? Du erhältst alle Punkte zurück."))
-        return;
-      this.gameState.activePet = null;
-      this.gameState.prestige_punkte_verfügbar += refundedPoints;
-      this.gameState.prestigeUpgradeStatus.fill(false);
-      this.game.applyAllBoni();
-      this.game.updatePrestigeUI();
-      this.saveSystem.save();
-    }
-  }
-
-  setupPrestigeTreeTouchControls() {
-    const container = this.game.getById("prestige-tree-container");
-    if (!container) return;
-
-    let isDragging = false;
-    let startX, startY;
-
-    container.addEventListener(
-      "touchstart",
-      (e) => {
-        if (e.touches.length === 1) {
-          isDragging = true;
-          startX = e.touches[0].clientX - this.treeX;
-          startY = e.touches[0].clientY - this.treeY;
-        }
-      },
-      { passive: false },
-    );
-
-    container.addEventListener(
-      "touchmove",
-      (e) => {
-        if (!isDragging || e.touches.length !== 1) return;
-        e.preventDefault();
-
-        this.treeX = e.touches[0].clientX - startX;
-        this.treeY = e.touches[0].clientY - startY;
-
-        const world = this.game.getById("prestige-tree-world");
-        if (world) {
-          world.style.transform = `translate(${this.treeX}px, ${this.treeY}px) scale(${this.treeZoom})`;
-        }
-      },
-      { passive: false },
-    );
-
-    container.addEventListener("touchend", () => {
-      isDragging = false;
-    });
-
-    container.addEventListener(
-      "wheel",
-      (e) => {
-        e.preventDefault();
-        const zoomSpeed = 0.1;
-        if (e.deltaY < 0) {
-          this.treeZoom = Math.min(this.treeZoom + zoomSpeed, 2);
-        } else {
-          this.treeZoom = Math.max(this.treeZoom - zoomSpeed, 0.3);
-        }
-
-        const world = this.game.getById("prestige-tree-world");
-        if (world) {
-          world.style.transform = `translate(${this.treeX}px, ${this.treeY}px) scale(${this.treeZoom})`;
-        }
-      },
-      { passive: false },
-    );
-  }
-
-  renderSkillUI() {
+  renderSkillUI(): void {
     // Definition der Texte und Icons für jeden Skill
-    const skillDetails = {
+    const skillDetails: Record<
+      SkillKey,
+      { name: string; desc: string; icon: string }
+    > = {
       frenzy: { name: "Klick-Wut", desc: "x5 Klick-Stärke (15s)", icon: "🔥" },
       overdrive: { name: "Overdrive", desc: "x2 Produktion (30s)", icon: "⚡" },
       critStorm: {
@@ -439,7 +352,7 @@ export class PrestigeSystem {
     };
 
     // Wir gehen alle Skills durch und bauen das HTML der Buttons neu auf
-    Object.keys(skillDetails).forEach((key) => {
+    (Object.keys(skillDetails) as SkillKey[]).forEach((key) => {
       const btn = document.getElementById(`btn-skill-${key}`);
       if (btn) {
         const info = skillDetails[key];
@@ -463,7 +376,7 @@ export class PrestigeSystem {
     });
   }
 
-  renderPrestigeTree() {
+  renderPrestigeTree(): void {
     const container = this.game.getById("prestige-tree-container");
     if (!container) return;
 
@@ -544,7 +457,7 @@ export class PrestigeSystem {
     setTimeout(() => this.drawPrestigeLines(), 50);
   }
 
-  setupSkillTreeControls() {
+  setupSkillTreeControls(): void {
     const container = this.game.getById("prestige-tree-container");
     if (!container) return;
     this.treeX = container.clientWidth / 2;
@@ -597,10 +510,12 @@ export class PrestigeSystem {
     });
   }
 
-  drawPrestigeLines() {
-    const canvas = this.game.getById("prestige-lines");
+  drawPrestigeLines(): void {
+    const canvas = this.game.getById(
+      "prestige-lines",
+    ) as HTMLCanvasElement | null;
     if (!canvas || typeof canvas.getContext !== "function") return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d")!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
@@ -626,7 +541,7 @@ export class PrestigeSystem {
     ctx.lineCap = "round";
 
     this.prestigeUpgrades.forEach((upgrade) => {
-      const reqs = upgrade.requirements || upgrade.parents || [];
+      const reqs = upgrade.requirements || [];
 
       if (reqs.length > 0) {
         const targetX = upgrade.x;
@@ -673,7 +588,7 @@ export class PrestigeSystem {
     ctx.restore();
   }
 
-  getUpgradeIcon(type) {
+  getUpgradeIcon(type: string): string {
     switch (type) {
       case "click_mult":
       case "click_static":
@@ -701,7 +616,12 @@ export class PrestigeSystem {
     }
   }
 
-  showPrestigeTooltip(e, upgrade, isBought, isLocked) {
+  showPrestigeTooltip(
+    e: MouseEvent,
+    upgrade: PrestigeUpgrade,
+    isBought: boolean,
+    isLocked: boolean,
+  ): void {
     const tooltip = this.game.getById("prestige-tooltip-modal");
     if (!tooltip) return;
     const statusText = isBought
@@ -732,52 +652,12 @@ export class PrestigeSystem {
     tooltip.style.top = top + "px";
   }
 
-  hidePrestigeTooltip() {
+  hidePrestigeTooltip(): void {
     const tooltip = this.game.getById("prestige-tooltip-modal");
     if (tooltip) tooltip.style.display = "none";
   }
 
-  buyPrestigeUpgrade(id) {
-    if (!this.gameState.prestigeUpgrades) this.gameState.prestigeUpgrades = [];
-    if (this.gameState.prestigeUpgrades.includes(id)) return;
-    const upgrade = prestigeUpgrades.find((u) => u.id === id);
-    if (!upgrade) return;
-
-    if (upgrade.requirements && upgrade.requirements.length > 0) {
-      const allMet = upgrade.requirements.every((reqId) =>
-        this.gameState.prestigeUpgrades.includes(reqId),
-      );
-      if (!allMet) {
-        this.game.showNotification(
-          "🔒 Du musst erst das vorherige Upgrade kaufen!",
-          "error",
-        );
-        return;
-      }
-    }
-
-    if (this.gameState.prestigeCurrency >= upgrade.cost) {
-      this.gameState.prestigeCurrency -= upgrade.cost;
-      this.gameState.prestigeUpgrades.push(id);
-      if (upgrade.type === "unlock_pets")
-        this.game.showNotification("🐶 Pet Shop freigeschaltet!", "success");
-      if (upgrade.type === "unlock_mine")
-        this.game.showNotification("💎 Mine freigeschaltet!", "success");
-      if (upgrade.type === "unlock_guilds")
-        this.game.showNotification("⚔️ Gilden freigeschaltet!", "success");
-
-      this.game.checkFeatureUnlocks();
-      this.game.applyAllBoni();
-      this.game.showNotification(`✅ Upgrade gekauft: ${upgrade.name}`, "success");
-      this.saveSystem.save();
-      this.renderPrestigeTree();
-      this.game.updateUI();
-    } else {
-      this.game.showNotification("❌ Nicht genug Prestige-Punkte!", "error");
-    }
-  }
-
-  createPrestigeUpgradeElements() {
+  createPrestigeUpgradeElements(): void {
     const container = this.game.getById("prestige-tree-container");
     const infoContainer = this.game.getById("info_prestige_container");
     const CONTAINER_WIDTH = 600;
@@ -804,7 +684,7 @@ export class PrestigeSystem {
       prestigeUpgrades.forEach((upgrade) => {
         const upgradeDiv = document.createElement("div");
         upgradeDiv.className = `prestige-node ${isInfo ? "info-node" : ""}`;
-        upgradeDiv.dataset.id = upgrade.id;
+        upgradeDiv.dataset.id = String(upgrade.id);
         upgradeDiv.style.left = `calc(50% + ${upgrade.x}px)`;
         upgradeDiv.style.top = `${upgrade.y}px`;
         upgradeDiv.dataset.description = upgrade.description;
@@ -830,8 +710,8 @@ export class PrestigeSystem {
               line.setAttribute("stroke", "#009ffd");
               line.setAttribute("stroke-width", "3");
               line.setAttribute("class", "prestige-line");
-              line.dataset.from = reqId;
-              line.dataset.to = upgrade.id;
+              line.dataset.from = String(reqId);
+              line.dataset.to = String(upgrade.id);
               svg.appendChild(line);
             }
           });
@@ -841,7 +721,7 @@ export class PrestigeSystem {
     });
   }
 
-  openPrestigeConfirmModal() {
+  openPrestigeConfirmModal(): void {
     const pointsToGain = this.calculatePrestigeGain();
 
     if (pointsToGain <= 0) {
@@ -857,7 +737,7 @@ export class PrestigeSystem {
 
     if (lifetimeDisplay) {
       lifetimeDisplay.textContent = this.utils.formatNumber(
-        this.gameState.gesammelte_smileys,
+        this.gameState.lifetime_smileys || 0,
       );
     }
     if (gainDisplay) {
@@ -868,7 +748,7 @@ export class PrestigeSystem {
     this.game.openModal("prestige-modal");
   }
 
-  setupPrestigeButtons() {
+  setupPrestigeButtons(): void {
     // OHNE DOMContentLoaded, weil constructor schon nach DOM-Load läuft
     const resetBtn = document.getElementById("prestige_reset_button");
     console.log("prestige_reset_button gefunden:", resetBtn);
@@ -925,7 +805,7 @@ export class PrestigeSystem {
     }
   }
 
-  respecPrestigeUpgrades() {
+  respecPrestigeUpgrades(): void {
     let refundedPoints = 0;
     this.gameState.prestigeUpgradeStatus.forEach((bought, id) => {
       if (bought) {
@@ -961,7 +841,7 @@ export class PrestigeSystem {
     }
   }
 
-  updatePrestigeUIView() {
+  updatePrestigeUIView(): void {
     const prestigeAvailable = this.game.getById("prestige_punkte_verfügbar");
     const prestigeTotal = this.game.getById("gesamt_prestige_punkte");
     const currentSmileys = this.game.getById("aktuelle_smileys_prestige");
@@ -993,7 +873,7 @@ export class PrestigeSystem {
       nextPoint.innerText = this.utils.formatNumber(nextPointRequirement);
   }
 
-  showSkillTooltip(upgrade, e) {
+  showSkillTooltip(upgrade: PrestigeUpgrade, e: MouseEvent): void {
     const tooltip = this.game.getById("prestige-tooltip-modal");
     if (!tooltip) return;
     const isPurchased = this.gameState.prestigeUpgradeStatus[upgrade.id];
@@ -1032,7 +912,7 @@ export class PrestigeSystem {
     tooltip.style.top = y + "px";
   }
 
-  triggerBigBang() {
+  triggerBigBang(): void {
     const overlay = this.game.getById("big-bang-overlay");
     if (!overlay) return;
 

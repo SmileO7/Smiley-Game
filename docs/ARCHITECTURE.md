@@ -52,7 +52,7 @@ Smiley-Game/
 │       ├── InputSystem.ts     # Tastatur/Hotkeys
 │       ├── ModalSystem.ts     # Fenster auf/zu, Esc
 │       ├── BuildingSystem.ts  # Gebäude kaufen, Kosten, Karten
-│       ├── PrestigeSystem.js  # Urknall, Skill-Tree
+│       ├── PrestigeSystem.ts  # Urknall, Skill-Tree
 │       ├── DiamondMine.js     # Minenspiel, Museum
 │       ├── GuildSystem.ts     # Gilde (Kern)
 │       ├── guild/             # Teile des GuildSystem (Mixins)
@@ -231,7 +231,7 @@ Der **Smoke-Test** (`tests/smoke.mjs`) öffnet das gebaute Spiel in Chromium (Pl
 ## 🧭 Bekannte Schwächen
 
 - Mixins sind ein Zwischenschritt (siehe oben).
-- `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.js` und `DiamondMine.js` sind weiterhin groß.
+- `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.ts` und `DiamondMine.js` sind weiterhin groß.
 - Viele Methoden in `SmileyGame` sind reine Weiterleitungen an Systeme. Aufrufer sollten mittelfristig direkt das System ansprechen.
 - Der Smoke-Test deckt nur Kernpfade ab, keine Balance-Rechnung und keine Firebase-Anbindung.
 

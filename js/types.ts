@@ -67,6 +67,8 @@ export interface PrestigeUpgrade {
   y: number;
   /** IDs der Upgrades, die vorher gekauft sein müssen */
   requirements: number[];
+  /** Pfad im Skill-Tree (färbt den Knoten ein), optional */
+  category?: string;
 }
 
 export type PetEffectType =
