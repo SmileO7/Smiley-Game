@@ -1,4 +1,6 @@
 import {
+  buildingsData,
+  uniqueBuildingsData,
   prestigeUpgrades,
 } from "../../data.js";
 
@@ -7,8 +9,12 @@ export class PrestigeSystem {
     this.game = game;
     this.gameState = game.gameState;
     this.utils = game.utils;
-    this.saveSystem = game.saveSystem;
     this.prestigeUpgrades = game.prestigeUpgrades;
+  }
+
+  // Lazy: Das Alias game.saveSystem existiert beim Konstruieren noch nicht.
+  get saveSystem() {
+    return this.game.saveSystem;
   }
 
   updatePrestigeUI() {

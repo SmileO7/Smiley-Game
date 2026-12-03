@@ -342,6 +342,24 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Prestige-Reset (Urknall) läuft durch", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    page.on("dialog", (d) => d.accept());
+    const r = await page.evaluate(() => {
+      const s = gameInstance.gameState;
+      s.aktuelle_smileys = 1e60;
+      s.lifetime_smileys = 1e60;
+      s.buildingCounts[0] = 5;
+      gameInstance.prestigeReset();
+      return { resets: s.prestigeResets, b0: s.buildingCounts[0], len: s.buildingCounts.length };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.resets, 1);
+    assert.equal(r.b0, 0);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });
