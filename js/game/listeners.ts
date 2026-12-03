@@ -4,7 +4,7 @@
 import {
   buildingsData,
   uniqueBuildingsData,
-} from "../../data.js";
+} from "../data";
 
 import type { SmileyGame } from "../SG";
 

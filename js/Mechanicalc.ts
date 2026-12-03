@@ -6,7 +6,7 @@ import {
   diamondShopUpgrades,
   achievementsData,
   artifactsData,
-} from "../data.js";
+} from "./data";
 import type { Artifact, GameState, Pet, PetStat } from "./types";
 
 /** Was Mechanicalc vom Spiel braucht (SmileyGame erfüllt das). */

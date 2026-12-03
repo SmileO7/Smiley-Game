@@ -102,7 +102,6 @@ Starte mit einem einzigen Klick und baue ein Imperium auf, das Dimensionen über
 
 Smiley-Game/
 ├── index.html # Haupt-HTML Datei
-├── data.js # Spiel-Daten (Gebude, Upgrades, Achievements, etc.)
 ├── firebase-logic.ts # Cloud-Speicher & Multiplayer Logik
 ├── favicon.svg # Browser Icon
 ├── manifest.json # PWA Manifest

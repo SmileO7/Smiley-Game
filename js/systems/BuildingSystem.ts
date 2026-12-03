@@ -4,7 +4,7 @@ import {
   DIAMOND_MINE_INDEX,
   globalUpgrades,
   petsData,
-} from "../../data.js";
+} from "../data";
 import type {
   Building,
   GameState,

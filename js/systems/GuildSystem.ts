@@ -4,7 +4,7 @@
 // === SUB-SYSTEM: GUILD SYSTEM (Mit Söldner-Feature) ===
 // ================================================================================================================
 
-import { guildUpgradesData } from "../../data.js";
+import { guildUpgradesData } from "../data";
 import { applyMixin } from "../game/applyMixin";
 import { GuildMercenariesMixin } from "./guild/mercenaries";
 import { GuildBossMixin } from "./guild/boss";

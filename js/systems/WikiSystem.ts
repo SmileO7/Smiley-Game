@@ -4,7 +4,7 @@ import {
   prestigeUpgrades,
   petsData,
   achievementsData,
-} from "../../data.js";
+} from "../data";
 import type {
   Achievement,
   GameState,
@@ -215,7 +215,7 @@ export class WikiSystem {
       // 1. Passendes Icon holen
       const icon = this.game.getUpgradeIcon(u.type);
 
-      // 2. Name Fallback (Falls in data.js kein Name steht)
+      // 2. Name Fallback (Falls in js/data kein Name steht)
       let name = u.name;
       if (!name || name === "Unbekanntes Upgrade") {
         // Versuch, einen Namen aus der Beschreibung zu erraten oder generisch zu benennen

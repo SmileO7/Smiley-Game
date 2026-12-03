@@ -1,6 +1,6 @@
 // js/systems/DiamondMine.ts
 
-import { diamondShopUpgrades } from "../../data.js";
+import { diamondShopUpgrades } from "../data";
 import type { Artifact, GameState, MineTile, MineTileType } from "../types";
 
 interface DiamondMineHost {

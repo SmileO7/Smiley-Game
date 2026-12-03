@@ -23,7 +23,6 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 ```
 Smiley-Game/
 ├── index.html                 # Entry Point (lädt js/SG.ts als Modul)
-├── data.js                    # Bündelt alle Spieldaten (Re-Exports aus js/data/)
 ├── firebase-logic.ts          # Cloud-Save/Login (wird lazy geladen, optional)
 ├── config.js                  # Firebase-Keys (nicht im Repo, optional)
 ├── vite.config.js
@@ -135,10 +134,10 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 
 ## 🧾 Daten und Typen
 
-Spieldaten liegen in `js/data/` und werden über `data.js` gebündelt:
+Spieldaten liegen in `js/data/` und werden über `js/data/index.ts` gebündelt:
 
 ```javascript
-import { buildingsData, petsData } from "../data.js";
+import { buildingsData, petsData } from "../data";
 ```
 
 `js/types.ts` beschreibt sie (`Building`, `GlobalUpgrade`, `PrestigeUpgrade`, `Pet`, `Achievement`, `Artifact`, …). Felder wie `type` oder `effectType` sind Listen erlaubter Werte, ein Tippfehler in den Daten fällt bei `npm run typecheck` auf. `GameState` beschreibt den kompletten Spielstand.

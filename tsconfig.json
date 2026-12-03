@@ -14,5 +14,5 @@
     "allowJs": true,
     "checkJs": false
   },
-  "include": ["data.js", "firebase-logic.ts", "js/**/*"]
+  "include": ["firebase-logic.ts", "js/**/*"]
 }

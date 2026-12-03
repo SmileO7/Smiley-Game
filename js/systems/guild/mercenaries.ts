@@ -1,7 +1,7 @@
 // js/systems/guild/mercenaries.ts – Söldner, Quests und Talente
 // Methoden von GuildSystem (siehe applyMixin).
 
-import { guildQuestData, MERCENARY_TALENTS } from "../../../data.js";
+import { guildQuestData, MERCENARY_TALENTS } from "../../data";
 import type {
   GuildQuest,
   Mercenary,

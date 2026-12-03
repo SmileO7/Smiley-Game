@@ -2,7 +2,7 @@ import {
   buildingsData,
   uniqueBuildingsData,
   prestigeUpgrades,
-} from "../../data.js";
+} from "../data";
 
 import type { GameState, PrestigeUpgrade, SkillKey } from "../types";
 

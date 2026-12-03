@@ -31,7 +31,7 @@ import {
   petsData,
   achievementsData,
   artifactsData,
-} from "../data.js";
+} from "./data";
 
 // ================================================================================================================
 // === SmileyGame.js: Hauptspielklasse (Final & Friendly Version) ===
@@ -393,7 +393,7 @@ export class SmileyGame {
     )
       comboGain = 1.5;
 
-    // Check: Global Upgrade IDs (aus data.js)
+    // Check: Global Upgrade IDs (aus js/data)
     if (this.gameState.researchStatus && this.gameState.researchStatus[110])
       comboTime = 4000;
     if (this.gameState.researchStatus && this.gameState.researchStatus[111])
