@@ -88,6 +88,15 @@ async function newGame(browser, port, { save, errors }) {
   return page;
 }
 
+/** Wartet, bis `condition()` wahr wird (Polling), sonst Fehler nach `timeoutMs`. */
+async function waitUntil(condition, timeoutMs = 3000) {
+  const deadline = Date.now() + timeoutMs;
+  while (!condition()) {
+    if (Date.now() > deadline) throw new Error("Bedingung wurde nicht rechtzeitig wahr");
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
 /** Base64 mit UTF-8-Escape, wie es das Spiel speichert. */
 function encodeSave(obj) {
   const utf8 = encodeURIComponent(JSON.stringify(obj)).replace(
@@ -267,6 +276,59 @@ try {
     const after = await page.evaluate(() => window.gameInstance.gameState.buildingCounts[1]);
     await page.context().close();
     assert.equal(after, before + 1);
+  });
+
+  await check("Wiki-Seiten rendern", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const empty = await page.evaluate(() => {
+      const names = ["buildings", "upgrades", "prestige", "achievements", "pets", "stats", "museum", "gem_empire"];
+      const emptyPages = [];
+      for (const name of names) {
+        window.gameInstance.openWikiPage(name);
+        const area = document.getElementById("wiki-content-area");
+        if (!area || area.children.length === 0) emptyPages.push(name);
+      }
+      return emptyPages;
+    });
+    await page.context().close();
+    assert.deepEqual(empty, [], `leere Wiki-Seiten: ${empty.join(", ")}`);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Prestige-/Skill-UI und Upgrade-Liste ohne Fehler", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const upgrades = await page.evaluate(() => {
+      const game = window.gameInstance;
+      Object.assign(game.gameState, {
+        aktuelle_smileys: 5e6,
+        lifetime_smileys: 5e9,
+        gesamt_prestige_punkte: 50,
+        prestige_punkte_verfügbar: 50,
+      });
+      for (const name of [
+        "updatePrestigeUI", "updatePrestigeUIView", "renderSkillUI", "renderPrestigeTree",
+        "drawPrestigeLines", "createPrestigeUpgradeElements", "updateGlobalUpgradeUI",
+        "renderMuseum", "updateUI",
+      ]) {
+        game[name]();
+      }
+      return document.querySelectorAll("#global-upgrades-container .research-item").length;
+    });
+    await page.context().close();
+    assert.ok(upgrades >= 1, "Upgrade-Liste ist leer");
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    await page.evaluate(() => {
+      setTimeout(() => { throw new Error("harness-selbsttest"); }, 0);
+    });
+    await waitUntil(() => errors.some((e) => e.includes("harness-selbsttest")));
+    await page.context().close();
   });
 
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
