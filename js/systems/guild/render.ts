@@ -1,8 +1,10 @@
-// js/systems/guild/render.js – Gilden-Ansicht (Rendering)
+// js/systems/guild/render.ts – Gilden-Ansicht (Rendering)
 // Methoden von GuildSystem (siehe applyMixin).
 
+import type { GuildSystem } from "../GuildSystem";
+
 export class GuildRenderMixin {
-  renderGuildsContent() {
+  renderGuildsContent(this: GuildSystem): void {
     const container = this.game.getById("guilds-content");
     if (!container) return;
     const state = this.game.gameState;
@@ -32,7 +34,9 @@ export class GuildRenderMixin {
       const foundBtn = this.game.getById("found-guild-button");
       if (foundBtn) {
         foundBtn.onclick = () => {
-          const input = this.game.getById("guild-name-input");
+          const input = this.game.getById(
+            "guild-name-input",
+          ) as HTMLInputElement | null;
           const val = input ? input.value : "";
           if (val.length > 2) this.foundGuild(val);
         };
@@ -40,12 +44,12 @@ export class GuildRenderMixin {
       const closeBtn = this.game.getById("btn-close-guild-empty");
       if (closeBtn)
         closeBtn.onclick = () =>
-          (document.getElementById("guilds-modal").style.display = "none");
+          (document.getElementById("guilds-modal")!.style.display = "none");
       return;
     }
 
     // --- NAVIGATION (MIT FESTEM X-BUTTON) ---
-    let tabsHtml = `
+    const tabsHtml = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #444; padding-bottom:15px;">
                 <div style="display:flex; gap:10px; flex:1;">
                     <button id="tab-guild-shop" class="btn-primary ${this.guildView === "shop" ? "" : "btn-cancel"}" style="flex:1">Zentrale</button>
@@ -184,7 +188,8 @@ export class GuildRenderMixin {
         const isRecovering = merc.status === "recovering";
 
         let talentButtonHtml = "";
-        if (!merc.talents) merc.talents = { availablePoints: 0, choices: {} };
+        if (!merc.talents)
+          merc.talents = { availablePoints: 0, spentPoints: 0, choices: {} };
 
         if (merc.talents.availablePoints > 0) {
           talentButtonHtml = `
@@ -258,7 +263,7 @@ export class GuildRenderMixin {
           const merc = state.guildMercenaries.find(
             (m) => m.id === q.assignedMerc,
           );
-          const elapsed = (Date.now() - q.startTime) / 1000;
+          const elapsed = (Date.now() - (q.startTime ?? 0)) / 1000;
           const timeLeft = Math.max(0, Math.ceil(q.duration - elapsed));
           const isDone = timeLeft <= 0;
           const progress = Math.min(100, (elapsed / q.duration) * 100);
@@ -335,13 +340,6 @@ export class GuildRenderMixin {
                 `;
       }
 
-      container.querySelectorAll(".btn-open-talents").forEach((btn) => {
-        btn.onclick = (e) => {
-          e.stopPropagation(); // Wichtig: Damit die Karte nicht gleichzeitig ausgewählt wird
-          this.openTalentMenu(btn.dataset.id);
-        };
-      });
-
       contentHtml = mercHtml + activeQuestsHtml + availableQuestsHtml;
     }
 
@@ -378,8 +376,8 @@ export class GuildRenderMixin {
     }
 
     if (this.guildView === "quests") {
-      container.querySelectorAll(".mercenary-card").forEach((card) => {
-        const mercId = card.dataset.id;
+      container.querySelectorAll<HTMLElement>(".mercenary-card").forEach((card) => {
+        const mercId = card.dataset.id!;
         const merc = state.guildMercenaries.find((m) => m.id === mercId);
         const isLocked =
           merc && (merc.status === "busy" || merc.status === "recovering");
@@ -395,23 +393,25 @@ export class GuildRenderMixin {
         .getById("btn-recruit")
         ?.addEventListener("click", () => this.recruitMercenary());
       container
-        .querySelectorAll(".btn-assign-quest")
+        .querySelectorAll<HTMLButtonElement>(".btn-assign-quest")
         .forEach(
           (btn) =>
             (btn.onclick = () =>
-              this.assignMercenaryToQuest(parseFloat(btn.dataset.id))),
+              this.assignMercenaryToQuest(parseFloat(btn.dataset.id!))),
         );
       container
-        .querySelectorAll(".btn-claim-quest")
+        .querySelectorAll<HTMLButtonElement>(".btn-claim-quest")
         .forEach(
           (btn) =>
-            (btn.onclick = () => this.claimQuest(parseFloat(btn.dataset.id))),
+            (btn.onclick = () => this.claimQuest(parseFloat(btn.dataset.id!))),
         );
 
-      container.querySelectorAll(".btn-open-talents").forEach((btn) => {
+      container
+        .querySelectorAll<HTMLButtonElement>(".btn-open-talents")
+        .forEach((btn) => {
         btn.onclick = (e) => {
           e.stopPropagation(); // Verhindert, dass man den Söldner nur "auswählt"
-          this.openTalentMenu(btn.dataset.id);
+          this.openTalentMenu(btn.dataset.id!);
         };
       });
 

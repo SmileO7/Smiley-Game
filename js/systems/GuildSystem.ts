@@ -6,13 +6,13 @@
 
 import { guildUpgradesData } from "../../data.js";
 import { applyMixin } from "../game/applyMixin.js";
-import { GuildMercenariesMixin } from "./guild/mercenaries.js";
-import { GuildBossMixin } from "./guild/boss.js";
-import { GuildRenderMixin } from "./guild/render.js";
+import { GuildMercenariesMixin } from "./guild/mercenaries";
+import { GuildBossMixin } from "./guild/boss";
+import { GuildRenderMixin } from "./guild/render";
 import type { GameState, GuildUpgradeDefinition } from "../types";
 
 /** Was GuildSystem vom Spiel braucht (SmileyGame erfüllt das). */
-interface GuildHost {
+export interface GuildHost {
   gameState: GameState;
   getById(id: string): HTMLElement | null;
   showNotification(message: string, type?: string): void;
@@ -21,6 +21,10 @@ interface GuildHost {
   applyAllBoni(): void;
   formatNumber(num: number): string;
   playLevelUpSound(): void;
+  addSmileys(amount: number): void;
+  getClickStrength(): number;
+  spawnFloatingText(event: MouseEvent, amount: number, type?: string): void;
+  bossInterval?: ReturnType<typeof setInterval>;
   chatSystem: {
     sendGuildSystemMessage(text: string): void;
     startGuildMemberListener(): void;
@@ -32,6 +36,8 @@ export class GuildSystem {
   guildView: string;
   selectedMercenaryId: string | null;
   currentGuildBank: number;
+  bossWarned5Min?: boolean;
+  bossStartNotified?: boolean;
   upgradeDefinitions: Record<string, GuildUpgradeDefinition>;
 
   constructor(gameInstance: GuildHost) {

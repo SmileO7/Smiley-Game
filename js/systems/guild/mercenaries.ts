@@ -1,19 +1,18 @@
-// js/systems/guild/mercenaries.js – Söldner, Quests und Talente
+// js/systems/guild/mercenaries.ts – Söldner, Quests und Talente
 // Methoden von GuildSystem (siehe applyMixin).
 
-import {
-  guildQuestData,
-  MERCENARY_TALENTS,
-} from "../../../data.js";
+import { guildQuestData, MERCENARY_TALENTS } from "../../../data.js";
+import type {
+  GuildQuest,
+  Mercenary,
+  MercenaryClassKey,
+  MercenaryTalents,
+  MercenaryTalentType,
+} from "../../types";
+import type { GuildSystem } from "../GuildSystem";
 
 export class GuildMercenariesMixin {
-  getMercenaryBonus(merc) {
-    // Basis-Bonus: 10% mehr pro Level
-    let multiplier = 1 + (merc.level - 1) * 0.1;
-    return multiplier;
-  }
-
-  recruitMercenary() {
+  recruitMercenary(this: GuildSystem): void {
     const state = this.game.gameState;
     // Kosten: 1 Mrd * Anzahl Söldner
     const cost = 1000000000 * (state.guildMercenaries.length + 1);
@@ -43,9 +42,9 @@ export class GuildMercenariesMixin {
       "Conan",
       "Viking",
     ];
-    const types = ["scout", "miner", "fighter"];
+    const types: MercenaryClassKey[] = ["scout", "miner", "fighter"];
 
-    const newMerc = {
+    const newMerc: Mercenary = {
       id: "merc_" + Date.now(),
       name: names[Math.floor(Math.random() * names.length)],
       level: 1,
@@ -72,7 +71,7 @@ export class GuildMercenariesMixin {
 
   // --- QUEST LOGIK (NEU) ---
 
-  generateGuildQuests(force = false) {
+  generateGuildQuests(this: GuildSystem, force = false): void {
     const state = this.game.gameState;
     if (!state.guildAvailableQuests) state.guildAvailableQuests = [];
 
@@ -209,76 +208,7 @@ export class GuildMercenariesMixin {
     }
   }
 
-  completeQuest(quest) {
-    const state = this.game.gameState;
-    const merc = state.guildMercenaries.find(
-      (m) => m.id === quest.assignedMerc,
-    );
-    if (!merc) return;
-
-    // --- MIGRATIONS-CHECK (Falls alte Söldner geladen werden) ---
-    if (!merc.talents) {
-      merc.talents = { spentPoints: 0, choices: {}, availablePoints: 0 };
-    }
-
-    const classData = guildQuestData.classes[merc.type] || {
-      levelScaling: 0.02,
-    };
-    const levelRiskReduction = (merc.level - 1) * classData.levelScaling;
-    const finalRisk = Math.max(0.01, quest.failRisk - levelRiskReduction);
-
-    const failRoll = Math.random();
-
-    if (failRoll < finalRisk) {
-      merc.status = "recovering";
-      merc.recoveryUntil = Date.now() + 1000 * 60 * 15;
-      this.game.showNotification(
-        `${merc.name} wurde verletzt! Risiko war ${Math.round(finalRisk * 100)}%`,
-        "error",
-      );
-    } else {
-      this.applyQuestRewards(quest.rewards);
-
-      merc.xp = (merc.xp || 0) + quest.rewards.mercXP;
-      merc.xpNeeded = merc.xpNeeded || 100;
-
-      if (merc.xp >= merc.xpNeeded) {
-        merc.level = (merc.level || 1) + 1;
-        merc.xp = 0;
-        merc.xpNeeded = Math.floor(merc.xpNeeded * 1.5);
-
-        // ====================================================
-        // 🌟 NEU: TALENTPUNKT-CHECK (Alle 5 Level)
-        // ====================================================
-        if (merc.level % 5 === 0) {
-          merc.talents.availablePoints =
-            (merc.talents.availablePoints || 0) + 1;
-          this.game.showNotification(
-            `🌟 Talentpunkt für ${merc.name}!`,
-            "success",
-          );
-          this.game.playLevelUpSound(); // Falls Sound vorhanden
-        }
-        // ====================================================
-
-        this.game.showNotification(
-          `LEVEL UP! ${merc.name} ist nun Level ${merc.level}!`,
-          "success",
-        );
-      }
-
-      merc.status = "idle";
-      this.game.showNotification(`${merc.name} war erfolgreich!`, "success");
-    }
-
-    state.guildActiveQuests = state.guildActiveQuests.filter(
-      (q) => q.id !== quest.id,
-    );
-    this.game.speichereSpiel();
-    this.renderGuildsContent();
-  }
-
-  assignMercenaryToQuest(questId) {
+  assignMercenaryToQuest(this: GuildSystem, questId: number): void {
     const state = this.game.gameState;
 
     if (!this.selectedMercenaryId) {
@@ -300,7 +230,7 @@ export class GuildMercenariesMixin {
     if (questIndex === -1) return;
 
     // Quest-Objekt klonen
-    const quest = JSON.parse(
+    const quest: GuildQuest = JSON.parse(
       JSON.stringify(state.guildAvailableQuests[questIndex]),
     );
 
@@ -375,7 +305,7 @@ export class GuildMercenariesMixin {
   }
 
   // Zahlt Gilden-XP und Währungen einer Quest aus (ohne Söldner-XP)
-  applyQuestRewards(rewards) {
+  applyQuestRewards(this: GuildSystem, rewards: GuildQuest["rewards"]): void {
     const state = this.game.gameState;
     this.addGuildXP(rewards.guildXP || 0);
     this.game.addSmileys(rewards.smileys || 0);
@@ -383,7 +313,7 @@ export class GuildMercenariesMixin {
     state.gems += rewards.gems || 0;
   }
 
-  claimQuest(questId) {
+  claimQuest(this: GuildSystem, questId: number): void {
     const state = this.game.gameState;
     const index = state.guildActiveQuests.findIndex((q) => q.id === questId);
     if (index === -1) return;
@@ -394,7 +324,7 @@ export class GuildMercenariesMixin {
     );
 
     // 1. Zeit-Check
-    const elapsed = (Date.now() - quest.startTime) / 1000;
+    const elapsed = (Date.now() - (quest.startTime ?? 0)) / 1000;
     if (elapsed < quest.duration) return;
 
     // 2. EP Verteilung
@@ -430,14 +360,19 @@ export class GuildMercenariesMixin {
     this.game.speichereSpiel();
   }
 
-  getMercenaryTalentBonus(merc, type) {
+  getMercenaryTalentBonus(
+    this: GuildSystem,
+    merc: Mercenary,
+    type: MercenaryTalentType,
+  ): number {
     if (!merc.talents || !merc.talents.choices) return 1.0;
 
     let totalMult = 1.0;
     // Wir gehen durch alle gewählten Talente (z.B. choices: { level5: 'berserker' })
     Object.entries(merc.talents.choices).forEach(([lvlKey, talentId]) => {
-      const levelOptions = MERCENARY_TALENTS[merc.type][lvlKey];
-      const choice = levelOptions.find((t) => t.id === talentId);
+      const levelOptions =
+        MERCENARY_TALENTS[merc.type][lvlKey as keyof MercenaryTalents];
+      const choice = levelOptions?.find((t) => t.id === talentId);
 
       // Wenn der gesuchte Typ (z.B. 'time') übereinstimmt, Bonus addieren/multiplizieren
       if (choice && choice.type === type) {
@@ -448,7 +383,7 @@ export class GuildMercenariesMixin {
     });
     return totalMult;
   }
-  openTalentMenu(mercId) {
+  openTalentMenu(this: GuildSystem, mercId: string): void {
     const merc = this.game.gameState.guildMercenaries.find(
       (m) => m.id === mercId,
     );
@@ -456,7 +391,7 @@ export class GuildMercenariesMixin {
 
     // Welches Level-Paket ist als nächstes dran?
     // Wenn choices.level5 fehlt, zeige level5, sonst level10 etc.
-    let targetLevelKey = "level5";
+    let targetLevelKey: keyof MercenaryTalents = "level5";
     if (merc.talents.choices.level5) targetLevelKey = "level10";
     // Erweitere dies, wenn du mehr Level hast!
 
@@ -469,10 +404,10 @@ export class GuildMercenariesMixin {
       return;
     }
 
-    const modal = document.getElementById("merc-talent-modal");
-    const container = document.getElementById("talent-options-container");
-    const title = document.getElementById("talent-modal-title");
-    const desc = document.getElementById("talent-modal-desc");
+    const modal = document.getElementById("merc-talent-modal")!;
+    const container = document.getElementById("talent-options-container")!;
+    const title = document.getElementById("talent-modal-title")!;
+    const desc = document.getElementById("talent-modal-desc")!;
 
     title.innerText = `${merc.name}: Stufe ${targetLevelKey.replace("level", "")}`;
     desc.innerText = `Wähle eine Spezialisierung. Diese Wahl ist permanent!`;
@@ -500,7 +435,12 @@ export class GuildMercenariesMixin {
     modal.style.display = "flex";
   }
 
-  selectTalent(mercId, levelKey, talentId) {
+  selectTalent(
+    this: GuildSystem,
+    mercId: string,
+    levelKey: string,
+    talentId: string,
+  ): void {
     const merc = this.game.gameState.guildMercenaries.find(
       (m) => m.id === mercId,
     );

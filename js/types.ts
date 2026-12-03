@@ -192,6 +192,8 @@ export interface Mercenary {
   type: MercenaryClassKey;
   status: string;
   questId: number | null;
+  /** Nur bei status "recovering" */
+  recoveryUntil?: number;
   talents: {
     availablePoints: number;
     spentPoints: number;

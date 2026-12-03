@@ -1,8 +1,10 @@
-// js/systems/guild/boss.js – Gilden-Boss
+// js/systems/guild/boss.ts – Gilden-Boss
 // Methoden von GuildSystem (siehe applyMixin).
 
+import type { GuildSystem } from "../GuildSystem";
+
 export class GuildBossMixin {
-  startGuildBoss() {
+  startGuildBoss(this: GuildSystem) {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;
@@ -57,7 +59,7 @@ export class GuildBossMixin {
     );
   }
 
-  clickGuildBoss(e) {
+  clickGuildBoss(this: GuildSystem, e: MouseEvent | null): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;
@@ -107,7 +109,7 @@ export class GuildBossMixin {
       .ref(`guilds/${safeGuildName}/boss/hp`);
 
     bossHpRef
-      .transaction((currentHp) => {
+      .transaction((currentHp: number | null) => {
         if (currentHp === null) return currentHp;
         const newHp = currentHp - damage;
         return newHp < 0 ? 0 : newHp;
@@ -122,7 +124,7 @@ export class GuildBossMixin {
       });
   }
 
-  endGuildBoss(victory) {
+  endGuildBoss(this: GuildSystem, victory: boolean): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;
@@ -163,7 +165,7 @@ export class GuildBossMixin {
     this.game.speichereSpiel();
   }
 
-  updateBossUI() {
+  updateBossUI(this: GuildSystem) {
     const hpBar = this.game.getById("boss-hp-bar");
     const hpText = this.game.getById("boss-hp-text");
     const state = this.game.gameState;
@@ -174,7 +176,7 @@ export class GuildBossMixin {
     }
   }
 
-  checkBossAlarm() {
+  checkBossAlarm(this: GuildSystem) {
     const state = this.game.gameState;
     if (state.guildBossFighting || Notification.permission !== "granted")
       return;

@@ -56,9 +56,9 @@ Smiley-Game/
 │       ├── DiamondMine.js     # Minenspiel, Museum
 │       ├── GuildSystem.ts     # Gilde (Kern)
 │       ├── guild/             # Teile des GuildSystem (Mixins)
-│       │   ├── mercenaries.js # Söldner, Quests, Talente
-│       │   ├── boss.js        # Gilden-Boss
-│       │   └── render.js      # Gilden-Ansicht
+│       │   ├── mercenaries.ts # Söldner, Quests, Talente
+│       │   ├── boss.ts        # Gilden-Boss
+│       │   └── render.ts      # Gilden-Ansicht
 │       ├── ChatSystem.ts, PetSystem.ts, GemSystem.ts
 │       ├── SkinSystem.ts, SoundSystem.ts, WikiSystem.ts
 ├── styles/                    # CSS, nummeriert (00-tokens … 09-mobile)
@@ -103,6 +103,8 @@ applyMixin(SmileyGame, ActiveSkillsMixin);
 ```
 
 `this` und alle Aufrufstellen bleiben dadurch unverändert, die Methoden verhalten sich wie eingebaut. Es ist ein Zwischenschritt: Für TypeScript wären echte Systeme mit klaren Schnittstellen besser.
+
+**Typen bei GuildSystem (TypeScript):** Die Mixin-Methoden in `js/systems/guild/*.ts` deklarieren `this: GuildSystem`, und `GuildSystem.ts` führt per `export interface GuildSystem extends GuildMercenariesMixin, GuildBossMixin, GuildRenderMixin {}` die Methoden in den Typ ein. So prüft TypeScript Aufrufe über die Dateigrenzen hinweg.
 
 ### Systeme (`js/systems/`)
 
