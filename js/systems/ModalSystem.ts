@@ -1,52 +1,56 @@
 // js/systems/ModalSystem.js
 
 export class ModalSystem {
-  constructor(game) {
+  game: unknown;
+  activeModals: Set<string>;
+
+  constructor(game: unknown) {
     this.game = game;
     this.activeModals = new Set();
 
-    this.handleKeyDown = this.handleKeyDown(this);
+    this.handleKeyDown = this.handleKeyDown.bind(this);
   }
 
-  init() {
+  init(): void {
     document.addEventListener("keydown", this.handleKeyDown);
   }
 
-  open(id) {
+  open(id: string): void {
     const modal = document.getElementById(id);
     if (!modal) {
-      console.warn("Modal nicht gefunden: ${id}");
+      console.warn(`Modal nicht gefunden: ${id}`);
       return;
     }
     modal.classList.add("is-open");
     this.activeModals.add(id);
   }
 
-  close(id) {
+  close(id: string): void {
     const modal = document.getElementById(id);
     if (!modal) return;
 
     modal.classList.remove("is-open");
     this.activeModals.delete(id);
   }
-  closeTop() {
+
+  closeTop(): void {
     const lastModal = [...this.activeModals].at(-1);
     if (lastModal) this.close(lastModal);
   }
 
-  closeAll() {
+  closeAll(): void {
     for (const id of this.activeModals) {
       this.close(id);
     }
   }
 
-  handleKeyDown(event) {
+  handleKeyDown(event: KeyboardEvent): void {
     if (event.key === "Escape") {
       this.closeTop();
     }
   }
 
-  destroy() {
+  destroy(): void {
     document.removeEventListener("keydown", this.handleKeyDown);
     this.closeAll();
   }

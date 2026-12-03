@@ -2,7 +2,7 @@
 
 import { SaveSystem } from "./systems/SaveSystem";
 import { InputSystem } from "./systems/InputSystem";
-import { ModalSystem } from "./systems/ModalSystem.js";
+import { ModalSystem } from "./systems/ModalSystem";
 import { DiamondMine } from "./systems/DiamondMine.js";
 import { GuildSystem } from "./systems/GuildSystem.js";
 import { PetSystem } from "./systems/PetSystem";

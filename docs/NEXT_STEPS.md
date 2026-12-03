@@ -47,9 +47,9 @@ Noch kein Umbau, nur messen:
 - Dann Systeme Datei für Datei von `.js` nach `.ts`
 - Spielstand-Kompatibilität (Save/Load) im Blick behalten
 
-**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
+**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
 
-**Nächste Kandidaten:** die übrigen Systeme einzeln (`ModalSystem`, `ChatSystem`, ...). Die Mixins (`applyMixin`) sind für TypeScript unpraktisch; mittelfristig lieber echte Systeme.
+**Nächste Kandidaten:** die übrigen Systeme einzeln (`ChatSystem`, `WikiSystem`, ...). Die Mixins (`applyMixin`) sind für TypeScript unpraktisch; mittelfristig lieber echte Systeme.
 
 ## 6. Dokumentation aktualisieren — ✅ erledigt
 

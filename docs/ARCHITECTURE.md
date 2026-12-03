@@ -50,7 +50,7 @@ Smiley-Game/
 │   └── systems/               # Feature-Systeme
 │       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
 │       ├── InputSystem.ts     # Tastatur/Hotkeys
-│       ├── ModalSystem.js     # Fenster auf/zu, Esc
+│       ├── ModalSystem.ts     # Fenster auf/zu, Esc
 │       ├── BuildingSystem.ts  # Gebäude kaufen, Kosten, Karten
 │       ├── PrestigeSystem.js  # Urknall, Skill-Tree
 │       ├── DiamondMine.js     # Minenspiel, Museum
