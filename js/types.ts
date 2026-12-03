@@ -234,8 +234,8 @@ export interface ChatSettings {
 }
 
 export interface ChatMessage {
-  user: string;
-  /** Ältere Nachrichten nutzen `sender` statt `user` */
+  /** Systemnachrichten haben stattdessen `sender` */
+  user?: string;
   sender?: string;
   userId?: string | null;
   text: string;

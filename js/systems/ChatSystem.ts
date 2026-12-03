@@ -316,7 +316,12 @@ export class ChatSystem {
     container.innerHTML = "";
     if (this.chatHistory && this.chatHistory[channel]) {
       this.chatHistory[channel].forEach((msg) => {
-        this.displayChatMessage(msg.user, msg.text, channel);
+        this.displayChatMessage(
+          msg.user ?? msg.sender ?? "SYSTEM",
+          msg.text,
+          channel,
+          msg.isSystem,
+        );
       });
     }
     container.scrollTop = container.scrollHeight;
@@ -476,7 +481,8 @@ export class ChatSystem {
     if (!state.guildName || typeof firebase === "undefined") return;
 
     const safeGuildName = state.guildName.replace(/\s+/g, "_");
-    const chatRef = firebase.database().ref(`guilds/${safeGuildName}/chat`);
+    // Gleicher Pfad, aus dem der Gilden-Chat liest (switchChatChannel)
+    const chatRef = firebase.database().ref(`chat/guilds/${safeGuildName}`);
 
     chatRef.push({
       sender: "SYSTEM",

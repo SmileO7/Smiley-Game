@@ -64,7 +64,7 @@ Noch kein Umbau, nur messen:
 
 **Stand:** `js/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.js` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
 
-**Noch offen:** Mit echter `config.js` und Datenbank ausprobieren (Firebase-Regeln für `chat/…` und `guilds/…`?). Außerdem schreibt `sendGuildSystemMessage` nach `guilds/<name>/chat`, der Chat liest aber `chat/guilds/<name>`.
+**Noch offen:** Mit echter `config.js` und Datenbank ausprobieren (Firebase-Regeln für `chat/…` und `guilds/…`?). Systemnachrichten gehen jetzt nach `chat/guilds/<name>` (dorthin, wo der Chat liest); falls deine Regeln das nicht erlauben, dort anpassen.
 
 ---
 
