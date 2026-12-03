@@ -98,8 +98,8 @@ export class DiamondMine {
         // In der Schatzkammer gibts jetzt auch Chance auf Smaragde
         if (isEmeraldLayer && rng > 0.9) type = "emerald";
         else if (rng > 0.85) type = "fossil";
-        else if (rng > 0.7) type = "tool_tnt";
-        else if (rng > 0.95) type = "tool_drill";
+        else if (rng > 0.78) type = "tool_tnt"; // 7%
+        else if (rng > 0.7) type = "tool_drill"; // 8%
         else if (rng > 0.4) type = "diamond";
         else if (rng > 0.2) type = "treasure";
         grid[i] = {

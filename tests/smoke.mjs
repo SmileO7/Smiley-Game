@@ -593,6 +593,16 @@ try {
       s.guildMercenaries = [mk("miner", { level5: "blaster" })];
       out.toolRatio = (count("tool_tnt") + count("tool_drill")) / toolBase;
 
+      // Schatzkammer: Bohrer müssen vorkommen können
+      let drills = 0;
+      for (let i = 0; i < 100; i++) {
+        s.mineDepth = 10; s.isTreasureRoom = true;
+        game.mineSystem.generateMineGrid();
+        drills += s.mineGrid.filter((t) => t.type === "tool_drill").length;
+      }
+      s.isTreasureRoom = false;
+      out.treasureDrills = drills;
+
       // Quests: Fehlschlag mit/ohne Leibwächter
       const claim = (merc, roll) => {
         const orig = Math.random;
@@ -633,6 +643,7 @@ try {
     assert.deepEqual([r.fail.gained, r.fail.status, r.fail.rec], [5, "recovering", true]);
     assert.deepEqual([r.guard.gained, r.guard.status], [5, "recovering"]);
     assert.deepEqual([r.guard2.gained, r.guard2.status], [10, "idle"]);
+    assert.ok(r.treasureDrills > 0, "Schatzkammer hat keine Bohrer");
     assert.equal(r.plain25.status, "recovering");
     assert.ok(r.found === "tnt" || r.found === "drill");
     assert.equal(r.invDelta, 1);
