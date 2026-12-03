@@ -4,7 +4,7 @@
 // === SUB-SYSTEM: DER SCHWARZMARKT (Final Corrupted Edition mit Tauschhandel) ===
 // ================================================================================================================
 
-import type { GameState, GemUpgradeDefinition, SkillKey } from "../types";
+import type { GameState, GemUpgradeDefinition } from "../types";
 
 /** Was GemSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface GemHost {
@@ -19,11 +19,14 @@ interface GemHost {
   addSmileys(amount: number): void;
   triggerBigBang(): void;
   calculatePrestigeGain(): number;
+  activeSkillSystem: { resetAllSkills(): void };
 }
 
 export class GemSystem {
   game: GemHost;
   shopName: string;
+  /** Container, in den der Shop zuletzt gerendert wurde (Schwarzmarkt-Fenster oder Wiki) */
+  lastContainerId = "gem_shop_container_main";
   quotes: string[];
   upgrades: Record<string, GemUpgradeDefinition>;
 
@@ -132,6 +135,7 @@ export class GemSystem {
   }
 
   renderGemShop(containerId: string): void {
+    this.lastContainerId = containerId;
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -312,22 +316,14 @@ export class GemSystem {
           return;
         }
       } else if (key === "gem_refresh") {
-        (Object.keys(state.skills) as SkillKey[]).forEach((skillName) => {
-          state.skills[skillName].active = false;
-          state.skills[skillName].cooldown = false;
-          state.skills[skillName].readyAt = 0;
-          this.game.updateUI();
-        });
+        this.game.activeSkillSystem.resetAllSkills();
         this.game.showNotification("🔄 SYSTEM NEUGESTARTET!", "success");
       }
-
-      if (key === "gem_luck") state.critChance += 0.01;
-      if (key === "gem_greed") state.diamondMineBoost += 0.05;
 
       this.game.playBuySound();
       this.game.applyAllBoni();
       this.game.updateUI();
-      this.renderGemShop("gem_shop_container");
+      this.renderGemShop(this.lastContainerId);
       this.game.speichereSpiel();
     } else {
       // Fehlermeldung angepasst

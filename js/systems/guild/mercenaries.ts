@@ -329,7 +329,17 @@ export class GuildMercenariesMixin {
 
     // 2. EP Verteilung
     if (merc) {
-      merc.xp += quest.rewards.mercXP;
+      // Söldner-XP: Talent "Veteran" und Gilden-Projekt "Elite-Ausbildung"
+      const gUp = state.guildServerUpgrades?.guild_mercs;
+      const mercsLevel = typeof gUp === "object" ? gUp.level || 0 : gUp || 0;
+      const mercsBonus =
+        1 +
+        mercsLevel * (this.upgradeDefinitions.guild_mercs?.bonusPerLevel ?? 0);
+      merc.xp += Math.floor(
+        quest.rewards.mercXP *
+          this.getMercenaryTalentBonus(merc, "mxp") *
+          mercsBonus,
+      );
       // Level Up Check für Söldner
       if (merc.xp >= merc.maxXp) {
         merc.level++;

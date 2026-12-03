@@ -312,6 +312,62 @@ try {
     assert.equal(r.goldGain, 1500);
   });
 
+  await check("Gems, Haustiere und Gilden-Boni wirken", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const state = game.gameState;
+
+      // System-Reboot setzt laufende Skills samt Timern zurück
+      state.prestigeResets = 1;
+      game.activeSkillSystem.checkSkillUnlocks();
+      game.activeSkillSystem.useSkill("frenzy");
+      const wasActive = state.skills.frenzy.active;
+      state.gems = 100;
+      game.gemSystem.buyUpgrade("gem_refresh");
+      const btn = document.getElementById("btn-skill-frenzy");
+      const reboot = {
+        wasActive,
+        active: state.skills.frenzy.active,
+        btnDisabled: btn.disabled,
+        timers: game.activeSkillSystem.timers.size,
+      };
+
+      // Schwarzmarkt-Fenster wird nach dem Kauf neu gezeichnet
+      const box = document.createElement("div");
+      box.id = "gem_shop_container_main";
+      document.body.appendChild(box);
+      state.gems = 100;
+      game.gemSystem.renderGemShop("gem_shop_container_main");
+      const before = box.textContent;
+      game.gemSystem.buyUpgrade("gem_luck");
+      const shopRefreshed = box.textContent !== before;
+
+      // Bello: Beschreibung zeigt Klicks pro Sekunde (= Level)
+      state.petsUnlocked = true;
+      state.petLevels.pet_dog = 3;
+      game.petSystem.renderPetShop();
+      const dogText = document.querySelector('.pet-item[data-id="pet_dog"] .pet-desc').textContent;
+
+      // Söldner-XP: Elite-Ausbildung Stufe 5 = +10%
+      state.guildMercenaries = [{ id: "m1", name: "T", type: "fighter", level: 1, xp: 0, maxXp: 1000, status: "busy", questId: 1, talents: { choices: {} } }];
+      state.guildActiveQuests = [{ id: 1, assignedMerc: "m1", startTime: Date.now() - 1e6, duration: 1, rewards: { mercXP: 100, guildXP: 0, smileys: 0, diamonds: 0, gems: 0 } }];
+      state.guildServerUpgrades = { guild_mercs: { level: 5, invested: 0 } };
+      game.guildSystem.claimQuest(1);
+      return { reboot, shopRefreshed, dogText, mercXp: state.guildMercenaries[0].xp };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.reboot.wasActive, true);
+    assert.equal(r.reboot.active, false);
+    assert.equal(r.reboot.btnDisabled, false);
+    assert.equal(r.reboot.timers, 0);
+    assert.ok(r.shopRefreshed, "Schwarzmarkt nach Kauf nicht neu gezeichnet");
+    assert.ok(r.dogText.includes("3x"), r.dogText);
+    assert.equal(r.mercXp, 110);
+  });
+
   await check("neues Spiel ohne Spielstand startet ohne Fehler", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

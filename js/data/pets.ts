@@ -41,7 +41,7 @@ export const petsData: Pet[] = [
     id: "pet_dragon",
     name: "Gold-Drache",
     icon: "🐉",
-    description: "Hortet Schätze. Genäude somd % % billiger.",
+    description: "Hortet Schätze. Gebäude sind % % billiger.",
     effectType: "cost_reduction_buildings",
     baseEffect: 0.02,
     costGrowth: 2.5,

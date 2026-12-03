@@ -5,9 +5,36 @@ import type { SkillKey } from "../types";
 
 export class ActiveSkillSystem {
   game: SmileyGame;
+  /** Laufende Skill-/Cooldown-Timer (damit sie sich zurücksetzen lassen) */
+  private timers = new Set<ReturnType<typeof setInterval>>();
 
   constructor(game: SmileyGame) {
     this.game = game;
+  }
+
+  private track(timer: ReturnType<typeof setInterval>) {
+    this.timers.add(timer);
+    return timer;
+  }
+
+  private stopTimer(timer: ReturnType<typeof setInterval>) {
+    clearInterval(timer);
+    this.timers.delete(timer);
+  }
+
+  /** Setzt alle Skills sofort auf "bereit" (Gem "System-Reboot"). */
+  resetAllSkills(): void {
+    this.timers.forEach((t) => clearInterval(t));
+    this.timers.clear();
+    (Object.keys(this.game.gameState.skills) as SkillKey[]).forEach((key) => {
+      const skill = this.game.gameState.skills[key];
+      skill.active = false;
+      skill.cooldown = false;
+      skill.readyAt = 0;
+    });
+    this.restoreCooldowns();
+    this.game.applyAllBoni();
+    this.game.updateUI();
   }
 
   /** Hängt die Klick-Handler an die Skill-Buttons (die HTML-Buttons haben kein onclick). */
@@ -45,12 +72,12 @@ export class ActiveSkillSystem {
     let timeLeft = Math.ceil(skill.duration / 1000);
     if (timerText) timerText.innerText = timeLeft + "s";
 
-    const activeInterval = setInterval(() => {
+    const activeInterval = this.track(setInterval(() => {
       timeLeft--;
       if (timerText) timerText.innerText = timeLeft + "s";
 
       if (timeLeft <= 0) {
-        clearInterval(activeInterval);
+        this.stopTimer(activeInterval);
 
         // --- COOLDOWN START ---
         skill.active = false;
@@ -64,7 +91,7 @@ export class ActiveSkillSystem {
         this.game.updateUI();
         this.startCooldownLogic(skillKey, skill.cooldownTime);
       }
-    }, 1000);
+    }, 1000));
   }
 
   startCooldownLogic(skillKey: SkillKey, cooldownTime: number): void {
@@ -75,7 +102,7 @@ export class ActiveSkillSystem {
     let cdLeft = Math.ceil(cooldownTime / 1000);
     if (timerText) timerText.innerText = cdLeft + "s";
 
-    const cdInterval = setInterval(() => {
+    const cdInterval = this.track(setInterval(() => {
       cdLeft--;
       if (timerText) timerText.innerText = cdLeft + "s";
 
@@ -83,7 +110,7 @@ export class ActiveSkillSystem {
       if (bar) bar.style.width = progress + "%";
 
       if (cdLeft <= 0) {
-        clearInterval(cdInterval);
+        this.stopTimer(cdInterval);
         this.game.gameState.skills[skillKey].cooldown = false;
         if (btn) {
           btn.disabled = false;
@@ -96,7 +123,7 @@ export class ActiveSkillSystem {
           "success",
         );
       }
-    }, 1000);
+    }, 1000));
   }
 
   handleImmediateSkillEffects(skillKey: SkillKey): void {

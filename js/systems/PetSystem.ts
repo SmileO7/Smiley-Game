@@ -45,6 +45,12 @@ export class PetSystem {
     };
   }
 
+  /** Effekt-Wert für die Beschreibung: Prozent, beim Auto-Klicker die Klicks pro Sekunde. */
+  formatEffect(pet: Pet, level: number, effect: number): string {
+    if (pet.effectType === "auto_click") return String(Math.max(1, level));
+    return (effect * 100).toFixed(1);
+  }
+
   levelUpPet(petId: string): void {
     const state = this.game.gameState;
     if (!state.petsUnlocked) return;
@@ -69,6 +75,7 @@ export class PetSystem {
     if (currentLevel === 0) this.activatePet(petId);
 
     this.game.applyAllBoni();
+    this.updatePetInterval(); // Auto-Klicker: neue Klickrate
     this.game.updateUI(); // Ruft updatePetButtons auf
     this.renderPetShop();
     this.game.speichereSpiel();
@@ -150,10 +157,7 @@ export class PetSystem {
       const isBought = currentLevel > 0;
 
       const stats = this.game.calculatePetStat(pet, currentLevel);
-      // Effekt-Wert schön formatieren (x100 für Prozent, außer bei Auto-Click)
-      const effectValue = (
-        stats.currentEffect * (pet.effectType === "auto_click" ? 1 : 100)
-      ).toFixed(1);
+      const effectValue = this.formatEffect(pet, currentLevel, stats.currentEffect);
 
       petDiv.className = `pet-item ${isActive ? "active" : ""} ${isBought ? "bought" : ""}`;
       petDiv.dataset.id = pet.id;
@@ -232,7 +236,11 @@ export class PetSystem {
       if (state.activePet && pet) {
         const currentLevel = state.petLevels[state.activePet] || 0;
         const stats = this.game.calculatePetStat(pet, currentLevel);
-        const currentEffectDisplay = (stats.currentEffect * 100).toFixed(1);
+        const currentEffectDisplay = this.formatEffect(
+          pet,
+          currentLevel,
+          stats.currentEffect,
+        );
 
         activePetDisplayElement.innerHTML = `
                     <div style="font-size: 2.5rem; margin-right: 10px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));">

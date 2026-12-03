@@ -344,50 +344,6 @@ export class GuildSystem {
     });
   }
 
-  buyGuildUpgrade(upgradeKey: string): void {
-    if (typeof firebase === "undefined" || !this.game.gameState.guildName)
-      return;
-    const state = this.game.gameState;
-    if (!state.guildName || typeof firebase === "undefined") return;
-
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
-    const guildRef = firebase.database().ref(`guilds/${safeGuildName}`);
-
-    guildRef.transaction(
-      (currentData: any) => {
-        if (currentData) {
-          const def = this.upgradeDefinitions[upgradeKey];
-          const currentLevel =
-            (currentData.upgrades && currentData.upgrades[upgradeKey]) || 0;
-          const cost = Math.floor(
-            def.baseCost * Math.pow(def.costFactor, currentLevel),
-          );
-
-          if ((currentData.bank || 0) >= cost) {
-            currentData.bank -= cost;
-            if (!currentData.upgrades) currentData.upgrades = {};
-            currentData.upgrades[upgradeKey] = currentLevel + 1;
-          } else {
-            return; // Abbruch, kein Geld (race condition protection)
-          }
-        }
-        return currentData;
-      },
-      (error, committed, snapshot) => {
-        if (committed) {
-          this.game.showNotification("Gilden-Upgrade gekauft! 🎉", "success");
-          // Sound abspielen
-          this.game.playLevelUpSound();
-        } else {
-          this.game.showNotification(
-            "Kauf fehlgeschlagen (Zu wenig Geld?)",
-            "error",
-          );
-        }
-      },
-    );
-  }
-
   updateGuildTimers(): void {
     const state = this.game.gameState;
     const now = Date.now();
