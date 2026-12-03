@@ -33,13 +33,13 @@ Noch kein Umbau, nur messen:
 
 **Stand:** `data.js` ist ein ES-Modul, Vite (`npm run dev` / `build` / `preview`) ist eingerichtet, statische Dateien liegen in `public/`. Der Smoke-Test läuft gegen Quellcode und Build (`SMOKE_ROOT=dist npm test`). `npm run dev` selbst wurde nicht im Browser geprüft.
 
-## 4. Große Dateien aufteilen
+## 4. Große Dateien aufteilen — ✅ erledigt
 
 - `SG.js` (~2250 Zeilen) in kleinere Module
 - `data.js` (~3100 Zeilen) nach Themen trennen (Gebäude, Forschung, Achievements, Skins, ...)
 - `GuildSystem.js` (~1590 Zeilen) prüfen
 
-**Fertig, wenn:** keine Datei mehr unübersichtlich groß ist und der Smoke-Test grün bleibt.
+**Stand:** `data.js` ist in `js/data/*` aufgeteilt (`data.js` re-exportiert). `SG.js` (2251 → 1319 Zeilen) hat Listener, Zufalls-Events, News-Ticker und Aktive Skills nach `js/game/` abgegeben, `GuildSystem.js` (1593 → 442) Söldner/Quests, Boss und Rendering nach `js/systems/guild/`. Die Teile hängen per `applyMixin` am Original, daher ändert sich kein Aufruf. Danach noch groß: `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.js`, `DiamondMine.js`.
 
 ## 5. TypeScript schrittweise einführen
 

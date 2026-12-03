@@ -360,6 +360,29 @@ try {
     assert.equal(r.b0, 0);
   });
 
+  await check("Gilden-System: Quests, Ansicht, Boss, Talente ohne Fehler", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const g = gameInstance.guildSystem;
+      const s = gameInstance.gameState;
+      s.guildsUnlocked = true;
+      s.aktuelle_smileys = 1e60;
+      const out = {};
+      g.generateGuildQuests(true);
+      out.quests = (s.guildAvailableQuests || s.guildQuests || []).length;
+      g.renderGuildsContent();
+      g.updateGuildTimers();
+      g.updateBossUI();
+      g.checkBossAlarm();
+      out.bonus = typeof g.getMercenaryTalentBonus({ level: 1, talents: {} }, "x");
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.bonus, "number");
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });
