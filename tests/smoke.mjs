@@ -665,6 +665,17 @@ try {
       out.costRed = s.globalCostReduction - base;
       out.cooldownRed = s.artifactCooldownRed;
       out.offline = s.artifactOfflineBoost;
+      // SPS-Artefakt wirkt als Faktor, auch bei großem Gilden-Multiplikator (Lv 20 = x10)
+      s.guildLevel = 20;
+      s.collectedArtifacts = [];
+      game.applyAllBoni();
+      const m0 = s.globalSPSMultiplier;
+      s.collectedArtifacts = ["art_coin"]; // +5 %
+      game.applyAllBoni();
+      out.spsFactor = s.globalSPSMultiplier / m0;
+      s.guildLevel = 1;
+      s.collectedArtifacts = ["art_void", "art_crystal", "art_crown"];
+      game.applyAllBoni();
       // Skill-Cooldown: readyAt nutzt den verkürzten Wert
       const sk = s.skills.overdrive;
       sk.active = false; sk.cooldown = false;
@@ -690,6 +701,7 @@ try {
     await page.context().close();
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
     assert.ok(Math.abs(r.costRed - 0.03) < 1e-9, `Rabatt ${r.costRed}`);
+    assert.ok(Math.abs(r.spsFactor - 1.05) < 1e-9, `SPS-Faktor ${r.spsFactor}`);
     assert.equal(r.cooldownRed, 0.05);
     assert.equal(r.offline, 1);
     assert.ok(r.ready < r.fullCd && r.ready >= Math.floor(r.fullCd * 0.95) - 50, `Cooldown ${r.ready}/${r.fullCd}`);

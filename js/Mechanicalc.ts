@@ -277,12 +277,15 @@ export class Mechanicalc {
     this.gameState.globalSPSMultiplier *= this.gameState.guildGlobalMultiplier;
 
     // 8. Achievements Boni
+    // SPS-Boni von Erfolgen und Artefakten werden addiert und danach als
+    // Faktor (1 + Summe) verrechnet, sonst verpuffen sie bei großen Multiplikatoren.
+    let bonusSps = 0;
     achievementsData.forEach((achievement, index) => {
       if (this.gameState.achievementsUnlocked[index]) {
         const bonus = achievement.bonus;
         switch (bonus.type) {
           case "sps_mult":
-            this.gameState.globalSPSMultiplier += bonus.value;
+            bonusSps += bonus.value;
             break;
           case "click_mult":
             prestigeClickMultiplier += bonus.value;
@@ -291,7 +294,7 @@ export class Mechanicalc {
             this.gameState.prestigePointMultiplier += bonus.value;
             break;
           case "global_mult":
-            this.gameState.globalSPSMultiplier += bonus.value;
+            bonusSps += bonus.value;
             prestigeClickMultiplier += bonus.value;
             break;
           case "cost_reduction_global":
@@ -317,7 +320,7 @@ export class Mechanicalc {
         if (art) {
           switch (art.bonusType) {
             case "sps_mult":
-              this.gameState.globalSPSMultiplier += art.value;
+              bonusSps += art.value;
               break;
             case "click_mult":
               prestigeClickMultiplier += art.value;
@@ -345,6 +348,7 @@ export class Mechanicalc {
         }
       });
     }
+    this.gameState.globalSPSMultiplier *= 1 + bonusSps;
 
     // 8.6 Gilden-Projekt Boni (SPS, Klick, Söldner)
     const gUpgrades = this.gameState.guildServerUpgrades || {};
