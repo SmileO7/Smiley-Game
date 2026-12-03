@@ -226,6 +226,20 @@ export interface MercenaryTalents {
   level10: MercenaryTalent[];
 }
 
+// ------------------------------------------------------------ Schwarzmarkt
+
+export interface GemUpgradeDefinition {
+  name: string;
+  desc: string;
+  baseCost: number;
+  costFactor: number;
+  /** passive: dauerhaft (stufenweise), consumable: Einmalkauf mit Effekt */
+  type: "passive" | "consumable";
+  icon: string;
+  category: "permanent" | "consumable";
+  maxLevel?: number;
+}
+
 // -------------------------------------------------------------- Spielstand
 
 export interface Skill {
@@ -237,6 +251,7 @@ export interface Skill {
   /** Laufzeit-Felder, die erst beim Benutzen gesetzt werden */
   endTime?: number;
   cooldownEnd?: number;
+  readyAt?: number;
 }
 
 export type SkillKey =

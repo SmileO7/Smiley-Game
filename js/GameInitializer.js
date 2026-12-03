@@ -8,7 +8,7 @@ import { GuildSystem } from "./systems/GuildSystem.js";
 import { PetSystem } from "./systems/PetSystem";
 import { ChatSystem } from "./systems/ChatSystem.js";
 import { SoundSystem } from "./systems/SoundSystem.js";
-import { GemSystem } from "./systems/GemSystem.js";
+import { GemSystem } from "./systems/GemSystem";
 import { SkinSystem } from "./systems/SkinSystem.js";
 import { WikiSystem } from "./systems/WikiSystem.js";
 import { PrestigeSystem } from "./systems/PrestigeSystem.js";

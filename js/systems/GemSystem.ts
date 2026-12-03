@@ -4,8 +4,30 @@
 // === SUB-SYSTEM: DER SCHWARZMARKT (Final Corrupted Edition mit Tauschhandel) ===
 // ================================================================================================================
 
+import type { GameState, GemUpgradeDefinition, SkillKey } from "../types";
+
+/** Was GemSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface GemHost {
+  gameState: GameState;
+  formatNumber(num: number): string;
+  playBuySound(): void;
+  showNotification(message: string, type?: string): void;
+  updateUI(): void;
+  speichereSpiel(): void;
+  applyAllBoni(): void;
+  computeTotalSPS(): number;
+  addSmileys(amount: number): void;
+  triggerBigBang(): void;
+  calculatePrestigeGain(): number;
+}
+
 export class GemSystem {
-  constructor(gameInstance) {
+  game: GemHost;
+  shopName: string;
+  quotes: string[];
+  upgrades: Record<string, GemUpgradeDefinition>;
+
+  constructor(gameInstance: GemHost) {
     this.game = gameInstance;
     this.shopName = "DER SCHWARZMARKT";
 
@@ -109,7 +131,7 @@ export class GemSystem {
     };
   }
 
-  renderGemShop(containerId) {
+  renderGemShop(containerId: string): void {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -119,7 +141,7 @@ export class GemSystem {
     container.style.width = "100%";
 
     const state = this.game.gameState;
-    if (!state.gemUpgrades) state.gemUpgrades = {};
+    const gemUpgrades = (state.gemUpgrades ??= {});
 
     const randomQuote =
       this.quotes[Math.floor(Math.random() * this.quotes.length)];
@@ -186,12 +208,12 @@ export class GemSystem {
       };
     }
 
-    const gridPerm = container.querySelector("#gem-grid-permanent");
-    const gridCons = container.querySelector("#gem-grid-consumable");
+    const gridPerm = container.querySelector("#gem-grid-permanent")!;
+    const gridCons = container.querySelector("#gem-grid-consumable")!;
 
     Object.keys(this.upgrades).forEach((key) => {
       const def = this.upgrades[key];
-      const lvl = state.gemUpgrades[key] || 0;
+      const lvl = gemUpgrades[key] || 0;
       let cost = def.baseCost;
       if (def.type === "passive" && !def.maxLevel) {
         cost = Math.floor(def.baseCost * Math.pow(def.costFactor, lvl));
@@ -233,7 +255,7 @@ export class GemSystem {
             `;
 
       if (canAfford && !isMaxed) {
-        const btn = card.querySelector("button");
+        const btn = card.querySelector("button")!;
         btn.onclick = () => this.buyUpgrade(key);
       }
 
@@ -241,10 +263,11 @@ export class GemSystem {
     });
   }
 
-  buyUpgrade(key) {
+  buyUpgrade(key: string): void {
     const state = this.game.gameState;
     const def = this.upgrades[key];
-    const lvl = state.gemUpgrades[key] || 0;
+    const gemUpgrades = (state.gemUpgrades ??= {});
+    const lvl = gemUpgrades[key] || 0;
 
     if (def.maxLevel && lvl >= def.maxLevel) return;
 
@@ -257,7 +280,7 @@ export class GemSystem {
       state.gems -= cost;
 
       if (def.type === "passive") {
-        state.gemUpgrades[key] = lvl + 1;
+        gemUpgrades[key] = lvl + 1;
         this.game.showNotification(`${def.name} verbessert!`, "success");
       } else if (key === "gem_timelapse") {
         const sps = this.game.computeTotalSPS();
@@ -289,7 +312,7 @@ export class GemSystem {
           return;
         }
       } else if (key === "gem_refresh") {
-        Object.keys(state.skills).forEach((skillName) => {
+        (Object.keys(state.skills) as SkillKey[]).forEach((skillName) => {
           state.skills[skillName].active = false;
           state.skills[skillName].cooldown = false;
           state.skills[skillName].readyAt = 0;
