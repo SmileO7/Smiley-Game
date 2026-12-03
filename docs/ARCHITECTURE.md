@@ -154,8 +154,9 @@ User-Aktion → SmileyGame/System → gameState → updateUI() → DOM
 ### Beispiel: Gebäude kaufen (`BuildingSystem.kaufeMehrereGebaeude`)
 
 ```javascript
-// Gesamtkosten für `amount` Stück berechnen (Preis steigt pro Besitz)
-totalCost += Math.ceil(this.calculateNextCost(basePrice, count + i, growthRate, index));
+// Gesamtkosten für `amount` Stück berechnen (Preis steigt pro Besitz,
+// gleiche Rechnung wie die Anzeige: getBuildingCost inkl. aller Rabatte)
+totalCost += this.getBuildingCost(index, count + i);
 
 if (this.gameState.aktuelle_smileys >= totalCost) {
   this.gameState.aktuelle_smileys -= totalCost;

@@ -3,7 +3,6 @@ import {
   uniqueBuildingsData,
   DIAMOND_MINE_INDEX,
   globalUpgrades,
-  prestigeUpgrades,
   petsData,
 } from "../../data.js";
 import type {
@@ -243,13 +242,10 @@ export class BuildingSystem {
     let totalCost = 0;
     const anzahl = isUnique ? 1 : amount;
     for (let i = 0; i < anzahl; i++) {
-      totalCost += Math.ceil(
-        this.calculateNextCost(
-          item.basePrice,
-          this.gameState.buildingCounts[index] + i,
-          item.growthRate,
-          index,
-        ),
+      // Gleiche Rechnung wie die Anzeige (inkl. aller Rabatte)
+      totalCost += this.getBuildingCost(
+        index,
+        this.gameState.buildingCounts[index] + i,
       );
     }
 
@@ -260,46 +256,5 @@ export class BuildingSystem {
       this.game.checkAchievements();
       this.game.updateUI();
     }
-  }
-
-  calculateNextCost(
-    basePrice: number,
-    count: number,
-    growthRate: number,
-    buildingIndex = -1,
-  ): number {
-    let price = Math.floor(basePrice * Math.pow(growthRate, count));
-    let costReduction = 0;
-
-    prestigeUpgrades.forEach((upg) => {
-      if (
-        upg.type === "building_cost_reduction" &&
-        this.gameState.prestigeUpgradeStatus[upg.id]
-      ) {
-        if (
-          !upg.buildingIndices ||
-          upg.buildingIndices.includes(buildingIndex)
-        ) {
-          costReduction += upg.value;
-        }
-      }
-    });
-
-    const activePetIndex = petsData.findIndex(
-      (pet) =>
-        pet.effectType === "cost_reduction_buildings" &&
-        this.gameState.activePet === pet.id,
-    );
-    if (activePetIndex !== -1) {
-      const pet = petsData[activePetIndex];
-      const petLevel = this.gameState.petLevels[activePetIndex];
-      const petStats = this.game.calculatePetStat(pet, petLevel);
-      costReduction += petStats.currentEffect;
-    }
-
-    if (costReduction > 0) {
-      price *= 1 - costReduction;
-    }
-    return Math.floor(price);
   }
 }
