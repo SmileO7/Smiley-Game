@@ -182,7 +182,8 @@ Fr Cloud-Save & Multiplayer:
 ### Tests
 ```bash
 npm install            # einmalig
-npm test               # Smoke-Test: Start, Spielstand, Gebäude, Wiki, UI
+npm test               # baut mit Vite und führt den Smoke-Test gegen den Build aus
+npm run typecheck      # TypeScript-Prüfung (strict für .ts-Dateien)
 ```
 Der Test läuft headless in Chromium ohne Firebase-Zugriff. Bei jedem Push auf `main` und bei Pull Requests führt ihn zusätzlich die GitHub-Action `.github/workflows/smoke.yml` aus.
 
