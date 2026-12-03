@@ -16,6 +16,16 @@ interface ChatHost {
 
 type ChatChannel = "global" | "guild";
 
+/** Spielernamen und Texte kommen von anderen Spielern: nie als HTML einfügen. */
+function escapeHtml(value: unknown): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 interface GuildMember {
   name: string;
   smileys: number;
@@ -212,7 +222,10 @@ export class ChatSystem {
         "color: #009ffd; font-style: italic; font-size: 0.85em; margin: 5px 0; border-left: 3px solid #009ffd; padding-left: 8px; background: rgba(0, 159, 253, 0.05); border-radius: 0 4px 4px 0;";
       msgDiv.innerText = `📢 ${text}`;
     } else {
-      msgDiv.innerHTML = `<strong style="color:${isMe ? "#009ffd" : "#aaa"}">${user}:</strong> ${text}`;
+      const name = document.createElement("strong");
+      name.style.color = isMe ? "#009ffd" : "#aaa";
+      name.textContent = `${user}:`;
+      msgDiv.append(name, document.createTextNode(` ${text}`));
     }
 
     container.appendChild(msgDiv);
@@ -426,7 +439,7 @@ export class ChatSystem {
                 <div style="flex:1; display:flex; gap:10px; align-items:center;">
                     <span style="color:#aaa; font-size:0.9em; width:20px;">#${index + 1}</span>
                     <span style="${isMe}">
-                        ${statusIcon} ${member.name}
+                        ${statusIcon} ${escapeHtml(member.name)}
                     </span>
                 </div>
                 <div style="flex:1; text-align:right; display:flex; flex-direction:column; align-items:flex-end;">
