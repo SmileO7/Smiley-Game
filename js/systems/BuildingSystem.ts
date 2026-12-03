@@ -6,14 +6,36 @@ import {
   prestigeUpgrades,
   petsData,
 } from "../../data.js";
+import type {
+  Building,
+  GameState,
+  Pet,
+  PetStat,
+  UniqueBuilding,
+} from "../types";
+
+/** Was BuildingSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface BuildingHost {
+  gameState: GameState;
+  currentBuyAmount: number;
+  getById(id: string): HTMLElement | null;
+  formatNumber(num: number): string;
+  calculatePetStat(pet: Pet, level: number): PetStat;
+  applyAllBoni(): void;
+  checkAchievements(): void;
+  updateUI(): void;
+}
 
 export class BuildingSystem {
-  constructor(game) {
+  game: BuildingHost;
+  gameState: GameState;
+
+  constructor(game: BuildingHost) {
     this.game = game;
     this.gameState = game.gameState;
   }
 
-  createBuildingElements() {
+  createBuildingElements(): void {
     const container = document.getElementById("building-grid");
     if (!container) return;
     container.innerHTML = "";
@@ -21,7 +43,7 @@ export class BuildingSystem {
     buildingsData.forEach((building, index) => {
       const buildingDiv = document.createElement("div");
       buildingDiv.className = "building-item";
-      buildingDiv.dataset.index = index;
+      buildingDiv.dataset.index = String(index);
 
       const icon = this.getBuildingIcon(index);
 
@@ -57,7 +79,7 @@ export class BuildingSystem {
     });
   }
 
-  updateBuildingUI() {
+  updateBuildingUI(): void {
     buildingsData.forEach((building, index) => {
       const baseBuildingSPS =
         (this.gameState.buildingCounts[index] || 0) *
@@ -72,7 +94,7 @@ export class BuildingSystem {
 
       const countElement = this.game.getById(`building-count-${index}`);
       if (countElement)
-        countElement.innerText = this.gameState.buildingCounts[index];
+        countElement.innerText = String(this.gameState.buildingCounts[index]);
       const spsElement = this.game.getById(`building-sps-${index}`);
       if (spsElement)
         spsElement.innerText = this.game.formatNumber(actualBuildingSPS);
@@ -100,11 +122,13 @@ export class BuildingSystem {
         }
       }
 
-      const btn = this.game.getById(`buy-btn-${index}`);
+      const btn = this.game.getById(
+        `buy-btn-${index}`,
+      ) as HTMLButtonElement | null;
       const costSpan = this.game.getById(`buy-cost-${index}`);
 
       if (btn && costSpan) {
-        btn.firstElementChild.innerText = `Kaufen ${amount}x`;
+        (btn.firstElementChild as HTMLElement).innerText = `Kaufen ${amount}x`;
         costSpan.innerText = this.game.formatNumber(totalCost);
 
         btn.disabled = this.gameState.aktuelle_smileys < totalCost;
@@ -123,7 +147,7 @@ export class BuildingSystem {
     });
   }
 
-  getBuildingCost(index, count) {
+  getBuildingCost(index: number, count?: number): number {
     const buildingData = [...buildingsData, ...uniqueBuildingsData][index];
     if (!buildingData) return Infinity;
     const currentCount =
@@ -136,7 +160,7 @@ export class BuildingSystem {
     return Math.ceil(cost);
   }
 
-  getBuildingCostMultiplier(buildingIndex) {
+  getBuildingCostMultiplier(buildingIndex: number): number {
     let multiplier = 1;
     globalUpgrades.forEach((upgrade, index) => {
       if (this.gameState.researchStatus[index] === true) {
@@ -177,7 +201,7 @@ export class BuildingSystem {
     return multiplier;
   }
 
-  getBuildingIcon(index) {
+  getBuildingIcon(index: number): string {
     const icons = [
       "👆",
       "🌳",
@@ -198,8 +222,8 @@ export class BuildingSystem {
     return icons[index] || "❓";
   }
 
-  kaufeMehrereGebaeude(index, amount) {
-    let item;
+  kaufeMehrereGebaeude(index: number, amount: number): void {
+    let item: Building | UniqueBuilding | undefined;
     let isUnique = index === DIAMOND_MINE_INDEX;
     if (isUnique) {
       item = uniqueBuildingsData.find(
@@ -210,7 +234,9 @@ export class BuildingSystem {
     }
     if (
       !item ||
-      (isUnique && this.gameState.buildingCounts[index] >= item.maxCount)
+      (isUnique &&
+        "maxCount" in item &&
+        this.gameState.buildingCounts[index] >= item.maxCount)
     )
       return;
 
@@ -236,7 +262,12 @@ export class BuildingSystem {
     }
   }
 
-  calculateNextCost(basePrice, count, growthRate, buildingIndex = -1) {
+  calculateNextCost(
+    basePrice: number,
+    count: number,
+    growthRate: number,
+    buildingIndex = -1,
+  ): number {
     let price = Math.floor(basePrice * Math.pow(growthRate, count));
     let costReduction = 0;
 

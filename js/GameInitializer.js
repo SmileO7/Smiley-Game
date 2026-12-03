@@ -12,7 +12,7 @@ import { GemSystem } from "./systems/GemSystem.js";
 import { SkinSystem } from "./systems/SkinSystem.js";
 import { WikiSystem } from "./systems/WikiSystem.js";
 import { PrestigeSystem } from "./systems/PrestigeSystem.js";
-import { BuildingSystem } from "./systems/BuildingSystem.js";
+import { BuildingSystem } from "./systems/BuildingSystem";
 import { Utils } from "./Utils";
 import { Mechanicalc } from "./Mechanicalc";
 

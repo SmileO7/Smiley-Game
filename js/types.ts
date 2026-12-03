@@ -53,7 +53,9 @@ export type PrestigeUpgradeType =
   | "unlock_guilds"
   | "building_synergy"
   | "prestige_efficiency"
-  | "unlock_mine";
+  | "unlock_mine"
+  // Wird von BuildingSystem abgefragt, kommt in den Daten aktuell nicht vor
+  | "building_cost_reduction";
 
 export interface PrestigeUpgrade {
   id: number;
@@ -67,6 +69,8 @@ export interface PrestigeUpgrade {
   y: number;
   /** IDs der Upgrades, die vorher gekauft sein müssen */
   requirements: number[];
+  /** Nur für building_cost_reduction: betroffene Gebäude (leer = alle) */
+  buildingIndices?: number[];
 }
 
 export type PetEffectType =

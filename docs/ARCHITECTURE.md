@@ -51,7 +51,7 @@ Smiley-Game/
 │       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
 │       ├── InputSystem.js     # Tastatur/Hotkeys
 │       ├── ModalSystem.js     # Fenster auf/zu, Esc
-│       ├── BuildingSystem.js  # Gebäude kaufen, Kosten, Karten
+│       ├── BuildingSystem.ts  # Gebäude kaufen, Kosten, Karten
 │       ├── PrestigeSystem.js  # Urknall, Skill-Tree
 │       ├── DiamondMine.js     # Minenspiel, Museum
 │       ├── GuildSystem.js     # Gilde (Kern)
