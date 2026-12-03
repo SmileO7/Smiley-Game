@@ -10,6 +10,12 @@ import type {
   MercenaryTalentType,
 } from "../../types";
 import type { GuildSystem } from "../GuildSystem";
+import { getTalentBonus } from "./talents";
+
+/** So lange ist ein Söldner nach einer gescheiterten Mission verletzt. */
+const RECOVERY_MS = 5 * 60 * 1000;
+/** Basis-Chance auf ein Werkzeug (TNT/Bohrer) bei erfolgreicher Mission. */
+const QUEST_ITEM_BASE_CHANCE = 0.1;
 
 export class GuildMercenariesMixin {
   recruitMercenary(this: GuildSystem): void {
@@ -313,6 +319,16 @@ export class GuildMercenariesMixin {
     state.gems += rewards.gems || 0;
   }
 
+  /** Würfelt ein Werkzeug-Fund (TNT/Bohrer) und legt es ins Minen-Inventar. */
+  rollQuestItem(this: GuildSystem, merc: Mercenary): "tnt" | "drill" | null {
+    const chance =
+      QUEST_ITEM_BASE_CHANCE * this.getMercenaryTalentBonus(merc, "items");
+    if (Math.random() >= chance) return null;
+    const tool = Math.random() < 0.5 ? "tnt" : "drill";
+    this.game.gameState.mineInventory[tool]++;
+    return tool;
+  }
+
   claimQuest(this: GuildSystem, questId: number): void {
     const state = this.game.gameState;
     const index = state.guildActiveQuests.findIndex((q) => q.id === questId);
@@ -327,7 +343,25 @@ export class GuildMercenariesMixin {
     const elapsed = (Date.now() - (quest.startTime ?? 0)) / 1000;
     if (elapsed < quest.duration) return;
 
-    // 2. EP Verteilung
+    // 2. Gelingt die Mission? Risiko der Quest, gesenkt durch das Talent "Leibwächter".
+    const failChance = merc
+      ? Math.min(
+          1,
+          (quest.failRisk || 0) * this.getMercenaryTalentBonus(merc, "risk"),
+        )
+      : 0;
+    const failed = Math.random() < failChance;
+    if (failed) {
+      // Misserfolg: halbe Beute, keine Söldner-EP, Söldner ist kurz verletzt
+      const r = quest.rewards;
+      r.smileys = Math.floor((r.smileys || 0) / 2);
+      r.diamonds = Math.floor((r.diamonds || 0) / 2);
+      r.gems = Math.floor((r.gems || 0) / 2);
+      r.guildXP = Math.floor((r.guildXP || 0) / 2);
+      r.mercXP = 0;
+    }
+
+    // 3. EP Verteilung
     if (merc) {
       // Söldner-XP: Talent "Veteran" und Gilden-Projekt "Elite-Ausbildung"
       const gUp = state.guildServerUpgrades?.guild_mercs;
@@ -350,18 +384,34 @@ export class GuildMercenariesMixin {
           "success",
         );
       }
-      merc.status = "idle";
       merc.questId = null;
+      if (failed) {
+        merc.status = "recovering";
+        merc.recoveryUntil = Date.now() + RECOVERY_MS;
+      } else {
+        merc.status = "idle";
+      }
     }
 
-    // 3. Gilden-XP und Währungen auszahlen
+    // Beute-Funde: "Schatzsucher" erhöht die Chance auf ein Werkzeug
+    const foundTool = !failed && merc ? this.rollQuestItem(merc) : null;
+
+    // 4. Gilden-XP und Währungen auszahlen
     this.applyQuestRewards(quest.rewards);
 
-    // 4. Feedback & Speichern
-    this.game.showNotification(
-      `Mission abgeschlossen! +${this.game.formatNumber(quest.rewards.smileys)} ☺, +${quest.rewards.diamonds} 💎, +${quest.rewards.gems || 0} ✨`,
-      "success",
-    );
+    // 5. Feedback & Speichern
+    const rewardText = `+${this.game.formatNumber(quest.rewards.smileys)} ☺, +${quest.rewards.diamonds} 💎, +${quest.rewards.gems || 0} ✨`;
+    if (failed) {
+      this.game.showNotification(
+        `Mission fehlgeschlagen! ${merc?.name} ist verletzt. Trostpreis: ${rewardText}`,
+        "error",
+      );
+    } else {
+      this.game.showNotification(
+        `Mission abgeschlossen! ${rewardText}${foundTool ? `, +1 ${foundTool === "tnt" ? "🧨" : "🔩"}` : ""}`,
+        "success",
+      );
+    }
 
     state.guildActiveQuests.splice(index, 1);
     this.generateGuildQuests();
@@ -375,24 +425,9 @@ export class GuildMercenariesMixin {
     merc: Mercenary,
     type: MercenaryTalentType,
   ): number {
-    if (!merc.talents || !merc.talents.choices) return 1.0;
-
-    let totalMult = 1.0;
-    // Wir gehen durch alle gewählten Talente (z.B. choices: { level5: 'berserker' })
-    Object.entries(merc.talents.choices).forEach(([lvlKey, talentId]) => {
-      const levelOptions =
-        MERCENARY_TALENTS[merc.type][lvlKey as keyof MercenaryTalents];
-      const choice = levelOptions?.find((t) => t.id === talentId);
-
-      // Wenn der gesuchte Typ (z.B. 'time') übereinstimmt, Bonus addieren/multiplizieren
-      if (choice && choice.type === type) {
-        // Bei Zeit und Risiko nutzen wir Multiplikation, bei Gold/XP Addition
-        if (type === "time" || type === "risk") totalMult *= choice.value;
-        else totalMult += choice.value - 1;
-      }
-    });
-    return totalMult;
+    return getTalentBonus(merc, type);
   }
+
   openTalentMenu(this: GuildSystem, mercId: string): void {
     const merc = this.game.gameState.guildMercenaries.find(
       (m) => m.id === mercId,

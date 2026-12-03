@@ -1,6 +1,7 @@
 // js/systems/DiamondMine.ts
 
 import { diamondShopUpgrades } from "../data";
+import { getBestGuildTalentBonus } from "./guild/talents";
 import type { Artifact, GameState, MineTile, MineTileType } from "../types";
 
 interface DiamondMineHost {
@@ -136,6 +137,12 @@ export class DiamondMine {
       // Boni berechnen
       const depthBonus = Math.min(0.3, (depth - 1) * 0.01);
       const fossilBonus = (state.mineResearch.fossil_scanner || 0) * 0.02;
+      // Söldner-Talente: "Geologe" (Smaragde) und "Sprengmeister" (TNT/Bohrer)
+      const emeraldMult = getBestGuildTalentBonus(
+        state.guildMercenaries,
+        "emerald",
+      );
+      const toolMult = getBestGuildTalentBonus(state.guildMercenaries, "tools");
 
       for (let i = 0; i < size; i++) {
         if (grid[i]) continue;
@@ -144,11 +151,11 @@ export class DiamondMine {
 
         // Wahrscheinlichkeiten
         if (rng > 0.98 - fossilBonus) type = "fossil";
-        else if (rng > 0.95)
-          type = "tool_tnt"; // 5% Chance auf TNT
-        else if (rng > 0.93)
-          type = "tool_drill"; // 2% Chance auf Bohrer
-        else if (isEmeraldLayer && rng > 0.88)
+        else if (rng > 1 - 0.05 * toolMult)
+          type = "tool_tnt"; // 5% Chance auf TNT (x Sprengmeister)
+        else if (rng > 1 - 0.07 * toolMult)
+          type = "tool_drill"; // 2% Chance auf Bohrer (x Sprengmeister)
+        else if (isEmeraldLayer && rng > 1 - 0.07 * toolMult - 0.05 * emeraldMult)
           type = "emerald"; // Smaragde nur tief unten!
         else if (rng > 0.85 - depthBonus) type = "treasure";
         else if (rng > 0.7 - depthBonus) type = "diamond";
@@ -683,9 +690,11 @@ export class DiamondMine {
     // Wir berechnen die Wahrscheinlichkeiten basierend auf deiner generateMineGrid Logik
     const chanceArt = 1; // 1%
     const chanceFossil = Math.round((0.99 - (0.98 - fossilBonus)) * 100); // 1% Basis + Bonus
-    const chanceTNT = 3;
-    const chanceDrill = 2;
-    const chanceEmerald = isEmerald ? 5 : 0;
+    const toolMult = getBestGuildTalentBonus(state.guildMercenaries, "tools");
+    const emeraldMult = getBestGuildTalentBonus(state.guildMercenaries, "emerald");
+    const chanceTNT = Math.round(5 * toolMult);
+    const chanceDrill = Math.round(2 * toolMult);
+    const chanceEmerald = isEmerald ? Math.round(5 * emeraldMult) : 0;
 
     // Schätzung für die variablen Werte
     const chanceTreasure = Math.round((0.15 + depthBonus) * 100) - 10;

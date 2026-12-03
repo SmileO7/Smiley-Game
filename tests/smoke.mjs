@@ -563,6 +563,82 @@ try {
     assert.equal(r.bonus, "number");
   });
 
+  await check("Söldner-Talente: Risiko, Smaragd, Werkzeuge, Items wirken", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      const g = game.guildSystem;
+      const mk = (type, choices) => ({
+        id: "m_" + Math.random(), name: "T", level: 10, xp: 0, maxXp: 100, type,
+        status: "busy", questId: 1, talents: { availablePoints: 0, spentPoints: 2, choices },
+      });
+      const out = {};
+
+      // Mine: Smaragde (Tiefe 10) und Werkzeuge zählen
+      const count = (type) => {
+        let n = 0;
+        for (let i = 0; i < 400; i++) {
+          s.mineDepth = 10; s.isTreasureRoom = false;
+          game.mineSystem.generateMineGrid();
+          n += s.mineGrid.filter((t) => t.type === type).length;
+        }
+        return n;
+      };
+      s.guildMercenaries = [];
+      const emBase = count("emerald"), toolBase = count("tool_tnt") + count("tool_drill");
+      s.guildMercenaries = [mk("miner", { level5: "geologist" })];
+      out.emRatio = count("emerald") / emBase;
+      s.guildMercenaries = [mk("miner", { level5: "blaster" })];
+      out.toolRatio = (count("tool_tnt") + count("tool_drill")) / toolBase;
+
+      // Quests: Fehlschlag mit/ohne Leibwächter
+      const claim = (merc, roll) => {
+        const orig = Math.random;
+        Math.random = () => roll; // 0.2 < 0.3 (episch) -> Fehlschlag, 0.2 > 0.225 nein
+        s.guildMercenaries = [merc];
+        s.guildActiveQuests = [{ id: 1, name: "q", rarity: { name: "Episch" }, duration: 1, failRisk: 0.3,
+          rewards: { smileys: 0, diamonds: 10, gems: 0, guildXP: 0, mercXP: 50 },
+          assignedMerc: merc.id, startTime: Date.now() - 5000 }];
+        s.guildAvailableQuests = [];
+        const dia = s.diamanten;
+        g.claimQuest(1);
+        Math.random = orig;
+        return { gained: s.diamanten - dia, status: merc.status, rec: !!merc.recoveryUntil };
+      };
+      out.fail = claim(mk("fighter", {}), 0.2);
+      out.guard = claim(mk("fighter", { level5: "bodyguard" }), 0.2); // 0.3*0.75=0.225 -> 0.2 scheitert noch
+      out.guard2 = claim(mk("fighter", { level5: "bodyguard" }), 0.25); // 0.25 > 0.225 -> Erfolg
+      out.plain25 = claim(mk("fighter", {}), 0.25); // 0.25 < 0.3 -> Fehlschlag
+
+      // Items: Schatzsucher erhöht die Chance (Zufall 0.12: Basis 10% -> nein, mit Talent 12.5% -> ja)
+      const tnt0 = s.mineInventory.tnt + s.mineInventory.drill;
+      const orig = Math.random;
+      const seq = [0.12, 0.1];
+      Math.random = () => seq.shift() ?? 0.5;
+      const found = g.rollQuestItem(mk("scout", { level10: "treasure_hunter" }));
+      Math.random = orig;
+      out.found = found;
+      out.invDelta = s.mineInventory.tnt + s.mineInventory.drill - tnt0;
+      Math.random = () => 0.12;
+      out.notFound = g.rollQuestItem(mk("scout", {}));
+      Math.random = orig;
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(r.emRatio > 1.5, `Smaragd-Verhältnis ${r.emRatio}`);
+    assert.ok(r.toolRatio > 1.3, `Werkzeug-Verhältnis ${r.toolRatio}`);
+    assert.deepEqual([r.fail.gained, r.fail.status, r.fail.rec], [5, "recovering", true]);
+    assert.deepEqual([r.guard.gained, r.guard.status], [5, "recovering"]);
+    assert.deepEqual([r.guard2.gained, r.guard2.status], [10, "idle"]);
+    assert.equal(r.plain25.status, "recovering");
+    assert.ok(r.found === "tnt" || r.found === "drill");
+    assert.equal(r.invDelta, 1);
+    assert.equal(r.notFound, null);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

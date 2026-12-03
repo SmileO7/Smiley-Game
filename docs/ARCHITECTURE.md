@@ -55,7 +55,8 @@ Smiley-Game/
 │       ├── ActiveSkillSystem.ts # Aktive Skills
 │       ├── guild/             # Teile des GuildSystem (Mixins)
 │       │   ├── applyMixin.ts
-│       │   ├── mercenaries.ts # Söldner, Quests, Talente
+│       │   ├── mercenaries.ts # Söldner, Quests, Talente (Risiko/Items beim Abschluss)
+│       │   ├── talents.ts     # Talent-Faktoren (auch von der Mine genutzt: Smaragde, Werkzeuge)
 │       │   ├── boss.ts        # Gilden-Boss
 │       │   └── render.ts      # Gilden-Ansicht
 │       ├── ChatSystem.ts, PetSystem.ts, GemSystem.ts
