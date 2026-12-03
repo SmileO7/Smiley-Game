@@ -181,6 +181,94 @@ try {
     assert.ok(Array.isArray(counts) && counts.length > 0);
   });
 
+  await check("rendert 15 vollständige Gebäudekarten", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const result = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll("#building-grid .building-item")];
+      const problems = [];
+      cards.forEach((card, i) => {
+        const text = (selector) => card.querySelector(selector)?.innerText.trim();
+        if (!text("h3")) problems.push(`Karte ${i}: Name fehlt`);
+        for (const id of [`building-count-${i}`, `building-sps-${i}`, `buy-btn-${i}`]) {
+          if (!card.querySelector(`#${id}`)) problems.push(`Karte ${i}: #${id} fehlt`);
+        }
+        const cost = text(`#buy-cost-${i}`);
+        if (!cost || cost === "---" || cost === "...") problems.push(`Karte ${i}: Kosten "${cost}"`);
+      });
+      return { count: cards.length, problems };
+    });
+    await page.context().close();
+    assert.equal(result.count, 15);
+    assert.deepEqual(result.problems, []);
+  });
+
+  await check("Kauf erhöht Besitz und senkt Smileys", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const before = await page.evaluate(() => {
+      const state = window.gameInstance.gameState;
+      state.aktuelle_smileys = 1e9;
+      window.gameInstance.updateUI();
+      return { smileys: state.aktuelle_smileys, count: state.buildingCounts[0] };
+    });
+    await page.click("#buy-btn-0");
+    const after = await page.evaluate(() => ({
+      smileys: window.gameInstance.gameState.aktuelle_smileys,
+      count: window.gameInstance.gameState.buildingCounts[0],
+    }));
+    await page.context().close();
+    assert.equal(after.count, before.count + 1);
+    assert.ok(after.smileys < before.smileys, "Smileys sind nicht gesunken");
+  });
+
+  await check("Kauf ohne Geld ändert nichts", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const result = await page.evaluate(() => {
+      const game = window.gameInstance;
+      game.gameState.aktuelle_smileys = 0;
+      game.updateUI();
+      const count0 = game.gameState.buildingCounts[0];
+      const disabled = document.getElementById("buy-btn-0").disabled;
+      game.kaufeMehrereGebaeude(0, 1);
+      return {
+        disabled,
+        unchanged: game.gameState.buildingCounts[0] === count0,
+        smileys: game.gameState.aktuelle_smileys,
+      };
+    });
+    await page.context().close();
+    assert.equal(result.disabled, true);
+    assert.equal(result.unchanged, true);
+    assert.ok(result.smileys >= 0, `Smileys sind negativ: ${result.smileys}`);
+  });
+
+  await check("Klick auf Smiley erhöht Smileys", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const before = await page.evaluate(() => window.gameInstance.gameState.aktuelle_smileys);
+    await page.click("#smiley_button");
+    await page.click("#smiley_button");
+    const after = await page.evaluate(() => window.gameInstance.gameState.aktuelle_smileys);
+    await page.context().close();
+    assert.ok(after > before, `Smileys ${before} -> ${after}`);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Hotkey 2 kauft Gebäude 2", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const before = await page.evaluate(() => {
+      window.gameInstance.gameState.aktuelle_smileys = 1e9;
+      return window.gameInstance.gameState.buildingCounts[1];
+    });
+    await page.keyboard.press("2");
+    const after = await page.evaluate(() => window.gameInstance.gameState.buildingCounts[1]);
+    await page.context().close();
+    assert.equal(after, before + 1);
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();
