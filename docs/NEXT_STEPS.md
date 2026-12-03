@@ -58,11 +58,13 @@ Noch kein Umbau, nur messen:
 
 ---
 
-## 7. Bekanntes Problem: Chat und Gilden-Sync sind aus
+## 7. Firebase-Gilden-Funktionen wieder an — ⚠️ ungetestet gegen echte Datenbank
 
-Seit Commit `7bb49cf` (Feb 2026) werden die Firebase-Compat-Skripte nicht mehr geladen. `ChatSystem`, `GuildSystem` und `guild/boss.js` fragen aber ein globales `firebase` ab (`typeof firebase === "undefined"`) und schalten sich deshalb still ab: kein Chat, kein Gilden-Sync, keine System-Nachrichten. `firebase-logic.js` nutzt die modulare SDK (v10) und setzt das Global nicht.
+`ChatSystem`, `GuildSystem` und `guild/boss.js` benutzen ein globales `firebase` (Compat-API). Seit `7bb49cf` (Feb 2026) wurde es nicht mehr geladen, Chat, Gilden-Sync, Projekte und Boss waren still aus.
 
-**Zu entscheiden:** Compat-Skripte wieder einbinden (schnell) oder die Systeme auf die modulare SDK umstellen (sauber). Außerdem: Chat-Text und Namen werden per `innerHTML` eingefügt (XSS-Risiko), und `sendGuildSystemMessage` schreibt in `guilds/<name>/chat`, der Chat liest aber `chat/guilds/<name>`.
+**Stand:** `js/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.js` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
+
+**Noch offen:** Mit echter `config.js` und Datenbank ausprobieren (Firebase-Regeln für `chat/…` und `guilds/…`?). Außerdem schreibt `sendGuildSystemMessage` nach `guilds/<name>/chat`, der Chat liest aber `chat/guilds/<name>`.
 
 ---
 

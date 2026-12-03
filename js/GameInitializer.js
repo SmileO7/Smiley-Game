@@ -123,7 +123,14 @@ export class GameInitializer {
   initializeOnlineFeatures() {
     const { game } = this;
 
-    game.guildSystem.listenToGuildData();
-    game.initChat();
+    const start = () => {
+      game.guildSystem.listenToGuildData();
+      game.initChat();
+    };
+
+    // `firebase` stellt firebase-logic.js bereit (asynchron, nur mit config.js).
+    // Ist es noch nicht da, warten wir auf das Signal.
+    if (typeof firebase !== "undefined") start();
+    else window.addEventListener("firebase-ready", start, { once: true });
   }
 }

@@ -1,6 +1,5 @@
 // js/firebase.d.ts – minimale Typen für das globale `firebase` (Compat-SDK),
-// soweit der Code es benutzt. Hinweis: Dieses Global wird aktuell von
-// nirgends geladen (siehe docs/NEXT_STEPS.md).
+// soweit der Code es benutzt. Bereitgestellt von js/cloud/firebaseCompat.ts
 
 interface FirebaseSnapshot {
   val(): any;

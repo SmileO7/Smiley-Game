@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vite build && node tests/smoke.mjs",
+    "test": "vite build && node tests/firebaseCompat.mjs && node tests/smoke.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

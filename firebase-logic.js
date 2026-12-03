@@ -2,7 +2,11 @@
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import {
+  getDatabase, ref, get, set, push, update, query, limitToLast,
+  onValue, onChildAdded, runTransaction, serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { createFirebaseCompat } from "./js/cloud/firebaseCompat";
 // config.js ist optional (enthält die Firebase-Keys, nicht im Repo).
 // Dynamischer Import, damit Vite/Build nicht an der fehlenden Datei scheitern.
 let firebaseConfig = null;
@@ -23,6 +27,14 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const rtdb = getDatabase(app); // WICHTIG: rtdb hier definieren!
 const provider = new GoogleAuthProvider();
+
+// ChatSystem, GuildSystem und guild/boss.js benutzen das alte globale `firebase`
+// (Compat-API). Diese Schicht stellt es auf Basis der modularen SDK bereit.
+window.firebase = createFirebaseCompat(
+  { ref, query, limitToLast, onValue, onChildAdded, push, update, runTransaction, serverTimestamp, getApps },
+  rtdb,
+);
+window.dispatchEvent(new Event("firebase-ready"));
 
 window.cloudSystem = {
     // 1. Die fehlende getUser Funktion wieder einbauen
