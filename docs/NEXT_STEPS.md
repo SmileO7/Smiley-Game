@@ -51,7 +51,7 @@ Noch kein Umbau, nur messen:
 
 **Nächste Kandidaten:** `Utils`, `Mechanicalc`, `guild.js` (Daten), dann die Systeme einzeln (`PetSystem`, `BuildingSystem`, ...). Die Mixins (`applyMixin`) sind für TypeScript unpraktisch; mittelfristig lieber echte Systeme.
 
-## 6. Dokumentation aktualisieren
+## 6. Dokumentation aktualisieren — ✅ erledigt
 
 - `ARCHITECTURE.md` ist veraltet (u. a. fehlen `BuildingSystem`, `PrestigeSystem`, `SaveSystem`)
 - Nach den Umbauten Code-Struktur und Setup-Anleitung nachziehen

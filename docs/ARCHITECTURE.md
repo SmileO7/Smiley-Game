@@ -1,20 +1,20 @@
 # 🏗️ Architektur-Dokument
 
-Dieses Dokument beschreibt die technische Architektur des Smiley Clicker.
+Dieses Dokument beschreibt die technische Architektur des Smiley Clicker (Stand: Dezember 2026).
 
 ---
 
 ## 📐 Übersicht
 
-Smiley Clicker ist ein **modulares Vanilla JavaScript Projekt** ohne Build-System. Der Code ist in logische Systeme unterteilt, die über eine zentrale `SmileyGame`-Klasse interagieren.
+Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der Code ist in Systeme unterteilt, die über die zentrale Klasse `SmileyGame` zusammenspielen. Gebaut und im Dev-Modus ausgeliefert wird mit **Vite**, ein Framework gibt es nicht.
 
 ### Design-Prinzipien
 
-- **Kein Framework**: Maximale Performance, minimale Abhngigkeiten
-- **Modularitt**: Jedes Feature ist in einem separaten System-Modul
-- **Single Source of Truth**: `gameState` Objekt enthlt alle Spiel-Daten
-- **Event-Driven**: UI-Updates bei State-Ä¨nderungen
-- **Live-Reload**: Code-Ä¨nderungen sofort im Browser testbar
+- **Kein UI-Framework**: Vanilla JS, direkte DOM-Updates
+- **Systeme statt Monolith**: Jedes Feature hat ein eigenes Modul (`js/systems/`)
+- **Single Source of Truth**: Das Objekt `gameState` enthält alle Spieldaten
+- **Typen wachsen mit**: Kern und Daten sind TypeScript (strict), der Rest ist JavaScript und wird schrittweise umgestellt
+- **Ein Test, der alles anfasst**: Der Smoke-Test startet das echte Spiel im Browser
 
 ---
 
@@ -22,425 +22,214 @@ Smiley Clicker ist ein **modulares Vanilla JavaScript Projekt** ohne Build-Syste
 
 ```
 Smiley-Game/
-├── index.html              # Entry Point
-├── data.js                 # Spiel-Konstanten & Konfiguration
-├── firebase-logic.js       # Backend-Integration
+├── index.html                 # Entry Point (lädt js/SG.js als Modul)
+├── data.js                    # Bündelt alle Spieldaten (Re-Exports aus js/data/)
+├── firebase-logic.js          # Cloud-Save/Login (wird lazy geladen, optional)
+├── config.js                  # Firebase-Keys (nicht im Repo, optional)
+├── vite.config.js
+├── tsconfig.json
+├── public/                    # Statische Dateien (im Browser im Wurzelverzeichnis)
+│   ├── smiley.png, icon.png, favicon.svg, manifest.json
 ├── js/
-│   ├── SG.js              # Haupt-Game-Klasse (~3000 Zeilen)
-│   └── systems/           # Feature-Module
-│       ├── ChatSystem.js   # Multiplayer-Chat
-│       ├── DiamondMine.js  # Minenspiel
-│       ├── GemSystem.js    # Schwarzmarkt
-│       ├── GuildSystem.js  # Gilden & Sldner
-│       ├── PetSystem.js    # Haustiere
-│       ├── SkinSystem.js   # Smiley-Skins
-│       └── SoundSystem.js  # Audio
-└── styles/
-    └── main.css           # Styling
+│   ├── SG.js                  # Hauptklasse SmileyGame
+│   ├── GameInitializer.js     # Startreihenfolge (Systeme anlegen, UI aufbauen)
+│   ├── GameState.ts           # createInitialGameState()
+│   ├── types.ts               # Typen: Spieldaten und GameState
+│   ├── Utils.js               # formatNumber, Intervalle, Offline-Fortschritt
+│   ├── Mechanicalc.js         # Berechnungen (Boni, SPS, Prestige-Effekte)
+│   ├── data/                  # Spieldaten nach Themen
+│   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
+│   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts
+│   │   └── guild.js           # Gilden-, Quest- und Söldner-Daten
+│   ├── game/                  # Teile von SmileyGame (Mixins)
+│   │   ├── applyMixin.js
+│   │   ├── listeners.js       # Event-Listener, Settings, Tooltips
+│   │   ├── randomEvents.js    # Zufalls-Events (Buffs/Debuffs)
+│   │   ├── newsTicker.js
+│   │   └── activeSkills.js    # Aktive Skills
+│   └── systems/               # Feature-Systeme
+│       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
+│       ├── InputSystem.js     # Tastatur/Hotkeys
+│       ├── ModalSystem.js     # Fenster auf/zu, Esc
+│       ├── BuildingSystem.js  # Gebäude kaufen, Kosten, Karten
+│       ├── PrestigeSystem.js  # Urknall, Skill-Tree
+│       ├── DiamondMine.js     # Minenspiel, Museum
+│       ├── GuildSystem.js     # Gilde (Kern)
+│       ├── guild/             # Teile des GuildSystem (Mixins)
+│       │   ├── mercenaries.js # Söldner, Quests, Talente
+│       │   ├── boss.js        # Gilden-Boss
+│       │   └── render.js      # Gilden-Ansicht
+│       ├── ChatSystem.js, PetSystem.js, GemSystem.js
+│       ├── SkinSystem.js, SoundSystem.js, WikiSystem.js
+├── styles/                    # CSS, nummeriert (00-tokens … 09-mobile)
+├── tests/smoke.mjs            # Smoke-Test (Playwright)
+└── .github/workflows/smoke.yml
 ```
+
+---
+
+## 🚀 Start-Ablauf
+
+1. `index.html` lädt `js/SG.js`. Dort wird `SmileyGame` definiert, die Mixins werden angehängt, und `firebase-logic.js` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
+2. Bei `DOMContentLoaded` entsteht `new SmileyGame()`, danach `await game.init()`. Die Instanz liegt auch unter `window.gameInstance` (für Konsole und Tests).
+3. `GameInitializer.init()` führt der Reihe nach aus:
+   1. `registerSystems()`: legt `utils`, `mechanicalc` und `game.systems` an
+   2. `createSystemAliases()`: kurze Namen wie `game.saveSystem`, `game.guildSystem`
+   3. `initializeSystems()`: Save laden (`saveSystem.init()`), Modals, Eingabe
+   4. `initializeGameContent()`: Gebäudekarten, Pet-Shop, Skill-Tree, Upgrades
+   5. `setupEventListeners()`, `startGameProcesses()` (Intervalle, Skills, News)
+   6. `initializeOnlineFeatures()`: Gilden-Daten und Chat
+
+> ⚠️ Die Aliase (`game.saveSystem` usw.) existieren erst nach Schritt 2. Systeme dürfen sie im Konstruktor **nicht** kopieren, sondern müssen sie bei Bedarf lesen (z. B. `this.game.saveSystem`). Ein solcher Fehler hat früher das Speichern im Prestige-System kaputt gemacht.
 
 ---
 
 ## 🎯 Kern-Klassen
 
-### 1. `SmileyGame` (SG.js)
+### `SmileyGame` (js/SG.js)
 
-Die Hauptklasse, die das gesamte Spiel steuert.
+Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die Aliase und bietet viele kurze Methoden, die an die Systeme **weiterleiten** (z. B. `renderPetShop()` → `petSystem.renderPetShop()`). Eigene Logik: Klicken, Achievements, `updateUI()`, Buffs-Anzeige, Ansichtenwechsel.
 
-**Verantwortlichkeiten:**
+### Mixins: SmileyGame und GuildSystem auf mehrere Dateien verteilt
 
-- GameState-Management
-- Spiel-Logik (Klicken, Kaufen, Prestige)
-- UI-Updates
-- Save/Load
-- System-Initialisierung
-
-**Wichtige Properties:**
+Größere Methodengruppen liegen in eigenen Dateien als Klassen und werden mit `applyMixin(Ziel, Mixin)` an das Original gehängt:
 
 ```javascript
-{
-  gameState: {...},           // Alle Spiel-Daten
-  currentBuyAmount: 1|10|100, // Kauf-Multiplikator
-  activeModals: Set,          // Offene Modals
-  treeX, treeY, treeZoom: ... // Skill-Tree Kamera
-}
+// js/SG.js
+import { applyMixin } from "./game/applyMixin.js";
+import { ActiveSkillsMixin } from "./game/activeSkills.js";
+// ...
+applyMixin(SmileyGame, ActiveSkillsMixin);
 ```
 
-**Wichtige Methoden:**
+`this` und alle Aufrufstellen bleiben dadurch unverändert, die Methoden verhalten sich wie eingebaut. Es ist ein Zwischenschritt: Für TypeScript wären echte Systeme mit klaren Schnittstellen besser.
 
-```javascript
--constructor() - // Initialisierung
-  init() - // Spiel starten
-  updateUI() - // UI refreshen
-  saveGame() - // Speichern
-  loadGame() - // Laden
-  prestigeReset(); // Prestige durchfhren
-```
+### Systeme (`js/systems/`)
+
+Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.systems.<name>` bzw. den Alias erreichbar.
+
+| System | Aufgabe |
+| --- | --- |
+| `SaveSystem` | Speichern/Laden, Geräte-ID, Format-Umwandlung |
+| `InputSystem` | Tastatur, Hotkeys (1–9, Shift/Strg für Mengen) |
+| `ModalSystem` | Fenster öffnen/schließen, Esc |
+| `BuildingSystem` | Gebäudekarten, Kosten, Kauf |
+| `PrestigeSystem` | Urknall, Prestige-Punkte, Skill-Tree |
+| `DiamondMine` | Grid-Minenspiel, Werkzeuge, Forschung, Museum |
+| `GuildSystem` | Gilde, Söldner, Quests, Boss-Raids, Projekte |
+| `ChatSystem` | Globaler und Gilden-Chat |
+| `PetSystem` | Haustiere, Level, Boni |
+| `GemSystem` | Schwarzmarkt (Corrupted Smileys) |
+| `SkinSystem` | Kleiderschrank, Skins |
+| `SoundSystem` | Sound-Effekte, Musik, Lautstärke |
+| `WikiSystem` | Smileypedia (Infoseiten) |
+
+### Hilfsklassen
+
+- **`Utils`**: `formatNumber()`, Offline-Fortschritt, die Intervalle (`startIntervals()`)
+- **`Mechanicalc`**: `applyAllBoni()`, `computeTotalSPS()`, `calculatePrestigeEffects()` – rechnet alle Multiplikatoren zusammen
 
 ---
 
-### 2. System-Klassen
+## 🧾 Daten und Typen
 
-Jedes Feature hat eine eigene Klasse, die von `SmileyGame` instanziiert wird.
+Spieldaten liegen in `js/data/` und werden über `data.js` gebündelt:
 
-#### `DiamondMine` (DiamondMine.js)
+```javascript
+import { buildingsData, petsData } from "../data.js";
+```
 
-- Grid-basiertes Minenspiel
-- Werkzeug-Logik (Spitzhacke, TNT, Bohrer)
-- Loot-System
-- Forschung
-
-#### `GuildSystem` (GuildSystem.js)
-
-- Gilden-Verwaltung
-- Sldner-System
-- Boss-Raids
-- Quests
-- Firebase-Integration fr Chat
-
-#### `PetSystem` (PetSystem.js)
-
-- Pet-Shop
-- Pet-Leveling
-- Passive Boni
-
-#### `GemSystem` (GemSystem.js)
-
-- Schwarzmarkt-UI
-- Corrupted Smileys
-- Premium-Upgrades
-
-#### `SkinSystem` (SkinSystem.js)
-
-- Skin-Verwaltung
-- Smiley-Aussehen
-- Spezialeffekte
-
-#### `SoundSystem` (SoundSystem.js)
-
-- Audio-Synthesizer
-- Klick-Sounds
-- Musik-Steuerung
-
-#### `ChatSystem` (ChatSystem.js)
-
-- Global-Chat
-- Gilden-Chat
-- Firebase Realtime-Database
+`js/types.ts` beschreibt sie (`Building`, `GlobalUpgrade`, `PrestigeUpgrade`, `Pet`, `Achievement`, `Artifact`, …). Felder wie `type` oder `effectType` sind Listen erlaubter Werte, ein Tippfehler in den Daten fällt bei `npm run typecheck` auf. `GameState` beschreibt den kompletten Spielstand.
 
 ---
 
 ## 🔄 Datenfluss
 
-### 1. Spiel-Loop
-
 ```
-User Action → SmileyGame → GameState → updateUI() → DOM
-     ↑                                          ↓
-     └────────────── Save/Load ←────────────────┘
+User-Aktion → SmileyGame/System → gameState → updateUI() → DOM
+      ↑                                                      ↓
+      └────────────── SaveSystem (localStorage) ←────────────┘
 ```
 
-### 2. Beispiel: Gebäude kaufen
+### Beispiel: Gebäude kaufen (`BuildingSystem.kaufeMehrereGebaeude`)
 
 ```javascript
-// 1. User klickt Button
-button.onclick = () => gameInstance.kaufeMehrereGebaeude(index, amount)
+// Gesamtkosten für `amount` Stück berechnen (Preis steigt pro Besitz)
+totalCost += Math.ceil(this.calculateNextCost(basePrice, count + i, growthRate, index));
 
-// 2. SmileyGame prft und aktualisiert
-if (gameState.aktuelle_smileys >= cost) {
-  gameState.aktuelle_smileys -= cost
-  gameState.buildingCounts[index] += amount
-  gameState.buildingPrices[index] = calculateNextCost(...)
-
-  // 3. Boni neu berechnen
-  this.game.applyAllBoni()
-
-  // 4. UI updaten
-  this.updateUI()
-  this.updateBuildingUI()
-
-  // 5. Speichern
-  this.saveSystem.save()
+if (this.gameState.aktuelle_smileys >= totalCost) {
+  this.gameState.aktuelle_smileys -= totalCost;
+  this.gameState.buildingCounts[index] += anzahl;
+  this.game.checkAchievements();
+  this.game.updateUI();
 }
 ```
 
-### 3. Beispiel: Prestige
+### Beispiel: Prestige (`PrestigeSystem.prestigeReset`)
 
-```javascript
-prestigeReset() {
-  // 1. Punkte berechnen
-  const points = this.calculatePrestigeGain()
+1. `calculatePrestigeGain()`: Punkte aus `lifetime_smileys` (Kubikwurzel, Schwelle 100 000)
+2. Bestätigung per `confirm()`
+3. Smileys, Gebäude, Forschung zurücksetzen, Punkte gutschreiben
+4. `applyAllBoni()`, UI aktualisieren, speichern
 
-  // 2. Besttigung
-  if (!confirm(...)) return
+### Update-Loop (`Utils.startIntervals`)
 
-  // 3. Reset
-  gameState.aktuelle_smileys = 0
-  gameState.buildingCounts = [0, 0, ...]
-  gameState.prestige_punkte_verfgbar += points
-
-  // 4. Boni
-  this.game.applyAllBoni()
-
-  // 5. UI & Save
-  this.updateUI()
-  this.saveSystem.save()
-}
-```
+| Takt | Aufgabe |
+| --- | --- |
+| 1 s | Passive Erträge, Mine-Regeneration, Gilden-Timer, Boss-Alarm, `updateUI()` |
+| 30 s | News-Ticker wechseln |
+| 60 s | Auto-Save |
+| 60 s | Zufalls-Event mit 30 % Chance |
 
 ---
 
-## 💾 State-Management
+## 💾 State-Management und Speichern
 
-### GameState-Struktur
+`createInitialGameState()` (`js/GameState.ts`) liefert den Startzustand. Gespeichert wird im `localStorage` unter dem Schlüssel `smileyGameSave`:
 
-```javascript
-gameState = {
-  // Whrung
-  aktuelle_smileys: 0,
-  lifetime_smileys: 0,
-  diamanten: 0,
-  gems: 0,
+- **Format:** JSON, **Emoji-sicher als Base64** kodiert (`SaveSystem.encode` / `decode`)
+- **Abwärtskompatibel:** Alte Spielstände als reines JSON werden weiter gelesen
+- **Laden:** `applySaveData()` übernimmt die Werte, fehlende Felder behalten ihren Startwert
+- **Geräte-ID:** `smiley_device_id` im `localStorage` identifiziert den Spieler
 
-  // Produktion
-  klickKraft: 2,
-  klickKraftMultiplier: 1,
-  totalSPS: 0,
-  globalerPrestigeMultiplikator: 1,
-
-  // Gebude
-  buildingCounts: [0, 0, ...],  // 15+ Gebude
-  buildingPrices: [25, 150, ...],
-
-  // Forschung
-  researchStatus: [false, false, ...],  // 100+ Upgrades
-
-  // Prestige
-  prestige_punkte_verfgbar: 0,
-  gesamt_prestige_punkte: 0,
-  prestigeUpgradeStatus: [false, false, ...],  // Skill-Tree
-
-  // Features
-  petsUnlocked: false,
-  petLevels: {},
-  activePet: null,
-  diamondMineUnlocked: false,
-  guildsUnlocked: false,
-
-  // Gilden
-  guildName: null,
-  guildLevel: 1,
-  guildMercenaries: [],
-  guildActiveQuests: [],
-
-  // Sonstiges
-  achievementsUnlocked: [false, false, ...],
-  skills: {...},  // Active Skills
-  activeBuffs: {...},  // Temporre Boni
-}
-```
-
-### Save/Load
-
-**Speichern:**
-
-```javascript
-speichereSpiel() {
-  const saveString = JSON.stringify({
-    gameState: this.gameState,
-    version: "1.0"
-  })
-  localStorage.setItem("smileyGameSave", saveString)
-
-  // Optional: Cloud-Save
-  if (window.cloudSystem) {
-    cloudSystem.saveToCloud(saveString)
-  }
-}
-```
-
-**Laden:**
-
-```javascript
-ladeSpiel() {
-  const saved = localStorage.getItem("smileyGameSave")
-  if (!saved) return
-
-  const parsed = JSON.parse(saved)
-  const data = parsed.gameState || parsed
-
-  // Werte bernehmen mit Fallbacks
-  this.gameState.aktuelle_smileys = data.aktuelle_smileys || 0
-  this.gameState.buildingCounts = data.buildingCounts || [...]
-  // ...
-
-  this.updateUI()
-}
-```
+Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn `config.js` vorhanden ist.
 
 ---
 
-## 🎨 UI-System
+## 🔌 Firebase
 
-### Modal-System
-
-```javascript
-// Modal ffnen
-this.game.openModal("prestige-shop-modal")
-
-// Modal schlieen
-this.closeModal("prestige-shop-modal")
-
-// Esc-Taste schlieet Modal
-setupModalEsc() {
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      this.closeTopModal()
-    }
-  })
-}
-```
-
-### Update-Loop
-
-```javascript
-startIntervals() {
-  // UI alle 100ms
-  this.uiInterval = setInterval(() => {
-    this.updateUI()
-  }, 100)
-
-  // Produktion alle 1s
-  this.productionInterval = setInterval(() => {
-    this.addSmileys(this.gameState.totalSPS)
-  }, 1000)
-
-  // Auto-Save alle 60s
-  this.saveInterval = setInterval(() => {
-    this.saveSystem.save()
-  }, 60000)
-}
-```
+`firebase-logic.js` wird von `SG.js` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
 
 ---
 
-## 🔌 Firebase-Integration
+## 🛠️ Build, Typen, Tests
 
-### Chat-System
+| Befehl | Was passiert |
+| --- | --- |
+| `npm run dev` | Vite-Dev-Server |
+| `npm run build` | Produktions-Build nach `dist/` |
+| `npm run typecheck` | `tsc`: streng für `.ts`, `.js` wird nur eingelesen |
+| `npm test` | Build + Smoke-Test gegen `dist/` |
 
-```javascript
-// firebase-logic.js
-class CloudSystem {
-  saveToCloud(data) {
-    return firebase.database().ref(`saves/${playerId}`).set(data);
-  }
-
-  load() {
-    return firebase
-      .database()
-      .ref(`saves/${playerId}`)
-      .once("value")
-      .then((snapshot) => snapshot.val());
-  }
-
-  // Chat
-  sendMessage(channel, message) {
-    firebase.database().ref(`chat/${channel}`).push({
-      player: playerName,
-      message: message,
-      timestamp: Date.now(),
-    });
-  }
-
-  listenToChat(channel, callback) {
-    firebase
-      .database()
-      .ref(`chat/${channel}`)
-      .limitToLast(50)
-      .on("child_added", callback);
-  }
-}
-```
-
----
-
-## 🛠️ Hilfsfunktionen
-
-### `formatNumber()`
-
-Formatiert große Zahlen lesbar:
-
-```javascript
-formatNumber(1234567); // "1.23M"
-formatNumber(1e12); // "1.00T"
-```
-
-### `calculatePrestigeGain()`
-
-Berechnet Prestige-Punkte:
-
-```javascript
-calculatePrestigeGain() {
-  const threshold = 100000
-  const lifetime = this.gameState.lifetime_smileys
-  const alreadyEarned = this.gameState.gesamt_prestige_punkte
-
-  const totalLevel = Math.floor(Math.cbrt(lifetime / threshold))
-  return Math.max(0, totalLevel - alreadyEarned)
-}
-```
+Der **Smoke-Test** (`tests/smoke.mjs`) öffnet das gebaute Spiel in Chromium (Playwright), blockiert externe Hosts und prüft u. a. Start ohne JS-Fehler, Spielstand laden/speichern, Gebäude, Wiki, Prestige-Reset, Mine und Gilde. Die GitHub-Action führt Typprüfung und Test bei jedem Push auf `main` und bei Pull Requests aus.
 
 ---
 
 ## 📝 Code-Style
 
-### Naming-Conventions
-
 - **Klassen**: PascalCase (`SmileyGame`, `DiamondMine`)
-- **Methoden**: camelCase (`updateUI`, `kaufeGebude`)
-- **Properties**: snake_case (`aktuelle_smileys`, `building_counts`)
-- **Konstanten**: UPPER_CASE (`BLOCKCOST`, `MAX_COMBO`)
-
-### Dateistruktur
-
-```javascript
-// 1. Imports
-import { Firebase } from "./firebase-logic.js"
-
-// 2. Konstanten
-const THRESHOLD = 100000
-
-// 3. Klasse
-class SmileyGame {
-  constructor() { ... }
-  init() { ... }
-  updateUI() { ... }
-}
-
-// 4. Export (falls ntig)
-export { SmileyGame }
-```
+- **Methoden**: camelCase (`updateUI`, `kaufeMehrereGebaeude`)
+- **Spielstand-Felder**: wie im Bestand, teils deutsch/snake_case (`aktuelle_smileys`, `buildingCounts`). Bestehende Namen nicht umbenennen, sonst brechen alte Spielstände.
+- **Konstanten**: UPPER_CASE (`DIAMOND_MINE_INDEX`)
+- **Neue Dateien**: wenn möglich als `.ts`; Importe ohne Dateiendung, wenn die Zieldatei `.ts` ist
 
 ---
 
-## 🚀 Performance-Optimierung
+## 🧭 Bekannte Schwächen
 
-- **Kein Framework**: Vanilla JS ist schneller als React/Vue
-- **Batch-Updates**: UI nur alle 100ms refreshen
-- **Event-Delegation**: Ein Listener statt viele
-- **Lazy-Loading**: Modals nur bei Bedarf rendern
-- **Caching**: Berechnete Werte speichern
+- Mixins sind ein Zwischenschritt (siehe oben).
+- `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.js` und `DiamondMine.js` sind weiterhin groß.
+- Viele Methoden in `SmileyGame` sind reine Weiterleitungen an Systeme. Aufrufer sollten mittelfristig direkt das System ansprechen.
+- Der Smoke-Test deckt nur Kernpfade ab, keine Balance-Rechnung und keine Firebase-Anbindung.
 
----
-
-## 📊 Metriken
-
-- **Code-Zeilen**: ~4000 (SG.js: ~3000, Systems: ~1000)
-- **Dateigrö¨´´e**: ~250KB (unminified)
-- **Ladezeit**: < 1s lokal
-- **FPS**: 60 (UI-Updates optimiert)
-
----
-
-**Letztes Update**: September 2026  
-**Version**: 1.0
+Geplante Schritte stehen in [NEXT_STEPS.md](NEXT_STEPS.md) und [ROADMAP.md](ROADMAP.md).
