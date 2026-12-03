@@ -230,6 +230,41 @@ try {
     assert.equal(result, true);
   });
 
+  await check("Forschungs-Upgrades wirken (Gebäude-Bonus, Kosten, Combo)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const state = game.gameState;
+      state.buildingCounts[0] = 10;
+      game.applyAllBoni();
+      const spsBefore = game.computeTotalSPS();
+      const costBefore = game.getBuildingCost(0, 5);
+
+      // ID 6: "Auto-Klicker +25%" (building_mult), ID 12: "Auto-Klicker Kosten -10%"
+      state.researchStatus[6] = true;
+      game.applyAllBoni();
+      const spsAfter = game.computeTotalSPS();
+
+      state.researchStatus[12] = true;
+      game.applyAllBoni();
+      const costAfter = game.getBuildingCost(0, 5);
+
+      // Ohne Combo-Upgrades ist bei x3 Schluss, mit ID 113 (Limit-Break) geht es höher
+      const clicks = (n) => { for (let i = 0; i < n; i++) game.klickeSmiley(null); return game.comboMulti; };
+      const comboPlain = clicks(250);
+      state.researchStatus[113] = true;
+      const comboBoost = clicks(1);
+      return { spsBefore, spsAfter, costBefore, costAfter, comboPlain, comboBoost };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(r.spsAfter > r.spsBefore, `SPS ${r.spsBefore} -> ${r.spsAfter}`);
+    assert.ok(r.costAfter < r.costBefore, `Kosten ${r.costBefore} -> ${r.costAfter}`);
+    assert.equal(r.comboPlain, 3);
+    assert.ok(r.comboBoost > 3, `Combo ${r.comboBoost}`);
+  });
+
   await check("neues Spiel ohne Spielstand startet ohne Fehler", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

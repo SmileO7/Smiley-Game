@@ -127,40 +127,30 @@ export class Mechanicalc {
       b.prestigeMulti = 1;
     });
 
-    // 2. Globale Upgrades (Research) anwenden
-    this.gameState.researchStatus.forEach((bought, index) => {
-      if (bought) {
-        const upgrade = globalUpgrades[index];
-        if (upgrade) {
-          switch (upgrade.type) {
-            case "click_mult":
-              prestigeClickMultiplier += upgrade.value;
-              break;
-            case "sps_mult":
-              // WICHTIG: Unterscheidung zwischen Global und Einzel-Gebäude
-              if (
-                upgrade.buildingIndex !== undefined &&
-                upgrade.buildingIndex >= 0
-              ) {
-                // Nur für ein bestimmtes Gebäude (z.B. Smiley Baum)
-                if (buildingsData[upgrade.buildingIndex]) {
-                  buildingsData[upgrade.buildingIndex].prestigeMulti *=
-                    1 + upgrade.value;
-                }
-              } else {
-                // Gilt für ALLE (Global)
-                this.gameState.globalSPSMultiplier += upgrade.value;
-              }
-              break;
-            case "cost_reduction_global":
-            case "cost_reduction_buildings":
-              this.gameState.globalCostReduction += upgrade.value;
-              break;
-            case "global_god_mode":
-              this.gameState.godModeMultiplier *= 1 + upgrade.value;
-              break;
+    // 2. Globale Upgrades (Research) anwenden. Gekauft wird über die Upgrade-ID
+    // (researchStatus[id]), die IDs sind nicht lückenlos – also nie über die
+    // Array-Position gehen. Kosten-Upgrades (cost_reduction_buildings) wirken in
+    // BuildingSystem.getBuildingCostMultiplier, Combo-Upgrades in klickeSmiley.
+    globalUpgrades.forEach((upgrade) => {
+      if (!this.gameState.researchStatus[upgrade.id]) return;
+      switch (upgrade.type) {
+        case "click_mult":
+          prestigeClickMultiplier += upgrade.value;
+          break;
+        case "building_mult":
+          // Gebäude-Upgrade: nur das eine Gebäude, sonst für alle
+          if (
+            upgrade.buildingIndex !== undefined &&
+            upgrade.buildingIndex >= 0
+          ) {
+            if (buildingsData[upgrade.buildingIndex]) {
+              buildingsData[upgrade.buildingIndex].prestigeMulti *=
+                1 + upgrade.value;
+            }
+          } else {
+            this.gameState.globalSPSMultiplier += upgrade.value;
           }
-        }
+          break;
       }
     });
 

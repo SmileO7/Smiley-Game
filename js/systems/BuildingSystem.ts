@@ -161,14 +161,13 @@ export class BuildingSystem {
 
   getBuildingCostMultiplier(buildingIndex: number): number {
     let multiplier = 1;
-    globalUpgrades.forEach((upgrade, index) => {
-      if (this.gameState.researchStatus[index] === true) {
-        if (
-          upgrade.type === "cost_reduction_buildings" &&
-          upgrade.buildingIndex === buildingIndex
-        ) {
-          multiplier *= 1 - upgrade.value;
-        }
+    globalUpgrades.forEach((upgrade) => {
+      if (
+        this.gameState.researchStatus[upgrade.id] === true &&
+        upgrade.type === "cost_reduction_buildings" &&
+        upgrade.buildingIndex === buildingIndex
+      ) {
+        multiplier *= 1 - upgrade.value;
       }
     });
     if (this.gameState.activePet) {

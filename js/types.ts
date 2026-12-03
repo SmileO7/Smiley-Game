@@ -26,11 +26,7 @@ export type GlobalUpgradeType =
   | "building_mult"
   | "cost_reduction_buildings"
   | "combo_time"
-  | "combo_max"
-  // Werden von Mechanicalc abgefragt, kommen in den Daten aktuell nicht vor
-  | "sps_mult"
-  | "cost_reduction_global"
-  | "global_god_mode";
+  | "combo_max";
 
 export interface GlobalUpgrade {
   id: number;
