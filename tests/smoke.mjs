@@ -88,6 +88,23 @@ async function newGame(browser, port, { save, errors }) {
   return page;
 }
 
+/** Base64 mit UTF-8-Escape, wie es das Spiel speichert. */
+function encodeSave(obj) {
+  const utf8 = encodeURIComponent(JSON.stringify(obj)).replace(
+    /%([0-9A-F]{2})/g,
+    (_, hex) => String.fromCharCode(parseInt(hex, 16)),
+  );
+  return btoa(utf8);
+}
+
+const LEGACY_SAVE = {
+  version: "1.0.0",
+  aktuelle_smileys: 12345,
+  lifetime_smileys: 99999,
+  playerName: "Tëst 😀",
+  buildingCounts: [3, 1],
+};
+
 let failed = 0;
 
 /** Führt einen Check aus und druckt ✓/✗. */
@@ -117,6 +134,51 @@ try {
     const page = await newGame(browser, server.port, { errors });
     await page.context().close();
     assert.equal(errors.length, 0, `JS-Fehler beim Start: ${errors.join(" | ")}`);
+  });
+
+  await check("lädt Base64-Spielstand mit Emoji", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { save: encodeSave(LEGACY_SAVE), errors });
+    const state = await page.evaluate(() => ({
+      name: window.gameInstance.gameState.playerName,
+      first: window.gameInstance.gameState.buildingCounts[0],
+    }));
+    await page.context().close();
+    assert.equal(state.name, "Tëst 😀");
+    assert.equal(state.first, 3);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("lädt altes reines JSON", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { save: JSON.stringify(LEGACY_SAVE), errors });
+    const first = await page.evaluate(() => window.gameInstance.gameState.buildingCounts[0]);
+    await page.context().close();
+    assert.equal(first, 3);
+  });
+
+  await check("schreibt Base64 beim Speichern", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const result = await page.evaluate(() => {
+      const game = window.gameInstance;
+      game.gameState.playerName = "Tëst 😀";
+      game.saveSystem.save();
+      const raw = localStorage.getItem("smileyGameSave");
+      return { raw, name: game.saveSystem.decode(raw).playerName };
+    });
+    await page.context().close();
+    assert.ok(!result.raw.startsWith("{"), "Spielstand wurde als reines JSON gespeichert");
+    assert.equal(result.name, "Tëst 😀");
+  });
+
+  await check("neues Spiel ohne Spielstand startet ohne Fehler", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const counts = await page.evaluate(() => window.gameInstance.gameState.buildingCounts);
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(Array.isArray(counts) && counts.length > 0);
   });
 
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
