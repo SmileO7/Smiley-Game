@@ -355,6 +355,27 @@ export interface ActiveBuffs {
 
 export type MineTool = "pickaxe" | "tnt" | "drill";
 
+export type MineTileType =
+  | "stone"
+  | "emerald"
+  | "diamond"
+  | "gold"
+  | "treasure"
+  | "passage"
+  | "secret_passage"
+  | "tool_tnt"
+  | "tool_drill"
+  | "fossil"
+  | "artifact"; // "artifact" wird nie erzeugt, bleibt aber für alte Spielstände darstellbar
+
+export interface MineTile {
+  id: number;
+  type: MineTileType;
+  revealed: boolean;
+  /** Zahl (Menge) oder Text-Label ("ABSTIEG", "RAUS", "GEHEIMNIS", "GIFT" ...) */
+  content: number | string;
+}
+
 export interface GameState {
   // Währungen
   aktuelle_smileys: number;
@@ -398,7 +419,7 @@ export interface GameState {
   godModeMultiplier: number;
 
   // Mine
-  mineGrid: unknown[];
+  mineGrid: MineTile[];
   mineDepth: number;
   mineInventory: Record<MineTool, number>;
   fossilien: number;

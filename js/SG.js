@@ -761,9 +761,6 @@ class SmileyGame {
     return this.mineSystem.renderMuseum(targetContainer);
   }
 
-  getArtifactIcon(id) {
-    return this.mineSystem.getArtifactIcon(id);
-  }
 
   updateUI() {
     document.title = `${this.utils.formatNumber(this.gameState.aktuelle_smileys)} Smileys - Idle Game`;

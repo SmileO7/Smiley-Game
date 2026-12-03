@@ -3,7 +3,7 @@
 import { SaveSystem } from "./systems/SaveSystem";
 import { InputSystem } from "./systems/InputSystem";
 import { ModalSystem } from "./systems/ModalSystem";
-import { DiamondMine } from "./systems/DiamondMine.js";
+import { DiamondMine } from "./systems/DiamondMine";
 import { GuildSystem } from "./systems/GuildSystem";
 import { PetSystem } from "./systems/PetSystem";
 import { ChatSystem } from "./systems/ChatSystem";
