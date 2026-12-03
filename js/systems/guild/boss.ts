@@ -4,6 +4,11 @@
 import type { GuildSystem } from "../GuildSystem";
 
 export class GuildBossMixin {
+  /** Boss-HP einer Stufe (gilt für den echten Kampf und die Anzeige in der Lobby). */
+  getBossMaxHp(this: GuildSystem, level: number): number {
+    return Math.floor(1000000000 * Math.pow(3.0, level - 1));
+  }
+
   startGuildBoss(this: GuildSystem) {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
@@ -19,7 +24,7 @@ export class GuildBossMixin {
     const bossRef = firebase.database().ref(`guilds/${safeGuildName}/boss`);
 
     const level = state.guildBossLevel || 1;
-    const hp = Math.floor(1000000000 * Math.pow(3.0, level - 1));
+    const hp = this.getBossMaxHp(level);
 
     // Wir informieren den Server: "Der Bosskampf hat JETZT begonnen!"
     bossRef

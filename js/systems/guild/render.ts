@@ -133,9 +133,7 @@ export class GuildRenderMixin {
                     </div>`;
       } else {
         if (canFight) {
-          const nextHp = Math.floor(
-            5000000 * Math.pow(2.0, state.guildBossLevel - 1),
-          );
+          const nextHp = this.getBossMaxHp(state.guildBossLevel);
           contentHtml = `
                         <div class="boss-lobby" style="text-align:center; padding:40px;">
                             <div style="font-size: 80px; margin-bottom:20px;">💀</div>
