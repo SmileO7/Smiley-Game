@@ -34,6 +34,12 @@
     position: relative;
   }
 
+  /* Ticker hängt oben an der Seite (wie die Navbar), scrollt nicht mit */
+  .news-ticker-container {
+    position: relative;
+    top: auto;
+  }
+
   main {
     padding-top: 0;
   }
