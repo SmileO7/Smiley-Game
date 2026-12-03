@@ -265,6 +265,53 @@ try {
     assert.ok(r.comboBoost > 3, `Combo ${r.comboBoost}`);
   });
 
+  await check("Prestige- und Diamanten-Boni wirken (Kosten, Krit, Minen-Ertrag, Effizienz)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const state = game.gameState;
+      state.buildingCounts[0] = 10;
+      state.gesamt_prestige_punkte = 100;
+      game.applyAllBoni();
+      const base = {
+        cost: game.getBuildingCost(0, 5),
+        sps: game.computeTotalSPS(),
+      };
+
+      // Prestige-Upgrade 100: "Kosten -20%" muss Gebäude verbilligen
+      state.prestigeUpgradeStatus[100] = true;
+      game.applyAllBoni();
+      const costWithPrestige = game.getBuildingCost(0, 5);
+      state.prestigeUpgradeStatus[100] = false;
+
+      // Diamanten-Shop: 4 = Krit-Linse, 6 = Diamant-Bohrer, 2 = Prestige-Beschleuniger
+      state.diamondShopPurchases = { 4: 2, 6: 2, 2: 1 };
+      game.applyAllBoni();
+      const shop = {
+        crit: state.critChance,
+        mine: state.diamondMineBoost,
+        sps: game.computeTotalSPS(),
+      };
+
+      // Minen-Ertrag: Gold-Kachel zahlt mit Bonus mehr aus
+      state.mineGrid = Array.from({ length: 25 }, (_, i) => ({ id: i, type: "gold", revealed: false, content: 1000 }));
+      state.mineInventory.pickaxe = 5;
+      const before = state.aktuelle_smileys;
+      game.mineSystem.processTile(0);
+      const goldGain = state.aktuelle_smileys - before;
+      state.diamondShopPurchases = {};
+      return { base, costWithPrestige, shop, goldGain };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(r.costWithPrestige < r.base.cost, `Kosten ${r.base.cost} -> ${r.costWithPrestige}`);
+    assert.ok(Math.abs(r.shop.crit - 0.1) < 1e-9, `Krit ${r.shop.crit}`);
+    assert.ok(Math.abs(r.shop.mine - 0.5) < 1e-9, `Minen-Boost ${r.shop.mine}`);
+    assert.ok(r.shop.sps > r.base.sps, `SPS ${r.base.sps} -> ${r.shop.sps}`);
+    assert.equal(r.goldGain, 1500);
+  });
+
   await check("neues Spiel ohne Spielstand startet ohne Fehler", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

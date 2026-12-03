@@ -377,13 +377,13 @@ export class Mechanicalc {
     // 5. Gieriger Blick (Mine) - Bereits beim Kauf angewendet, aber hier zur Sicherheit für Neuberechnung
     // Hinweis: diamondMineBoost wird oft beim Laden gesetzt, daher addieren wir hier nur den dynamischen Teil,
     // oder wir verlassen uns auf den Wert im State. Besser ist es, den Wert hier sauber neu zu berechnen:
-    this.gameState.diamondMineBoost = 0; // Reset Basis
+    // (diamondMineBoost wird oben in Abschnitt 5 zurückgesetzt und von
+    // Diamanten-Shop und Erfolgen befüllt – hier nur den Gem-Anteil addieren.)
     if (gemUps["gem_greed"]) {
       this.gameState.diamondMineBoost += gemUps["gem_greed"] * 0.05;
     }
 
-    // 6. Schicksals-Politur (Crit) - Reset und Neu
-    this.gameState.critChance = 0 + (prestigeTreeEffects.critChanceBonus || 0); // Basis aus Tree
+    // 6. Schicksals-Politur (Crit): addiert auf Skill-Tree und Diamanten-Shop
     if (gemUps["gem_luck"]) {
       this.gameState.critChance += gemUps["gem_luck"] * 0.01;
     }
@@ -393,9 +393,7 @@ export class Mechanicalc {
       baseClickMultiplier + prestigeClickMultiplier;
 
     const prestigeBonus =
-      1 +
-      this.gameState.gesamt_prestige_punkte *
-        this.gameState.prestigePointMultiplier;
+      1 + this.gameState.gesamt_prestige_punkte * this.getPointEfficiency();
     const resetBonus =
       1 + this.gameState.prestigeResets * this.gameState.prestigeResetBonus;
 
@@ -409,11 +407,21 @@ export class Mechanicalc {
       prestigeTreeEffects.spsMultiplier;
   }
 
+  /**
+   * Prestige-Effizienz: Basis + Skill-Tree (pointEfficiency) plus alle Zusatzboni aus
+   * Diamanten-Shop, Gems, Erfolgen, Artefakten, Gilde und Pet (prestigePointMultiplier
+   * startet bei 0.05 und wird in applyAllBoni nur erhöht).
+   */
+  getPointEfficiency(): number {
+    const extra = Math.max(0, this.gameState.prestigePointMultiplier - 0.05);
+    return this.calculatePrestigeEffects().pointEfficiency + extra;
+  }
+
   computeTotalSPS(): number {
     let baseSPS = this.getSmileysPerSecond();
     const prestigeEffects = this.calculatePrestigeEffects();
     const points = this.gameState.gesamt_prestige_punkte || 0;
-    const pointsBonus = 1 + points * prestigeEffects.pointEfficiency;
+    const pointsBonus = 1 + points * this.getPointEfficiency();
     const resets = this.gameState.prestigeResets || 0;
     const resetBonus = 1 + resets * 0.01;
 

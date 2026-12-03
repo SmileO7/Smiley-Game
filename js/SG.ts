@@ -206,6 +206,10 @@ export class SmileyGame {
     return this.mechanicalc.calculatePrestigeEffects(...args);
   }
 
+  getPointEfficiency(...args: Parameters<Mechanicalc["getPointEfficiency"]>) {
+    return this.mechanicalc.getPointEfficiency(...args);
+  }
+
   computeTotalSPS(...args: Parameters<Mechanicalc["computeTotalSPS"]>) {
     return this.mechanicalc.computeTotalSPS(...args);
   }
@@ -383,14 +387,7 @@ export class SmileyGame {
     // --- 1. COMBO LOGIK & PRESTIGE CHECKS ---
     let maxCombo = 3.0;
     let comboTime = 2000;
-    let comboGain = 1; // Basis: 1 Klick = 1 Combo-Punkt
-
-    // Check: Prestige ID 15 (Combo-Rausch) -> Combo steigt 50% schneller
-    if (
-      this.gameState.prestigeUpgradeStatus &&
-      this.gameState.prestigeUpgradeStatus[15]
-    )
-      comboGain = 1.5;
+    const comboGain = 1; // 1 Klick = 1 Combo-Punkt
 
     // Combo-Upgrades aus der Forschung (Typ combo_time / combo_max)
     globalUpgrades.forEach((upgrade) => {
@@ -398,13 +395,6 @@ export class SmileyGame {
       if (upgrade.type === "combo_time") comboTime = upgrade.value;
       if (upgrade.type === "combo_max") maxCombo = upgrade.value;
     });
-
-    // Check: Prestige ID 17 (Ewige Combo) -> +2 Sek Zeitfenster
-    if (
-      this.gameState.prestigeUpgradeStatus &&
-      this.gameState.prestigeUpgradeStatus[17]
-    )
-      comboTime += 2000;
 
     this.comboCount += comboGain;
     this.comboMulti = Math.min(maxCombo, 1 + Math.sqrt(this.comboCount) * 0.15);
@@ -418,15 +408,7 @@ export class SmileyGame {
     }, comboTime);
 
     // --- 2. BERECHNUNG ---
-    let baseClick = this.getClickStrength();
-
-    // Check: Prestige ID 5 (Synergie) -> 1% der SPS zum Klick addieren
-    if (
-      this.gameState.prestigeUpgradeStatus &&
-      this.gameState.prestigeUpgradeStatus[5]
-    ) {
-      baseClick += this.gameState.totalSPS * 0.01;
-    }
+    const baseClick = this.getClickStrength();
 
     let damage = baseClick * this.comboMulti;
     let isCrit = false;
@@ -878,7 +860,7 @@ export class SmileyGame {
       const pF =
         1 +
           this.gameState.gesamt_prestige_punkte *
-            this.gameState.prestigePointMultiplier || 1;
+            this.mechanicalc.getPointEfficiency() || 1;
       const rF =
         1 + this.gameState.prestigeResets * this.gameState.prestigeResetBonus ||
         1;

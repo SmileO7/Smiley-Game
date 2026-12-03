@@ -26,6 +26,7 @@ interface WikiHost {
   getGlobalUpgradeCost(upgrade: GlobalUpgrade): number;
   getClickStrength(): number;
   calculatePrestigeEffects(): { costReduction: number };
+  getPointEfficiency(): number;
   calculatePetStat(pet: Pet, level: number): PetStat;
   renderMuseum(container: HTMLElement): void;
   createBuildingInfoElements(): void;
@@ -370,7 +371,7 @@ export class WikiSystem {
     const totalBuildingRed = (1 - totalBuildingMult) * 100;
     const totalUpgradeRed = (1 - totalUpgradeMult) * 100;
 
-    const eff = this.game.gameState.prestigePointMultiplier || 0.05;
+    const eff = this.game.getPointEfficiency();
     const points = this.game.gameState.gesamt_prestige_punkte || 0;
     const multPoints = 1 + points * eff;
     const resets = this.game.gameState.prestigeResets || 0;

@@ -200,10 +200,9 @@ export class DiamondMine {
     let amount = Number(tile.content);
     if (!amount || amount <= 0) amount = 100;
 
-    // --- PRESTIGE CHECK (ID 16: Glitzer-Gier) ---
-    // Falls das Upgrade gekauft wurde, erhöhen wir die Ausbeute von Edelsteinen um 20%
-    const hasMineBuff = state.prestigeUpgradeStatus[16];
-    const lootMultiplier = hasMineBuff ? 1.2 : 1.0;
+    // Minen-Ertrag-Bonus (Diamant-Bohrer, Gem "Gieriger Blick", Erfolge): auf
+    // Diamanten, Smaragde, Schätze und Gold.
+    const lootMultiplier = 1 + (state.diamondMineBoost || 0);
 
     // --- LOOT LOGIK MIT FLOATING TEXT ---
 
@@ -217,10 +216,11 @@ export class DiamondMine {
       state.diamanten += finalAmount;
       this.showLootText(index, `+${finalAmount} 💎`, "#009ffd"); // Blau
     } else if (tile.type === "gold") {
-      this.game.addSmileys(amount);
+      const goldAmount = Math.floor(amount * lootMultiplier);
+      this.game.addSmileys(goldAmount);
       this.showLootText(
         index,
-        `+${this.game.formatNumber(amount)} 💰`,
+        `+${this.game.formatNumber(goldAmount)} 💰`,
         "#ffeb3b",
       ); // Gelb
     } else if (tile.type === "fossil") {
@@ -763,7 +763,12 @@ export class DiamondMine {
 
     upgrades.forEach((u) => {
       const currentLvl = this.game.gameState.mineResearch[u.id] || 0;
-      const cost = Math.floor(u.baseCost * Math.pow(1.5, currentLvl));
+      // Artefakte vom Typ "mine_cost" senken die Forschungskosten
+      const costRed = Math.min(0.9, this.game.gameState.artifactMineCostRed ?? 0);
+      const cost = Math.max(
+        1,
+        Math.floor(u.baseCost * Math.pow(1.5, currentLvl) * (1 - costRed)),
+      );
 
       // WICHTIG: Hier die harte Prüfung auf das Max-Level aus dem Objekt
       const isMaxed = currentLvl >= u.max;

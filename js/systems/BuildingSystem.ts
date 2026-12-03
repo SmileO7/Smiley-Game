@@ -20,6 +20,7 @@ interface BuildingHost {
   getById(id: string): HTMLElement | null;
   formatNumber(num: number): string;
   calculatePetStat(pet: Pet, level: number): PetStat;
+  calculatePrestigeEffects(): { costReduction: number };
   applyAllBoni(): void;
   checkAchievements(): void;
   updateUI(): void;
@@ -183,6 +184,11 @@ export class BuildingSystem {
           multiplier *= 1 - stats.currentEffect;
         }
       }
+    }
+    // Prestige-Skill-Tree ("Kosten -X%")
+    const prestigeRed = this.game.calculatePrestigeEffects().costReduction;
+    if (prestigeRed > 0) {
+      multiplier *= 1 - Math.min(0.9, prestigeRed);
     }
     if (this.gameState.globalCostReduction > 0) {
       multiplier *= 1 - this.gameState.globalCostReduction;
