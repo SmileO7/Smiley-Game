@@ -150,28 +150,14 @@ export class PrestigeSystem {
     const totalSmileys = this.gameState.lifetime_smileys || 0;
     const BLOCKCOST = 100000;
 
-    console.log("=== PRESTIGE CALC ===");
-    console.log("lifetime_smileys:", this.gameState.lifetime_smileys);
-    console.log("totalSmileys:", totalSmileys);
-    console.log(
-      "gesamt_prestige_punkte:",
-      this.gameState.gesamt_prestige_punkte,
-    );
-
     if (totalSmileys < BLOCKCOST) {
-      console.log("Zu wenig Smileys, return 0");
       return 0;
     }
 
     const totalLevel = Math.floor(Math.cbrt(totalSmileys / BLOCKCOST));
     const currentLevel = this.gameState.gesamt_prestige_punkte || 0;
 
-    console.log("totalLevel:", totalLevel);
-    console.log("currentLevel:", currentLevel);
-
     const gain = Math.max(0, totalLevel - currentLevel);
-    console.log("gain:", gain);
-    console.log("=== END CALC ===");
 
     return gain;
   }
@@ -252,8 +238,6 @@ export class PrestigeSystem {
 
   prestigeReset(): void {
     const pointsToGain = this.calculatePrestigeGain();
-    console.log("=== PRESTIGE RESET ===");
-    console.log("pointsToGain:", pointsToGain);
 
     if (pointsToGain <= 0) {
       this.game.showNotification("Nicht genug Smileys für Prestige!", "error");
@@ -266,33 +250,18 @@ export class PrestigeSystem {
       return;
     }
 
-    console.log("Reset wird durchgeführt...");
-
     // RESET
     this.gameState.aktuelle_smileys = 0;
     this.gameState.klickKraft = 1;
     this.gameState.totalSPS = 0;
 
     // Prestige-Punkte hinzufügen
-    console.log(
-      "Vorher - gesamt_prestige_punkte:",
-      this.gameState.gesamt_prestige_punkte,
-    );
     this.gameState.prestige_punkte_verfügbar =
       (this.gameState.prestige_punkte_verfügbar || 0) + pointsToGain;
     this.gameState.gesamt_prestige_punkte =
       (this.gameState.gesamt_prestige_punkte || 0) + pointsToGain;
-    console.log(
-      "Nachher - gesamt_prestige_punkte:",
-      this.gameState.gesamt_prestige_punkte,
-    );
-    console.log(
-      "prestige_punkte_verfügbar:",
-      this.gameState.prestige_punkte_verfügbar,
-    );
 
     this.gameState.prestigeResets = (this.gameState.prestigeResets || 0) + 1;
-    console.log("prestigeResets:", this.gameState.prestigeResets);
 
     // Gebäude zurücksetzen
     this.gameState.buildingCounts = [
@@ -316,7 +285,6 @@ export class PrestigeSystem {
       `Prestige durchgeführt! +${pointsToGain} Punkte`,
       "success",
     );
-    console.log("=== END RESET ===");
   }
 
   renderSkillUI(): void {
@@ -751,11 +719,9 @@ export class PrestigeSystem {
   setupPrestigeButtons(): void {
     // OHNE DOMContentLoaded, weil constructor schon nach DOM-Load läuft
     const resetBtn = document.getElementById("prestige_reset_button");
-    console.log("prestige_reset_button gefunden:", resetBtn);
 
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        console.log("Prestige Button geklickt!");
         this.zeigePrestigeDetails();
       });
     } else {
