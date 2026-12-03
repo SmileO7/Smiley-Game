@@ -177,6 +177,13 @@ Fr Cloud-Save & Multiplayer:
 3. `firebase-logic.js` mit deinen Keys konfigurieren
 
 
+### Tests
+```bash
+npm install            # einmalig
+npm test               # Smoke-Test: Start, Spielstand, Gebäude, Wiki, UI
+```
+Der Test läuft headless in Chromium ohne Firebase-Zugriff. Bei jedem Push auf `main` und bei Pull Requests führt ihn zusätzlich die GitHub-Action `.github/workflows/smoke.yml` aus.
+
 ### Debugging
 - **Console**: F12 → Console fr Logs
 - **Save lschen**: `localStorage.clear()` in Console
