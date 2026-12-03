@@ -1,23 +1,4 @@
-// js/firebase.d.ts – minimale Typen für das globale `firebase` (Compat-SDK),
-// soweit der Code es benutzt. Bereitgestellt von js/cloud/firebaseCompat.ts
-
-interface FirebaseSnapshot {
-  val(): any;
-  forEach(callback: (child: FirebaseSnapshot) => void): void;
-}
-
-interface FirebaseRef {
-  limitToLast(n: number): FirebaseRef;
-  on(event: string, callback: (snapshot: FirebaseSnapshot) => void): void;
-  off(): void;
-  push(value: unknown): Promise<unknown>;
-  update(value: unknown): Promise<void>;
-}
-
-declare const firebase: {
-  apps: unknown[];
-  database: {
-    (): { ref(path: string): FirebaseRef };
-    ServerValue: { TIMESTAMP: unknown };
-  };
-};
+// js/firebase.d.ts – Typ für das globale `firebase`, das
+// js/cloud/firebaseCompat.ts (über firebase-logic.js) bereitstellt.
+// Ohne config.js ist es zur Laufzeit nicht vorhanden (typeof firebase === "undefined").
+declare const firebase: import("./cloud/firebaseCompat").CompatFirebase;

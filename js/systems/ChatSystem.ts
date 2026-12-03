@@ -4,7 +4,8 @@
 // === SUB-SYSTEM: CHAT & FIREBASE ===
 // ================================================================================================================
 
-import type { ChatMessage, ChatSettings, GameState } from "../types";
+import type { ChatMessage, GameState } from "../types";
+import type { CompatRef } from "../cloud/firebaseCompat";
 
 /** Was ChatSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface ChatHost {
@@ -38,7 +39,7 @@ export class ChatSystem {
   currentChatChannel: ChatChannel;
   chatHistory: Record<ChatChannel, ChatMessage[]>;
   chatListeners: Record<string, unknown>;
-  chatRef: FirebaseRef | null;
+  chatRef: CompatRef | null;
 
   constructor(gameInstance: ChatHost) {
     this.game = gameInstance;

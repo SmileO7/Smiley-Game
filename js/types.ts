@@ -183,6 +183,51 @@ export interface DiamondShopUpgrade {
 
 export type MercenaryClassKey = "fighter" | "scout" | "miner";
 
+export interface Mercenary {
+  id: string;
+  name: string;
+  level: number;
+  xp: number;
+  maxXp: number;
+  type: MercenaryClassKey;
+  status: string;
+  questId: number | null;
+  talents: {
+    availablePoints: number;
+    spentPoints: number;
+    choices: Record<string, string>;
+  };
+}
+
+export interface QuestRarity {
+  name: string;
+  multi: number;
+  color: string;
+  chance: number;
+  failRisk: number;
+}
+
+export interface GuildQuest {
+  id: number;
+  name: string;
+  rarity: QuestRarity;
+  duration: number;
+  baseDuration: number;
+  failRisk: number;
+  /** gold | gems | exp */
+  focus: string;
+  rewards: {
+    smileys: number;
+    diamonds: number;
+    gems: number;
+    guildXP: number;
+    mercXP: number;
+  };
+  assignedMerc: string | null;
+  startTime: number | null;
+  notified?: boolean;
+}
+
 export interface GuildQuestData {
   locations: string[];
   actions: string[];
@@ -388,9 +433,9 @@ export interface GameState {
   guildBossFighting: boolean;
   guildBossTimer: number;
 
-  guildAvailableQuests: unknown[];
-  guildActiveQuests: unknown[];
-  guildMercenaries: unknown[];
+  guildAvailableQuests: GuildQuest[];
+  guildActiveQuests: GuildQuest[];
+  guildMercenaries: Mercenary[];
 
   activeBuffs: ActiveBuffs;
   skills: Record<SkillKey, Skill>;
@@ -401,7 +446,11 @@ export interface GameState {
   activeSkin?: string;
   guildUpgradeStatus?: unknown;
   /** Level je Upgrade; alte Spielstände speichern eine Zahl, neue ein Objekt */
-  guildServerUpgrades?: Record<string, number | { level?: number }>;
+  guildServerUpgrades?: Record<
+    string,
+    number | { level?: number; invested?: number }
+  >;
+  lastQuestFolderRefresh?: number;
   gemUpgrades?: Record<string, number>;
   gemOfflineBonus?: number;
   artifactMineCostRed?: number;

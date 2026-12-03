@@ -114,7 +114,7 @@ Smiley-Game/
 │ ├── ChatSystem.ts # Global & Gilden Chat
 │ ├── DiamondMine.js # Minenspiel Logik
 │ ├── GemSystem.js # Schwarzmarkt
-│ ├── GuildSystem.js # Gilden, Sldner, Bosse
+│ ├── GuildSystem.ts # Gilden, Sldner, Bosse
 │ ├── PetSystem.js # Haustiere
 │ ├── SkinSystem.js # Smiley Skins
 │ └── SoundSystem.js # Audio Synthesizer

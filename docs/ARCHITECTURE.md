@@ -54,7 +54,7 @@ Smiley-Game/
 │       ├── BuildingSystem.ts  # Gebäude kaufen, Kosten, Karten
 │       ├── PrestigeSystem.js  # Urknall, Skill-Tree
 │       ├── DiamondMine.js     # Minenspiel, Museum
-│       ├── GuildSystem.js     # Gilde (Kern)
+│       ├── GuildSystem.ts     # Gilde (Kern)
 │       ├── guild/             # Teile des GuildSystem (Mixins)
 │       │   ├── mercenaries.js # Söldner, Quests, Talente
 │       │   ├── boss.js        # Gilden-Boss

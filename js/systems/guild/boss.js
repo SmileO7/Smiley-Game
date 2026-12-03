@@ -53,7 +53,7 @@ export class GuildBossMixin {
       }
     }, 1000);
     this.game.chatSystem.sendGuildSystemMessage(
-      `${state.username} hat den Gilden-Boss (Lv. ${level}) herausgefordert! ⚔️`,
+      `${state.playerName} hat den Gilden-Boss (Lv. ${level}) herausgefordert! ⚔️`,
     );
   }
 

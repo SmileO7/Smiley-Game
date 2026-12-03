@@ -9,9 +9,32 @@ import { applyMixin } from "../game/applyMixin.js";
 import { GuildMercenariesMixin } from "./guild/mercenaries.js";
 import { GuildBossMixin } from "./guild/boss.js";
 import { GuildRenderMixin } from "./guild/render.js";
+import type { GameState, GuildUpgradeDefinition } from "../types";
+
+/** Was GuildSystem vom Spiel braucht (SmileyGame erfüllt das). */
+interface GuildHost {
+  gameState: GameState;
+  getById(id: string): HTMLElement | null;
+  showNotification(message: string, type?: string): void;
+  updateUI(): void;
+  speichereSpiel(): void;
+  applyAllBoni(): void;
+  formatNumber(num: number): string;
+  playLevelUpSound(): void;
+  chatSystem: {
+    sendGuildSystemMessage(text: string): void;
+    startGuildMemberListener(): void;
+  };
+}
 
 export class GuildSystem {
-  constructor(gameInstance) {
+  game: GuildHost;
+  guildView: string;
+  selectedMercenaryId: string | null;
+  currentGuildBank: number;
+  upgradeDefinitions: Record<string, GuildUpgradeDefinition>;
+
+  constructor(gameInstance: GuildHost) {
     this.game = gameInstance;
     this.guildView = "shop";
     this.selectedMercenaryId = null; // Welcher Söldner ist gerade ausgewählt?
@@ -33,7 +56,7 @@ export class GuildSystem {
   // --- SÖLDNER LOGIK ---
 
   // --- STANDARD GILDEN LOGIK (Unverändert) ---
-  foundGuild(name) {
+  foundGuild(name?: string): boolean {
     const state = this.game.gameState;
     const COST = 500000000;
     if (state.guildName) return false;
@@ -51,7 +74,7 @@ export class GuildSystem {
     return true;
   }
 
-  addGuildXP(amount) {
+  addGuildXP(amount: number): void {
     if (!this.game.gameState.guildName) return;
     this.game.gameState.guildXP += amount;
     let leveledUp = false;
@@ -74,7 +97,7 @@ export class GuildSystem {
     this.game.speichereSpiel();
   }
 
-  toggleNotifications() {
+  toggleNotifications(): void {
     if (!("Notification" in window)) {
       this.game.showNotification(
         "Dein Browser unterstützt keine Desktop-Notis.",
@@ -100,7 +123,7 @@ export class GuildSystem {
     });
   }
 
-  donateToProject(projectId, amount) {
+  donateToProject(projectId: string, amount: number): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;
@@ -114,7 +137,7 @@ export class GuildSystem {
 
     if (amount >= 1000000000) {
       this.game.chatSystem.sendGuildSystemMessage(
-        `💰 Großzügige Spende: ${state.username} hat ${this.game.formatNumber(amount)} Smileys investiert!`,
+        `💰 Großzügige Spende: ${state.playerName} hat ${this.game.formatNumber(amount)} Smileys investiert!`,
       );
     }
 
@@ -127,7 +150,7 @@ export class GuildSystem {
       .ref(`guilds/${safeGuildName}/upgrades/${projectId}`);
 
     projectRef
-      .transaction((currentData) => {
+      .transaction((currentData: any) => {
         let data = currentData || { level: 0, invested: 0 };
         if (typeof data === "number") data = { level: data, invested: 0 };
 
@@ -174,7 +197,7 @@ export class GuildSystem {
       });
   }
 
-  renderGuildUpgradesList() {
+  renderGuildUpgradesList(): void {
     const container = document.getElementById("guild-upgrades-list");
     if (!container) return;
 
@@ -234,7 +257,9 @@ export class GuildSystem {
             `;
 
       // Klick-Events für die Spenden-Buttons
-      div.querySelectorAll(".btn-donate-project").forEach((btn) => {
+      div
+        .querySelectorAll<HTMLButtonElement>(".btn-donate-project")
+        .forEach((btn) => {
         btn.onclick = () => {
           const type = btn.dataset.type;
           let amountToDonate = 0;
@@ -260,7 +285,7 @@ export class GuildSystem {
     });
   }
 
-  listenToGuildData() {
+  listenToGuildData(): void {
     const state = this.game.gameState;
     if (typeof firebase === "undefined" || !state.guildName) return;
 
@@ -313,7 +338,7 @@ export class GuildSystem {
     });
   }
 
-  buyGuildUpgrade(upgradeKey) {
+  buyGuildUpgrade(upgradeKey: string): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const state = this.game.gameState;
@@ -323,7 +348,7 @@ export class GuildSystem {
     const guildRef = firebase.database().ref(`guilds/${safeGuildName}`);
 
     guildRef.transaction(
-      (currentData) => {
+      (currentData: any) => {
         if (currentData) {
           const def = this.upgradeDefinitions[upgradeKey];
           const currentLevel =
@@ -357,7 +382,7 @@ export class GuildSystem {
     );
   }
 
-  updateGuildTimers() {
+  updateGuildTimers(): void {
     const state = this.game.gameState;
     const now = Date.now();
     let needsFullRender = false;
@@ -368,7 +393,7 @@ export class GuildSystem {
     // A) QUEST TIMER (Söldner)
     if (state.guildActiveQuests && state.guildActiveQuests.length > 0) {
       state.guildActiveQuests.forEach((q) => {
-        const elapsed = (now - q.startTime) / 1000;
+        const elapsed = (now - (q.startTime ?? 0)) / 1000;
         const timeLeft = Math.max(0, Math.ceil(q.duration - elapsed));
 
         if (timeLeft <= 0 && !q.notified) {
@@ -428,7 +453,7 @@ export class GuildSystem {
     }
   }
 
-  updateGuildsButton() {
+  updateGuildsButton(): void {
     const button = this.game.getById("open_guilds_button");
     if (!button) return;
     button.style.display = this.game.gameState.guildsUnlocked ? "block" : "none";
@@ -436,6 +461,13 @@ export class GuildSystem {
 
 
 }
+
+// Die Mixins hängen ihre Methoden zur Laufzeit an GuildSystem; die
+// Interface-Zusammenführung sagt TypeScript, welche Methoden dadurch da sind.
+export interface GuildSystem
+  extends GuildMercenariesMixin,
+    GuildBossMixin,
+    GuildRenderMixin {}
 
 applyMixin(GuildSystem, GuildMercenariesMixin);
 applyMixin(GuildSystem, GuildBossMixin);
