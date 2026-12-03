@@ -1,8 +1,10 @@
 // js/game/newsTicker.js – News-Ticker
-// Methoden von SmileyGame (siehe applyMixin in SG.js).
+// Methoden von SmileyGame (siehe applyMixin in SG.ts).
+
+import type { SmileyGame } from "../SG";
 
 export class NewsTickerMixin {
-  updateNewsTicker(manualText = null) {
+  updateNewsTicker(this: SmileyGame, manualText: string | null = null): void {
     const ticker = document.getElementById("news-ticker-text");
     if (!ticker) return;
 
@@ -79,11 +81,11 @@ export class NewsTickerMixin {
       newsOptions[Math.floor(Math.random() * newsOptions.length)];
 
     // Sanfter Übergang (Fade Effect Simulation via CSS opacity wäre ideal, hier direkt Text)
-    ticker.style.opacity = 0;
+    ticker.style.opacity = "0";
     setTimeout(() => {
       ticker.innerText = randomNews;
       ticker.style.color = "#009FFD"; // Standard Blau/Cyan
-      ticker.style.opacity = 1;
+      ticker.style.opacity = "1";
     }, 500);
   }
 }

@@ -1,7 +1,7 @@
 // js/SG.ts
 
 import { createInitialGameState } from "./GameState";
-import { GameInitializer } from "./GameInitializer.js";
+import { GameInitializer } from "./GameInitializer";
 import type { Utils } from "./Utils";
 import type { Mechanicalc } from "./Mechanicalc";
 import type { SaveSystem } from "./systems/SaveSystem";
@@ -18,11 +18,11 @@ import type { WikiSystem } from "./systems/WikiSystem";
 import type { PrestigeSystem } from "./systems/PrestigeSystem";
 import type { BuildingSystem } from "./systems/BuildingSystem";
 import type { GameState, PrestigeUpgrade, Artifact, GlobalUpgrade } from "./types";
-import { applyMixin } from "./game/applyMixin.js";
-import { ListenersMixin } from "./game/listeners.js";
-import { RandomEventsMixin } from "./game/randomEvents.js";
-import { NewsTickerMixin } from "./game/newsTicker.js";
-import { ActiveSkillsMixin } from "./game/activeSkills.js";
+import { applyMixin } from "./game/applyMixin";
+import { ListenersMixin } from "./game/listeners";
+import { RandomEventsMixin } from "./game/randomEvents";
+import { NewsTickerMixin } from "./game/newsTicker";
+import { ActiveSkillsMixin } from "./game/activeSkills";
 import {
   buildingsData,
   uniqueBuildingsData,
@@ -42,6 +42,22 @@ import("../firebase-logic.js").catch((err) =>
   console.warn("Cloud-Funktionen nicht verfügbar:", err.message),
 );
 
+export interface GameSystems {
+  save: SaveSystem;
+  input: InputSystem;
+  modal: ModalSystem;
+  buildings: BuildingSystem;
+  mine: DiamondMine;
+  guild: GuildSystem;
+  chat: ChatSystem;
+  pet: PetSystem;
+  sound: SoundSystem;
+  gem: GemSystem;
+  skin: SkinSystem;
+  wiki: WikiSystem;
+  prestige: PrestigeSystem;
+}
+
 declare global {
   interface Window {
     gameInstance?: SmileyGame;
@@ -57,19 +73,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   await game.init();
 });
 
-// Methoden aus js/game/*.js (per applyMixin angehängt) für TypeScript sichtbar machen.
+// Methoden aus js/game/*.ts (per applyMixin angehängt) für TypeScript sichtbar machen.
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
-interface SmileyGame
+export interface SmileyGame
   extends ListenersMixin,
     RandomEventsMixin,
     NewsTickerMixin,
     ActiveSkillsMixin {}
 
-class SmileyGame {
+export class SmileyGame {
   // --- Systeme (legt GameInitializer an) ---
   utils!: Utils;
   mechanicalc!: Mechanicalc;
-  systems: Record<string, unknown>;
+  systems = {} as GameSystems;
   initializer: GameInitializer;
   saveSystem!: SaveSystem;
   inputSystem!: InputSystem;
@@ -111,6 +127,9 @@ class SmileyGame {
 
   /** Aktiver Reiter der Diamantmine */
   diamondMineView?: string;
+  /** Einstellungen aus dem Settings-Dialog */
+  settingsToasts = true;
+  settingsDesktop = false;
 
   // ================================================================================================================
   // 0. KLASSE & CONSTRUCTOR
@@ -141,7 +160,6 @@ class SmileyGame {
     this.treeY = 0;
     this.treeZoom = 1;
 
-    this.systems = {};
     this.initializer = new GameInitializer(this);
   }
 
@@ -362,7 +380,7 @@ class SmileyGame {
   // 3. KERNLOGIK (Kauf & Reset)
   // ================================================================================================================
 
-  klickeSmiley(e?: MouseEvent): void {
+  klickeSmiley(e?: MouseEvent | null): void {
     // --- 1. COMBO LOGIK & PRESTIGE CHECKS ---
     let maxCombo = 3.0;
     let comboTime = 2000;

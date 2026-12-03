@@ -78,15 +78,18 @@ export class SaveSystem {
     return JSON.parse(json);
   }
 
-  load() {
-    const rawSave = localStorage.getItem(this.saveKey);
-    if (!rawSave) return;
+  /** Lädt einen Spielstand (aus `raw` oder, ohne Argument, aus dem localStorage). */
+  load(raw?: string): boolean {
+    const rawSave = raw ?? localStorage.getItem(this.saveKey);
+    if (!rawSave) return false;
 
     try {
       const parsed = this.decode(rawSave);
       this.applySaveData(parsed.gameState || parsed);
+      return true;
     } catch (error) {
       console.error("Spielstand konnte nicht geladen werden:", error);
+      return false;
     }
   }
 

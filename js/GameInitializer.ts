@@ -1,4 +1,4 @@
-// js/GameInitializer.js
+// js/GameInitializer.ts
 
 import { SaveSystem } from "./systems/SaveSystem";
 import { InputSystem } from "./systems/InputSystem";
@@ -15,9 +15,12 @@ import { PrestigeSystem } from "./systems/PrestigeSystem";
 import { BuildingSystem } from "./systems/BuildingSystem";
 import { Utils } from "./Utils";
 import { Mechanicalc } from "./Mechanicalc";
+import type { SmileyGame } from "./SG";
 
 export class GameInitializer {
-  constructor(game) {
+  game: SmileyGame;
+
+  constructor(game: SmileyGame) {
     this.game = game;
   }
 

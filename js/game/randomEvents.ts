@@ -1,8 +1,10 @@
 // js/game/randomEvents.js – Zufalls-Events (Buffs & Debuffs)
-// Methoden von SmileyGame (siehe applyMixin in SG.js).
+// Methoden von SmileyGame (siehe applyMixin in SG.ts).
+
+import type { SmileyGame } from "../SG";
 
 export class RandomEventsMixin {
-  spawnRandomEvent() {
+  spawnRandomEvent(this: SmileyGame) {
     // 1. Element erstellen
     const eventObj = document.createElement("div");
     eventObj.className = "rng-event-object";
@@ -33,7 +35,7 @@ export class RandomEventsMixin {
     }, 12000);
   }
 
-  triggerRandomEffect() {
+  triggerRandomEffect(this: SmileyGame) {
     const isPositive = Math.random() < 0.6; // 60% Chance auf Gut
 
     // Dauer für Effekte (30 oder 60 Sekunden)
@@ -86,7 +88,7 @@ export class RandomEventsMixin {
     this.saveSystem.save();
   }
 
-  checkBuffExpiration() {
+  checkBuffExpiration(this: SmileyGame) {
     const now = Date.now();
     let changed = false;
 
@@ -96,7 +98,7 @@ export class RandomEventsMixin {
       now > this.gameState.activeBuffs.spsEndTime
     ) {
       this.gameState.activeBuffs.spsMultiplier = 1;
-      delete this.gameState.activeBuffs.spsEndTime; // Zeitstempel löschen
+      this.gameState.activeBuffs.spsEndTime = null;
       this.showNotification("System wieder normal (SPS).", "info");
       changed = true;
     }
@@ -107,7 +109,7 @@ export class RandomEventsMixin {
       now > this.gameState.activeBuffs.costEndTime
     ) {
       this.gameState.activeBuffs.costMultiplier = 1;
-      delete this.gameState.activeBuffs.costEndTime;
+      this.gameState.activeBuffs.costEndTime = null;
       this.showNotification("Preise haben sich normalisiert.", "info");
       changed = true;
     }

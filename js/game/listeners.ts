@@ -1,14 +1,15 @@
 // js/game/listeners.js – Event-Listener, Settings-Dialog und Tooltips
-// Methoden von SmileyGame (siehe applyMixin in SG.js).
+// Methoden von SmileyGame (siehe applyMixin in SG.ts).
 
 import {
   buildingsData,
   uniqueBuildingsData,
 } from "../../data.js";
 
+import type { SmileyGame } from "../SG";
+
 export class ListenersMixin {
-  setupMainEventListeners() {
-    console.log("🔌 Starte Event-Listener Setup...");
+  setupMainEventListeners(this: SmileyGame) {
 
     // --- 1. NAVBAR HANDLER ---
     const navHome = document.getElementById("nav-home");
@@ -45,7 +46,6 @@ export class ListenersMixin {
     if (btnWiki) {
       btnWiki.addEventListener("click", (e) => {
         e.preventDefault();
-        console.log("📖 Wiki Button geklickt");
         this.openWiki();
       });
     } else {
@@ -56,7 +56,6 @@ export class ListenersMixin {
     const closeWikiBtn = document.getElementById("close-wiki-button");
     if (closeWikiBtn) {
       closeWikiBtn.addEventListener("click", () => {
-        console.log("📖 Wiki schließen");
         this.closeModal("wiki-modal");
       });
     } else {
@@ -100,7 +99,6 @@ export class ListenersMixin {
     if (btnMarket) {
       btnMarket.addEventListener("click", (e) => {
         e.preventDefault();
-        console.log("👾 Market Button geklickt");
 
         // Modal erstellen falls nicht vorhanden
         let bmModal = document.getElementById("blackmarket-modal");
@@ -167,7 +165,6 @@ export class ListenersMixin {
     if (btnSkins) {
       btnSkins.addEventListener("click", (e) => {
         e.preventDefault();
-        console.log("🎩 Skins Button geklickt");
 
         // Modal erstellen falls nicht vorhanden
         let wModal = document.getElementById("wardrobe-modal");
@@ -243,7 +240,7 @@ export class ListenersMixin {
     }
 
     // --- 4. SCHLIESSEN-BUTTONS ---
-    const closeMap = {
+    const closeMap: Record<string, string> = {
       "close-pet-shop-button": "pet-shop-modal",
       close_diamond_mine_button: "diamond-mine-modal",
       close_guilds_button: "guilds-modal",
@@ -263,7 +260,7 @@ export class ListenersMixin {
     const toggleContainer = document.getElementById("buy-amount-toggles");
     if (toggleContainer) {
       toggleContainer.addEventListener("click", (e) => {
-        const btn = e.target.closest(".btn-toggle");
+        const btn = (e.target as HTMLElement).closest<HTMLElement>(".btn-toggle");
         if (!btn) return;
 
         document
@@ -271,7 +268,7 @@ export class ListenersMixin {
           .forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
 
-        this.selectedBuyAmount = parseInt(btn.dataset.amount, 10);
+        this.selectedBuyAmount = parseInt(btn.dataset.amount ?? "1", 10);
         this.currentBuyAmount = this.selectedBuyAmount;
         this.updateBuildingUI();
       });
@@ -281,57 +278,57 @@ export class ListenersMixin {
     const grid = document.getElementById("building-grid");
     if (grid) {
       grid.addEventListener("click", (e) => {
-        const button = e.target.closest(".btn-buy");
+        const button = (e.target as HTMLElement).closest(".btn-buy");
         if (!button) return;
-        const buildingItem = button.closest(".building-item");
-        const index = parseInt(buildingItem.dataset.index, 10);
+        const buildingItem = button.closest<HTMLElement>(".building-item");
+        if (!buildingItem) return;
+        const index = parseInt(buildingItem.dataset.index ?? "", 10);
         if (!isNaN(index)) {
           this.kaufeMehrereGebaeude(index, this.currentBuyAmount || 1);
         }
       });
     }
 
-    console.log("✅ Event-Listener fertig gesetzt");
   }
 
-  setupPrestigeButtons() {
+  setupPrestigeButtons(this: SmileyGame) {
     return this.prestigeSystem.setupPrestigeButtons();
   }
 
-  respecPrestigeUpgrades() {
+  respecPrestigeUpgrades(this: SmileyGame) {
     return this.prestigeSystem.respecPrestigeUpgrades();
   }
 
-  setupInfoPageEventListeners() {
+  setupInfoPageEventListeners(this: SmileyGame) {
     return this.wikiSystem.setupInfoPageEventListeners();
   }
 
-  setupSettingsModalListeners() {
+  setupSettingsModalListeners(this: SmileyGame) {
     const settingsModal = this.getById("settings-modal");
     const openSettingsButton = this.getById("open-settings-button");
     const closeSettingsButton = this.getById("close-settings-button");
     const exportButton = this.getById("export-save-button");
     const importButton = this.getById("import-save-button");
-    const saveDataTextarea = this.getById("save-data-textarea");
+    const saveDataTextarea = this.getById("save-data-textarea") as HTMLTextAreaElement | null;
 
     // Audio Inputs
-    const musicVolumeSlider = this.getById("music-volume");
-    const soundVolumeSlider = this.getById("sound-volume");
+    const musicVolumeSlider = this.getById("music-volume") as HTMLInputElement | null;
+    const soundVolumeSlider = this.getById("sound-volume") as HTMLInputElement | null;
 
     // --- NEU: Benachrichtigungs Inputs ---
-    const toastCheck = this.getById("setting-toast-toggle");
-    const desktopCheck = this.getById("setting-desktop-toggle");
+    const toastCheck = this.getById("setting-toast-toggle") as HTMLInputElement | null;
+    const desktopCheck = this.getById("setting-desktop-toggle") as HTMLInputElement | null;
 
     // 1. Audio Listener
     if (musicVolumeSlider) {
       musicVolumeSlider.addEventListener("input", (e) => {
-        localStorage.setItem("musicVolume", e.target.value);
+        localStorage.setItem("musicVolume", (e.target as HTMLInputElement).value);
         this.soundSystem.setzeLautstaerke();
       });
     }
     if (soundVolumeSlider) {
       soundVolumeSlider.addEventListener("input", (e) => {
-        localStorage.setItem("soundVolume", e.target.value);
+        localStorage.setItem("soundVolume", (e.target as HTMLInputElement).value);
         this.soundSystem.setzeLautstaerke();
       });
     }
@@ -339,19 +336,19 @@ export class ListenersMixin {
     // 2. Benachrichtigungs Listener (NEU)
     if (toastCheck) {
       toastCheck.addEventListener("change", (e) => {
-        this.settingsToasts = e.target.checked;
-        localStorage.setItem("setting_toasts", e.target.checked);
+        this.settingsToasts = (e.target as HTMLInputElement).checked;
+        localStorage.setItem("setting_toasts", String((e.target as HTMLInputElement).checked));
         // Feedback nur wenn aktiviert (sonst sieht man es ja nicht)
-        if (e.target.checked)
+        if ((e.target as HTMLInputElement).checked)
           this.showNotification("Popups aktiviert!", "success");
       });
     }
 
     if (desktopCheck) {
       desktopCheck.addEventListener("change", (e) => {
-        const isActive = e.target.checked;
+        const isActive = (e.target as HTMLInputElement).checked;
         this.settingsDesktop = isActive;
-        localStorage.setItem("setting_desktop", isActive);
+        localStorage.setItem("setting_desktop", String(isActive));
 
         if (isActive) {
           // Browser um Erlaubnis fragen
@@ -364,15 +361,15 @@ export class ListenersMixin {
                 });
               } else {
                 // Wenn abgelehnt, Haken wieder rausnehmen
-                e.target.checked = false;
+                (e.target as HTMLInputElement).checked = false;
                 this.settingsDesktop = false;
-                localStorage.setItem("setting_desktop", false);
+                localStorage.setItem("setting_desktop", "false");
                 this.showNotification("Berechtigung verweigert.", "error");
               }
             });
           } else {
             this.showNotification("Browser unterstützt keine Notis.", "error");
-            e.target.checked = false;
+            (e.target as HTMLInputElement).checked = false;
           }
         }
       });
@@ -448,7 +445,7 @@ export class ListenersMixin {
     });
   }
 
-  setupTooltips() {
+  setupTooltips(this: SmileyGame) {
     const tooltip = this.getById("custom-tooltip");
     if (!tooltip) return;
 
@@ -476,23 +473,23 @@ export class ListenersMixin {
     // Mouseover-Logik für Elemente mit 'data-tooltip' Attribut
     // Wir nutzen Event Delegation, das spart Performance
     document.body.addEventListener("mouseover", (e) => {
-      const target = e.target.closest("[data-tooltip-type]");
+      const target = (e.target as HTMLElement).closest<HTMLElement>("[data-tooltip-type]");
       if (target) {
         const type = target.dataset.tooltipType;
         const index = target.dataset.index; // Optional, für Arrays
-        this.showCustomTooltip(type, index);
+        this.showCustomTooltip(type ?? "", index);
       }
     });
 
     document.body.addEventListener("mouseout", (e) => {
-      const target = e.target.closest("[data-tooltip-type]");
+      const target = (e.target as HTMLElement).closest<HTMLElement>("[data-tooltip-type]");
       if (target) {
         tooltip.style.display = "none";
       }
     });
   }
 
-  showCustomTooltip(type, index) {
+  showCustomTooltip(this: SmileyGame, type: string, index?: string): void {
     const tooltip = this.getById("custom-tooltip");
     if (!tooltip) return;
 
@@ -500,7 +497,7 @@ export class ListenersMixin {
 
     // --- TYP 1: GEBÄUDE KAUFEN ---
     if (type === "building") {
-      const i = parseInt(index);
+      const i = parseInt(index ?? "0", 10);
       const building =
         i === 8
           ? uniqueBuildingsData.find((u) => u.id === "diamond_mine")
@@ -508,7 +505,11 @@ export class ListenersMixin {
 
       if (building) {
         const count = this.gameState.buildingCounts[i];
-        const baseSPS = building.baseSPS * (building.prestigeMulti || 1);
+        // Die Diamanten-Mine (unique) hat keine SPS-Werte
+        const isRegular = "baseSPS" in building;
+        const baseSPS = isRegular
+          ? building.baseSPS * (building.prestigeMulti || 1)
+          : 0;
         const totalSPS =
           baseSPS * count * this.gameState.globalerPrestigeMultiplikator;
 
@@ -528,8 +529,12 @@ export class ListenersMixin {
         htmlContent = `
                     <h4>${building.name}</h4>
                     <div class="tooltip-stat"><span>Besitz:</span> <span class="highlight-gold">${count}</span></div>
-                    <div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${this.utils.formatNumber(baseSPS)} SPS</span></div>
-                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${this.utils.formatNumber(totalSPS)} SPS</span></div>
+                    ${
+                      isRegular
+                        ? `<div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${this.utils.formatNumber(baseSPS)} SPS</span></div>
+                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${this.utils.formatNumber(totalSPS)} SPS</span></div>`
+                        : ""
+                    }
                     <hr style="border-color:#555; margin:5px 0;">
                     <div class="tooltip-stat">
                         <span>Kosten (${i === 8 ? "1x" : amount + "x"}):</span> 

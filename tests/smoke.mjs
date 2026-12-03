@@ -190,6 +190,31 @@ try {
     assert.equal(result.name, "Tëst 😀");
   });
 
+  await check("Spielstand-Import über den Button übernimmt den Code", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const raw = await page.evaluate(() => {
+      const game = window.gameInstance;
+      game.gameState.playerName = "Importiert";
+      game.saveSystem.save();
+      const code = localStorage.getItem("smileyGameSave");
+      game.gameState.playerName = "Alt";
+      game.saveSystem.save();
+      return code;
+    });
+    page.on("dialog", (d) => d.accept());
+    await page.evaluate((code) => {
+      document.getElementById("save-data-textarea").value = code;
+    }, raw);
+    const reloaded = page.waitForNavigation();
+    await page.evaluate(() => document.getElementById("import-save-button").click());
+    await reloaded;
+    await page.waitForFunction(() => window.gameInstance);
+    const name = await page.evaluate(() => window.gameInstance.gameState.playerName);
+    await page.context().close();
+    assert.equal(name, "Importiert");
+  });
+
   await check("neues Spiel ohne Spielstand startet ohne Fehler", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

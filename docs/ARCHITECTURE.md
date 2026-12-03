@@ -32,7 +32,7 @@ Smiley-Game/
 │   ├── smiley.png, icon.png, favicon.svg, manifest.json
 ├── js/
 │   ├── SG.ts                  # Hauptklasse SmileyGame
-│   ├── GameInitializer.js     # Startreihenfolge (Systeme anlegen, UI aufbauen)
+│   ├── GameInitializer.ts     # Startreihenfolge (Systeme anlegen, UI aufbauen)
 │   ├── GameState.ts           # createInitialGameState()
 │   ├── types.ts               # Typen: Spieldaten und GameState
 │   ├── Utils.ts               # formatNumber, Intervalle, Offline-Fortschritt
@@ -42,11 +42,11 @@ Smiley-Game/
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts
 │   │   └── guild.ts           # Quest-, Projekt- und Söldner-Talent-Daten
 │   ├── game/                  # Teile von SmileyGame (Mixins)
-│   │   ├── applyMixin.js
-│   │   ├── listeners.js       # Event-Listener, Settings, Tooltips
-│   │   ├── randomEvents.js    # Zufalls-Events (Buffs/Debuffs)
-│   │   ├── newsTicker.js
-│   │   └── activeSkills.js    # Aktive Skills
+│   │   ├── applyMixin.ts
+│   │   ├── listeners.ts       # Event-Listener, Settings, Tooltips
+│   │   ├── randomEvents.ts    # Zufalls-Events (Buffs/Debuffs)
+│   │   ├── newsTicker.ts
+│   │   └── activeSkills.ts    # Aktive Skills
 │   └── systems/               # Feature-Systeme
 │       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
 │       ├── InputSystem.ts     # Tastatur/Hotkeys
@@ -96,8 +96,8 @@ Größere Methodengruppen liegen in eigenen Dateien als Klassen und werden mit `
 
 ```javascript
 // js/SG.ts
-import { applyMixin } from "./game/applyMixin.js";
-import { ActiveSkillsMixin } from "./game/activeSkills.js";
+import { applyMixin } from "./game/applyMixin";
+import { ActiveSkillsMixin } from "./game/activeSkills";
 // ...
 applyMixin(SmileyGame, ActiveSkillsMixin);
 ```

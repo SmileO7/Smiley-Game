@@ -5,7 +5,7 @@
 // ================================================================================================================
 
 import { guildUpgradesData } from "../../data.js";
-import { applyMixin } from "../game/applyMixin.js";
+import { applyMixin } from "../game/applyMixin";
 import { GuildMercenariesMixin } from "./guild/mercenaries";
 import { GuildBossMixin } from "./guild/boss";
 import { GuildRenderMixin } from "./guild/render";
