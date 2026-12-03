@@ -112,6 +112,7 @@ export class GameInitializer {
     game.updateGlobalUpgradeUI();
     game.updatePrestigeUI();
     game.soundSystem.ladeAudioEinstellungen();
+    game.skinSystem.updateSmileyAppearance();
   }
 
   setupEventListeners() {

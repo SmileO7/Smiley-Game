@@ -4,6 +4,7 @@
 // === SUB-SYSTEM: DER KLEIDERSCHRANK (Skins & Visuals) ===
 // ================================================================================================================
 
+import { SMILEY_FACE_SVG } from "../ui/smileyFace";
 import type { GameState, Skin } from "../types";
 
 /** Was SkinSystem vom Spiel braucht (SmileyGame erfüllt das). */
@@ -220,8 +221,9 @@ export class SkinSystem {
     const skinId = state.activeSkin || "default";
     const skin = this.skins.find((s) => s.id === skinId) || this.skins[0];
 
-    // 1. Icon ändern
-    btn.innerText = skin.icon;
+    // 1. Icon ändern (der Standard-Skin ist das gezeichnete SVG-Gesicht)
+    if (skin.id === "default") btn.innerHTML = SMILEY_FACE_SVG;
+    else btn.innerText = skin.icon;
 
     // 2. CSS Klassen resetten und neue setzen
     // Wir behalten 'active-key' und 'anim-squish' bei, falls sie gerade laufen

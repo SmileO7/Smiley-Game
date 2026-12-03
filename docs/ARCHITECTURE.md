@@ -36,6 +36,7 @@ Smiley-Game/
 │   ├── types.ts               # Typen: Spieldaten und GameState
 │   ├── Utils.ts               # formatNumber, Intervalle, Offline-Fortschritt
 │   ├── Mechanicalc.ts         # Berechnungen (Boni, SPS, Prestige-Effekte)
+│   ├── ui/smileyFace.ts       # SVG-Gesicht des Klick-Buttons
 │   ├── data/                  # Spieldaten nach Themen
 │   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts

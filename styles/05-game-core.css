@@ -10,10 +10,16 @@
   align-items: center;
   justify-content: center;
 
-  background: rgba(0, 159, 253, 0.1);
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(0, 159, 253, 0.28),
+    rgba(1, 22, 56, 0.7)
+  );
   border: 3px solid #009ffd;
   border-radius: 50%;
-  box-shadow: 0 0 20px rgba(0, 159, 253, 0.2);
+  box-shadow:
+    0 0 20px rgba(0, 159, 253, 0.3),
+    inset 0 0 18px rgba(0, 159, 253, 0.25);
 
   cursor: pointer;
   outline: none;
@@ -22,7 +28,15 @@
   font-size: 80px;
   line-height: 1;
 
-  transition: transform 0.1s ease;
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.2s ease;
+}
+
+#smiley_button:hover {
+  box-shadow:
+    0 0 30px rgba(0, 159, 253, 0.5),
+    inset 0 0 22px rgba(0, 159, 253, 0.35);
 }
 
 #smiley_button:active {
@@ -34,6 +48,66 @@
   height: 70%;
   object-fit: contain;
   pointer-events: none;
+}
+
+/* Gezeichnetes Gesicht (Standard-Skin, siehe js/ui/smileyFace.ts) */
+#smiley_button .smiley-face {
+  width: 82%;
+  height: 82%;
+  pointer-events: none;
+  animation: smiley-bob 3.2s ease-in-out infinite;
+}
+
+#smiley_button .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smiley-blink 5s infinite;
+}
+
+#smiley_button .mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.1s ease;
+}
+
+/* Beim Klick (auch per Taste): Augen zukneifen, breiteres Lächeln */
+#smiley_button.anim-squish .eye,
+#smiley_button.active-key .eye {
+  animation: none;
+  transform: scaleY(0.25);
+}
+
+#smiley_button.anim-squish .mouth,
+#smiley_button.active-key .mouth {
+  transform: scale(1.12, 1.18);
+}
+
+@keyframes smiley-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes smiley-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #smiley_button .smiley-face,
+  #smiley_button .eye {
+    animation: none;
+  }
 }
 
 /* #endregion */
