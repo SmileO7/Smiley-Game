@@ -999,6 +999,25 @@ try {
     await page.context().close();
   });
 
+  await check("Mine: erstes Öffnen zeigt Titel, Werkzeuge und verdeckte Felder", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const g = window.gameInstance;
+      g.gameState.diamondMineUnlocked = true;
+      g.updateDiamondMineStatus();
+      g.openModal("diamond-mine-modal");
+      return {
+        title: document.getElementById("mine-title")?.textContent,
+        hidden: document.querySelectorAll(".mine-tile.hidden").length,
+      };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.match(r.title, /Ebene/);
+    assert.equal(r.hidden, 25);
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();

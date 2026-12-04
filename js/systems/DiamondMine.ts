@@ -479,7 +479,7 @@ export class DiamondMine {
 
 
   updateMineVisuals(): void {
-    if (this.game.diamondMineView !== "mine") return;
+    if ((this.game.diamondMineView || "mine") !== "mine") return;
     if (!document.getElementById("mine-interface-wrapper")) return;
 
     const state = this.game.gameState;
