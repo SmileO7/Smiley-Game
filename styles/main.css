@@ -22,6 +22,7 @@
 
 .stats-header {
   font-size: 1.1rem;
+  letter-spacing: 1px;
   margin: 0 0 8px 0;
   color: #fff;
   display: flex;
@@ -64,6 +65,8 @@
 .stats-value-large {
   font-size: 1.7rem;
   font-weight: bold;
+  line-height: 1.1;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
   color: #ffd700;
   display: flex;
   align-items: center;
@@ -141,6 +144,8 @@
   align-items: center;
   gap: 2px;
   min-width: 0;
+  text-align: center;
+  font-size: 0.8rem;
 }
 
 /* Global Boost und Diamanten nebeneinander */
@@ -214,13 +219,6 @@
   border-radius: 10px;
   padding: 12px;
   margin-top: 12px;
-}
-
-.evolution-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
 }
 
 .evolution-label {

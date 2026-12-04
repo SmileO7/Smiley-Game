@@ -515,75 +515,6 @@
    📊 STATS BOX
    ========================= */
 
-.stats-header {
-  margin-bottom: 10px;
-  padding-bottom: 5px;
-  color: var(--color-accent-blue);
-  font-size: 1.1rem;
-  letter-spacing: 1px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.stats-main-display {
-  margin-bottom: 10px;
-  text-align: center;
-}
-
-.stats-label-small {
-  color: #888;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-}
-
-.stats-value-large {
-  color: #fff;
-  font-size: 2rem;
-  font-weight: bold;
-  line-height: 1.1;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-}
-
-.stats-grid-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.stats-card-small {
-  padding: 5px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 6px;
-}
-
-.stats-value-medium {
-  color: var(--color-accent-blue);
-  font-size: 1rem;
-  font-weight: bold;
-}
-
-.stats-subtext {
-  color: #666;
-  font-size: 0.65rem;
-}
-
-.global-boost-box {
-  margin-bottom: 8px;
-  padding: 4px;
-  text-align: center;
-  font-size: 0.8rem;
-  background: rgba(0, 159, 253, 0.1);
-  border: 1px solid var(--color-accent-blue);
-  border-radius: 4px;
-}
-
-.diamond-display-box {
-  padding-top: 5px;
-  text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
 .diamond-text {
   color: #b9f2ff;
   font-size: 1rem;
@@ -1149,11 +1080,3 @@ input[type="range"] {
   margin-right: 6px;
 }
 
-/* Oder wenn du text-green/text-red bevorzugst: */
-.text-green {
-  color: #4caf50;
-}
-
-.text-red {
-  color: #f44336;
-}
