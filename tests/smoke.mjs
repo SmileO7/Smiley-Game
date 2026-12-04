@@ -385,7 +385,7 @@ try {
       const problems = [];
       cards.forEach((card, i) => {
         const text = (selector) => card.querySelector(selector)?.innerText.trim();
-        if (!text("h3")) problems.push(`Karte ${i}: Name fehlt`);
+        if (!text(".building-title")) problems.push(`Karte ${i}: Name fehlt`);
         for (const id of [`building-count-${i}`, `building-sps-${i}`, `buy-btn-${i}`]) {
           if (!card.querySelector(`#${id}`)) problems.push(`Karte ${i}: #${id} fehlt`);
         }
