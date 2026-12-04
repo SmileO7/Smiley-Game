@@ -71,6 +71,69 @@ export class DiamondMine {
     }
   }
 
+  /** Artefakte, die der Spieler noch nicht gefunden hat. */
+  getMissingArtifacts(): Artifact[] {
+    const owned = this.game.gameState.collectedArtifacts ?? [];
+    return this.game.artifactsData.filter((a) => !owned.includes(a.id));
+  }
+
+  /** Zufälliges fehlendes Artefakt, seltene sind unwahrscheinlicher. */
+  pickArtifactId(): string {
+    const weights = { common: 4, rare: 3, epic: 2, legendary: 1 };
+    const missing = this.getMissingArtifacts();
+    const total = missing.reduce((sum, a) => sum + weights[a.rarity], 0);
+    let roll = Math.random() * total;
+    for (const art of missing) {
+      roll -= weights[art.rarity];
+      if (roll <= 0) return art.id;
+    }
+    return missing[0]?.id ?? "";
+  }
+
+  /**
+   * Feldtypen einer normalen Ebene, höchste Priorität zuerst. Ein Feld nimmt
+   * den ersten Typ, dessen Schwelle der Zufallswert (0–1) überschreitet;
+   * alles darunter ist Gestein. Erzeugung und Analyse-Anzeige nutzen dieselbe Liste.
+   */
+  getNormalTileThresholds(depth: number): [MineTileType, number][] {
+    const state = this.game.gameState;
+    const depthBonus = Math.min(0.3, (depth - 1) * 0.01);
+    const fossilBonus = (state.mineResearch.fossil_scanner || 0) * 0.02;
+    // Söldner-Talente: "Geologe" (Smaragde) und "Sprengmeister" (TNT/Bohrer)
+    const emeraldMult = getBestGuildTalentBonus(state.guildMercenaries, "emerald");
+    const toolMult = getBestGuildTalentBonus(state.guildMercenaries, "tools");
+
+    const list: [MineTileType, number][] = [
+      ["artifact", 0.99],
+      ["fossil", 0.98 - fossilBonus],
+      ["tool_tnt", 1 - 0.05 * toolMult],
+      ["tool_drill", 1 - 0.07 * toolMult],
+    ];
+    if (depth >= 5) {
+      // Smaragde nur tief unten
+      list.push(["emerald", 1 - 0.07 * toolMult - 0.05 * emeraldMult]);
+    }
+    list.push(
+      ["treasure", 0.85 - depthBonus],
+      ["diamond", 0.7 - depthBonus],
+      ["gold", 0.45],
+    );
+    return list;
+  }
+
+  /** Wahrscheinlichkeit je Feldtyp (0–1) aus den Schwellen; Rest ist Gestein. */
+  getNormalTileChances(depth: number): Record<string, number> {
+    const chances: Record<string, number> = {};
+    let covered = 1; // ab hier nach unten ist noch nichts vergeben
+    for (const [type, threshold] of this.getNormalTileThresholds(depth)) {
+      const th = Math.min(covered, Math.max(0, threshold));
+      chances[type] = (chances[type] ?? 0) + (covered - th);
+      covered = th;
+    }
+    chances.stone = covered;
+    return chances;
+  }
+
   generateMineGrid() {
     const state = this.game.gameState;
     const grid: (MineTile | null)[] = new Array(25).fill(null);
@@ -134,38 +197,34 @@ export class DiamondMine {
         };
       }
 
-      // Boni berechnen
-      const depthBonus = Math.min(0.3, (depth - 1) * 0.01);
-      const fossilBonus = (state.mineResearch.fossil_scanner || 0) * 0.02;
-      // Söldner-Talente: "Geologe" (Smaragde) und "Sprengmeister" (TNT/Bohrer)
-      const emeraldMult = getBestGuildTalentBonus(
-        state.guildMercenaries,
-        "emerald",
-      );
-      const toolMult = getBestGuildTalentBonus(state.guildMercenaries, "tools");
+      const thresholds = this.getNormalTileThresholds(depth);
+      const hasArtifactsLeft = this.getMissingArtifacts().length > 0;
 
       for (let i = 0; i < size; i++) {
         if (grid[i]) continue;
         const rng = Math.random();
         let type: MineTileType = "stone"; // Das ist die "Niete"
-
-        // Wahrscheinlichkeiten
-        if (rng > 0.98 - fossilBonus) type = "fossil";
-        else if (rng > 1 - 0.05 * toolMult)
-          type = "tool_tnt"; // 5% Chance auf TNT (x Sprengmeister)
-        else if (rng > 1 - 0.07 * toolMult)
-          type = "tool_drill"; // 2% Chance auf Bohrer (x Sprengmeister)
-        else if (isEmeraldLayer && rng > 1 - 0.07 * toolMult - 0.05 * emeraldMult)
-          type = "emerald"; // Smaragde nur tief unten!
-        else if (rng > 0.85 - depthBonus) type = "treasure";
-        else if (rng > 0.7 - depthBonus) type = "diamond";
-        else if (rng > 0.45) type = "gold";
+        for (const [tileType, threshold] of thresholds) {
+          if (rng > threshold) {
+            type = tileType;
+            break;
+          }
+        }
+        // Nur ein Artefakt pro Ebene und nur, wenn noch eines fehlt
+        if (type === "artifact") {
+          if (!hasArtifactsLeft || grid.some((t) => t?.type === "artifact")) {
+            type = "fossil";
+          }
+        }
 
         grid[i] = {
           id: i,
           type: type,
           revealed: false,
-          content: this.getLootContent(type),
+          content:
+            type === "artifact"
+              ? this.pickArtifactId()
+              : this.getLootContent(type),
         };
       }
     }
@@ -234,6 +293,16 @@ export class DiamondMine {
     } else if (tile.type === "fossil") {
       state.fossilien += amount;
       this.showLootText(index, `+${amount} 🦖`, "#e0e0e0"); // Grau/Weiß
+    } else if (tile.type === "artifact") {
+      const art = this.game.artifactsData.find((a) => a.id === tile.content);
+      const owned = (state.collectedArtifacts ??= []);
+      if (art && !owned.includes(art.id)) {
+        owned.push(art.id);
+        this.showLootText(index, `+1 ${ARTIFACT_ICONS[art.id] || "🏺"}`, "#FFD700");
+        this.game.showNotification(`🏺 Artefakt gefunden: ${art.name}!`, "success");
+        this.game.applyAllBoni();
+        this.game.updateUI();
+      }
     } else if (tile.type === "tool_tnt") {
       state.mineInventory.tnt++;
       this.showLootText(index, "+1 🧨", "#ff5252"); // Rot
@@ -686,35 +755,27 @@ export class DiamondMine {
     // --- 2. Drop-Chancen Berechnung (Dynamisch) ---
     const state = this.game.gameState;
     const depth = state.mineDepth || 1;
-    const depthBonus = Math.min(0.3, (depth - 1) * 0.01); // Max 30% Bonus
-    const fossilBonus = (state.mineResearch.fossil_scanner || 0) * 0.02;
     const isEmerald = depth >= 5;
-
-    // Wir berechnen die Wahrscheinlichkeiten basierend auf deiner generateMineGrid Logik
-    const chanceArt = 1; // 1%
-    const chanceFossil = Math.round((0.99 - (0.98 - fossilBonus)) * 100); // 1% Basis + Bonus
-    const toolMult = getBestGuildTalentBonus(state.guildMercenaries, "tools");
-    const emeraldMult = getBestGuildTalentBonus(state.guildMercenaries, "emerald");
-    const chanceTNT = Math.round(5 * toolMult);
-    const chanceDrill = Math.round(2 * toolMult);
-    const chanceEmerald = isEmerald ? Math.round(5 * emeraldMult) : 0;
-
-    // Schätzung für die variablen Werte
-    const chanceTreasure = Math.round((0.15 + depthBonus) * 100) - 10;
-    const chanceDiamond = Math.round((0.25 + depthBonus) * 100) - 10;
-    const chanceGold = 25;
-
-    // Der Rest ist Stein
-    const sumChance =
-      chanceArt +
-      chanceFossil +
-      chanceTNT +
-      chanceDrill +
-      chanceEmerald +
-      chanceTreasure +
-      chanceDiamond +
-      chanceGold;
-    const chanceStone = Math.max(0, 100 - sumChance);
+    const chances = this.getNormalTileChances(depth);
+    const pct = (type: string) => Math.round((chances[type] ?? 0) * 100);
+    const chanceArt = this.getMissingArtifacts().length > 0 ? pct("artifact") : 0;
+    const chanceFossil = pct("fossil");
+    const chanceTools = pct("tool_tnt") + pct("tool_drill");
+    const chanceEmerald = pct("emerald");
+    const chanceTreasure = pct("treasure");
+    const chanceDiamond = pct("diamond");
+    const chanceGold = pct("gold");
+    const chanceStone = Math.max(
+      0,
+      100 -
+        chanceArt -
+        chanceFossil -
+        chanceTools -
+        chanceEmerald -
+        chanceTreasure -
+        chanceDiamond -
+        chanceGold,
+    );
 
     // --- 3. Drop-Chancen Tabelle (HTML) ---
     html += `
@@ -725,12 +786,12 @@ export class DiamondMine {
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:0.9em;">
                     <div style="color:#FFD700">🏺 Artefakte: <strong>${chanceArt}%</strong></div>
                     <div style="color:#e0e0e0">🦖 Fossilien: <strong>${chanceFossil}%</strong></div>
-                    <div style="color:#ff5252">🧨 Werkzeuge: <strong>${chanceTNT + chanceDrill}%</strong></div>
+                    <div style="color:#ff5252">🧨 Werkzeuge: <strong>${chanceTools}%</strong></div>
                     <div style="color:#00ff88">💚 Smaragde: <strong>${chanceEmerald}%</strong> ${!isEmerald ? "<small>(ab Ebene 5)</small>" : ""}</div>
-                    <div style="color:#009ffd">🎁 Schätze: <strong>~${chanceTreasure}%</strong></div>
-                    <div style="color:#009ffd">💎 Diamanten: <strong>~${chanceDiamond}%</strong></div>
+                    <div style="color:#009ffd">🎁 Schätze: <strong>${chanceTreasure}%</strong></div>
+                    <div style="color:#009ffd">💎 Diamanten: <strong>${chanceDiamond}%</strong></div>
                     <div style="color:#ffeb3b">💰 Goldadern: <strong>${chanceGold}%</strong></div>
-                    <div style="color:#888">🪨 Gestein: <strong>~${chanceStone}%</strong></div>
+                    <div style="color:#888">🪨 Gestein: <strong>${chanceStone}%</strong></div>
                 </div>
             </div>
         `;

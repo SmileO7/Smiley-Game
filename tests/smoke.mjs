@@ -708,6 +708,60 @@ try {
     assert.ok(r.tnt3 > r.tnt0, `TNT ${r.tnt0} -> ${r.tnt3}`);
   });
 
+  await check("Mine: Artefakte werden gefunden, Analyse stimmt mit Erzeugung überein", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      const m = game.mineSystem;
+      const out = {};
+      s.guildMercenaries = [];
+      s.mineDepth = 10;
+      const ch = m.getNormalTileChances(10);
+      out.sum = Object.values(ch).reduce((a, b) => a + b, 0);
+      // Erzeugte Häufigkeit gegen Tabelle
+      s.collectedArtifacts = [];
+      const counts = {};
+      let total = 0;
+      for (let i = 0; i < 600; i++) {
+        s.isTreasureRoom = false;
+        m.generateMineGrid();
+        s.mineGrid.forEach((t) => { counts[t.type] = (counts[t.type] || 0) + 1; total++; });
+      }
+      out.goldDiff = Math.abs(counts.gold / total - ch.gold);
+      out.stoneDiff = Math.abs(counts.stone / total - ch.stone);
+      out.artifactTiles = counts.artifact || 0;
+      // Artefakt aufdecken -> eingesammelt, Bonus aktiv
+      s.mineGrid = Array.from({ length: 25 }, (_, i) => ({ id: i, type: "stone", revealed: false, content: 0 }));
+      s.mineGrid[3] = { id: 3, type: "artifact", revealed: false, content: "art_coin" };
+      m.processTile(3);
+      out.collected = [...s.collectedArtifacts];
+      // Alle gesammelt -> keine Artefakt-Felder mehr
+      s.collectedArtifacts = game.artifactsData.map((a) => a.id);
+      let more = 0;
+      for (let i = 0; i < 200; i++) {
+        s.isTreasureRoom = false;
+        m.generateMineGrid();
+        more += s.mineGrid.filter((t) => t.type === "artifact").length;
+      }
+      out.more = more;
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      m.renderMineResearch(host);
+      out.analysis = host.textContent.includes("Analyse");
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(Math.abs(r.sum - 1) < 1e-9, `Summe ${r.sum}`);
+    assert.ok(r.goldDiff < 0.02 && r.stoneDiff < 0.02, `Abweichung ${r.goldDiff} ${r.stoneDiff}`);
+    assert.ok(r.artifactTiles > 0, "keine Artefakt-Felder erzeugt");
+    assert.deepEqual(r.collected, ["art_coin"]);
+    assert.equal(r.more, 0);
+    assert.ok(r.analysis);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

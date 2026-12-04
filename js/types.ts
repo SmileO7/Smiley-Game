@@ -362,7 +362,7 @@ export type MineTileType =
   | "tool_tnt"
   | "tool_drill"
   | "fossil"
-  | "artifact"; // "artifact" wird nie erzeugt, bleibt aber für alte Spielstände darstellbar
+  | "artifact"; // content = Artefakt-ID
 
 export interface MineTile {
   id: number;
