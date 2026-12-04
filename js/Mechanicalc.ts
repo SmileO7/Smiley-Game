@@ -87,8 +87,8 @@ export class Mechanicalc {
             effects.guildsUnlocked = true;
             break;
           case "global_mult":
+            // Wirkt auf Klicks über spsMultiplier (siehe getClickStrength)
             effects.spsMultiplier *= 1 + upgrade.value;
-            effects.clickMultiplier *= 1 + upgrade.value;
             break;
           case "crit_chance":
             effects.critChanceBonus += upgrade.value;
@@ -293,8 +293,8 @@ export class Mechanicalc {
             this.gameState.prestigePointMultiplier += bonus.value;
             break;
           case "global_mult":
+            // Klicks bekommen das über globalSPSMultiplier mit
             bonusSps += bonus.value;
-            prestigeClickMultiplier += bonus.value;
             break;
           case "cost_reduction_global":
             this.gameState.globalCostReduction += bonus.value;
@@ -380,8 +380,8 @@ export class Mechanicalc {
     if (gemUps["gem_double"]) {
       // Da Max Level = 1 ist, einfach * 2 rechnen
       const doubleMulti = 2;
+      // Klicks bekommen das über globalSPSMultiplier mit
       this.gameState.globalSPSMultiplier *= doubleMulti;
-      prestigeClickMultiplier += doubleMulti - 1;
     }
 
     // 4. Offline Bonus (Zeit-Dehner)

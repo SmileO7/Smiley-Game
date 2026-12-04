@@ -727,7 +727,10 @@ try {
       for (let i = 0; i < 600; i++) {
         s.isTreasureRoom = false;
         m.generateMineGrid();
-        s.mineGrid.forEach((t) => { counts[t.type] = (counts[t.type] || 0) + 1; total++; });
+        s.mineGrid.forEach((t) => {
+          if (t.type === "passage" || t.type === "secret_passage") return; // feste Felder
+          counts[t.type] = (counts[t.type] || 0) + 1; total++;
+        });
       }
       out.goldDiff = Math.abs(counts.gold / total - ch.gold);
       out.stoneDiff = Math.abs(counts.stone / total - ch.stone);
@@ -760,6 +763,37 @@ try {
     assert.deepEqual(r.collected, ["art_coin"]);
     assert.equal(r.more, 0);
     assert.ok(r.analysis);
+  });
+
+  await check("Klick-Rechnung: Gewinn-Verdoppler und Gott-Modus zählen einmal, Anzeige stimmt", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      s.gemUpgrades = {};
+      s.diamondShopPurchases = {};
+      s.skills.frenzy.active = false;
+      s.skills.shards.active = false;
+      s.klickKraft = 1000;
+      game.applyAllBoni();
+      const base = game.getClickStrength();
+      s.gemUpgrades = { gem_double: 1 };
+      game.applyAllBoni();
+      const doubled = game.getClickStrength();
+      s.gemUpgrades = {};
+      s.diamondShopPurchases = { 9: 1 }; // Göttliche Energie: x1.5 auf alles
+      game.applyAllBoni();
+      const god = game.getClickStrength();
+      game.updateUI();
+      const shown = document.getElementById("smileys_pro_klick_anzeige").innerText;
+      return { base, doubled, god, shown, expected: game.utils.formatNumber(god) };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.doubled, r.base * 2, `Verdoppler ${r.base} -> ${r.doubled}`);
+    assert.ok(Math.abs(r.god / r.base - 1.5) < 0.01, `Gott-Modus ${r.base} -> ${r.god}`);
+    assert.equal(r.shown, r.expected, "Klick-Anzeige weicht vom echten Wert ab");
   });
 
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {

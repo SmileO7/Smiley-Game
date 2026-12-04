@@ -513,7 +513,7 @@ export class SmileyGame {
       strength *= this.gameState.globalerPrestigeMultiplikator;
     }
 
-    strength *= this.gameState.godModeMultiplier;
+    // (godModeMultiplier steckt schon in globalerPrestigeMultiplikator)
 
     // --- SKILL BOOSTS FÜR KLICKS ---
     if (this.gameState.skills && this.gameState.skills.frenzy.active) {
@@ -810,8 +810,7 @@ export class SmileyGame {
       );
 
     // Klick-Werte berechnen
-    const totalClickPower =
-      this.gameState.klickKraft * this.gameState.klickKraftMultiplier;
+    const totalClickPower = this.getClickStrength();
 
     const smileysProKlickEl = this.getById("smileys_pro_klick_anzeige");
     if (smileysProKlickEl) {
