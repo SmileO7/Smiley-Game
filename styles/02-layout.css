@@ -86,12 +86,14 @@ main {
 
 .main-layout {
   display: grid;
-  /* Rechte Spalte breiter: Gebäude stehen zweispaltig */
-  grid-template-columns: 300px minmax(360px, 520px) minmax(500px, 580px);
+  /* Links: Smiley + Stats, Mitte: Skills + Upgrade (schmal), rechts: Gebäude
+     (breit, zweispaltig). Das Layout füllt genau die Höhe unter Navbar und
+     Ticker; jede Spalte scrollt für sich. */
+  grid-template-columns: 340px minmax(320px, 380px) minmax(500px, 580px);
   justify-content: center;
   gap: 20px;
 
-  min-height: calc(100vh - var(--app-top-offset));
+  height: calc(100vh - var(--app-top-offset));
   max-width: 1800px;
   padding: 10px 20px;
   margin: 0 auto;
@@ -126,6 +128,7 @@ main {
     grid-template-rows: auto auto auto;
     gap: 10px;
     padding: 10px;
+    height: auto;
     min-height: calc(100vh - var(--app-top-offset));
   }
 

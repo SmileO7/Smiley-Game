@@ -7,7 +7,7 @@
    ========================= */
 @media (max-width: 1400px) {
   .main-layout {
-    grid-template-columns: 260px 1fr minmax(460px, 520px);
+    grid-template-columns: 300px minmax(280px, 1fr) minmax(460px, 520px);
     gap: 10px;
     padding: 10px;
   }

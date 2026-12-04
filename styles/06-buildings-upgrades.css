@@ -6,7 +6,8 @@
 .right-column {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--app-top-offset));
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
   padding: 5px;
 }
