@@ -106,7 +106,6 @@ main {
   height: 100%;
   padding: 5px;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .middle-column {
@@ -117,8 +116,6 @@ main {
   padding: 5px;
 
   overflow-y: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 /* MOBILE ANSICHT */

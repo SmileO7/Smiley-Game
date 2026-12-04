@@ -15,14 +15,14 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  padding: 16px;
-  margin-top: 12px;
+  padding: 12px;
+  margin-top: 8px;
   backdrop-filter: blur(10px);
 }
 
 .stats-header {
   font-size: 1.1rem;
-  margin: 0 0 12px 0;
+  margin: 0 0 8px 0;
   color: #fff;
   display: flex;
   align-items: center;
@@ -40,8 +40,8 @@
   background: rgba(0, 159, 253, 0.1);
   border: 1px solid rgba(0, 159, 253, 0.3);
   border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 12px;
+  padding: 8px;
+  margin-bottom: 8px;
   text-align: center;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .stats-value-large {
-  font-size: 2rem;
+  font-size: 1.7rem;
   font-weight: bold;
   color: #ffd700;
   display: flex;
@@ -78,16 +78,16 @@
 /* Grid Row */
 .stats-grid-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1lfr;
-  gap: 8px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
 .stats-card-small {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
-  padding: 10px;
+  padding: 6px 4px;
   text-align: center;
   transition: all 0.3s;
 }
@@ -99,13 +99,15 @@
 }
 
 .stats-value-medium {
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   font-weight: bold;
   color: #fff;
-  margin: 4px 0;
+  margin: 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.statu-value-blue {
+.stats-value-blue {
   color: #009ffd;
 }
 
@@ -114,9 +116,9 @@
 }
 
 .stats-subtext {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: #888;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .highlight-blue {
@@ -133,11 +135,19 @@
   );
   border: 1px solid rgba(0, 159, 253, 0.3);
   border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 12px;
+  padding: 6px 8px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Global Boost und Diamanten nebeneinander */
+.stats-footer-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .boost-label {
@@ -169,10 +179,12 @@
   );
   border: 1px solid rgba(224, 64, 251, 0.3);
   border-radius: 8px;
-  padding: 10px;
+  padding: 6px 8px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  gap: 2px;
+  min-width: 0;
 }
 
 .diamond-label {

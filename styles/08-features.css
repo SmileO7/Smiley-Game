@@ -433,23 +433,6 @@
   box-shadow: 0 0 5px rgba(0, 159, 253, 0.3);
 }
 
-#chat-messages::-webkit-scrollbar {
-  width: 6px;
-}
-
-#chat-messages::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.3);
-}
-
-#chat-messages::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 3px;
-}
-
-#chat-messages::-webkit-scrollbar-thumb:hover {
-  background: #009ffd;
-}
-
 .notification-dot {
   position: absolute;
   top: -3px;

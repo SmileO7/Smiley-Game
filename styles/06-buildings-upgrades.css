@@ -24,31 +24,6 @@
   padding-right: 5px;
 }
 
-/* Scrollbar Styling für Gebäude */
-.building-grid::-webkit-scrollbar {
-  width: 6px;
-}
-
-.building-grid::-webkit-scrollbar-track {
-  background: #222;
-  border-radius: 3px;
-}
-
-.building-grid::-webkit-scrollbar-thumb {
-  background: var(--color-accent-blue);
-  border-radius: 3px;
-}
-
-.building-grid::-webkit-scrollbar-thumb:hover {
-  background: #33baff;
-}
-
-/* Firefox Scrollbar */
-.building-grid {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-accent-blue) #222;
-}
-
 /* Zweispaltig, wenn die Spalte breit genug ist: Desktop (breite rechte Spalte,
    siehe 02-layout.css) und Tablet im einspaltigen Layout. */
 @media (min-width: 1201px), (min-width: 521px) and (max-width: 950px) {
