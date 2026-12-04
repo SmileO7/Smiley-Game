@@ -796,6 +796,42 @@ try {
     assert.equal(r.shown, r.expected, "Klick-Anzeige weicht vom echten Wert ab");
   });
 
+  await check("Stats-Box zeigt aktive Werte (Skills, Combo, Crit)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      const text = (id) => document.getElementById(id).innerText;
+      const out = {};
+      s.klickKraft = 100;
+      game.applyAllBoni();
+      game.updateUI();
+      out.boostBefore = text("globaler_multiplikator_anzeige");
+      s.skills.overdrive.active = true;
+      game.updateUI();
+      out.boostOverdrive = text("globaler_multiplikator_anzeige");
+      out.expected = "x" + (s.globalerPrestigeMultiplikator * 2).toFixed(2);
+      s.skills.critStorm.active = true;
+      game.updateUI();
+      out.crit = text("crit_chance_anzeige");
+      out.avg = text("click_damage_anzeige");
+      out.click = text("smileys_pro_klick_anzeige");
+      out.combo = text("klick_multiplikator_anzeige");
+      out.comboHtml = document.getElementById("klick_multiplikator_anzeige").parentElement.innerText;
+      s.skills.overdrive.active = false;
+      s.skills.critStorm.active = false;
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.boostBefore, "x1.00");
+    assert.equal(r.boostOverdrive, r.expected);
+    assert.equal(r.crit, "100.0");
+    assert.ok(parseFloat(r.avg) > parseFloat(r.click), `Ø ${r.avg} <= Klick ${r.click}`);
+    assert.ok(!r.comboHtml.includes("xx"), `Combo-Text ${r.comboHtml}`);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

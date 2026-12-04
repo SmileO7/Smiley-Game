@@ -830,19 +830,24 @@ export class SmileyGame {
         this.gameState.totalSPS * 60,
       );
 
+    // Aktive Crit-Werte (Crit-Sturm = jeder Klick ein Crit)
+    const critStorm = this.gameState.skills.critStorm?.active;
+    const critChance = critStorm ? 1 : Math.min(1, this.gameState.critChance);
+    const critMult = this.gameState.critDamageMult;
+
     // === NEU: Click-Werte Box aktualisieren ===
     const clickDamageEl = this.getById("click_damage_anzeige");
     if (clickDamageEl) {
-      // Gesamter Click-Schaden mit allen Multiplikatoren
-      const totalDamage = totalClickPower;
-      clickDamageEl.innerText = this.utils.formatNumber(totalDamage);
+      // Durchschnitt pro Klick mit aktueller Combo und Crit-Chance
+      const avgDamage =
+        totalClickPower * this.comboMulti * (1 + critChance * (critMult - 1));
+      clickDamageEl.innerText = this.utils.formatNumber(avgDamage);
     }
 
     const critChanceEl = this.getById("crit_chance_anzeige");
-    if (critChanceEl) {
-      const critPercent = (this.gameState.critChance * 100).toFixed(1);
-      critChanceEl.innerText = critPercent;
-    }
+    if (critChanceEl) critChanceEl.innerText = (critChance * 100).toFixed(1);
+    const critDamageEl = this.getById("crit_damage_anzeige");
+    if (critDamageEl) critDamageEl.innerText = String(critMult);
     // === ENDE NEU ===
 
     this.updateBuildingUI();
@@ -850,12 +855,14 @@ export class SmileyGame {
 
     const klickMultiDisplay = this.getById("klick_multiplikator_anzeige");
     if (klickMultiDisplay) {
-      klickMultiDisplay.innerText = `x${this.gameState.klickKraftMultiplier.toFixed(2)}`;
+      klickMultiDisplay.innerText = this.comboMulti.toFixed(2);
     }
 
     const globalMultiDisplay = this.getById("globaler_multiplikator_anzeige");
     if (globalMultiDisplay) {
-      globalMultiDisplay.innerText = `x${this.gameState.globalerPrestigeMultiplikator.toFixed(2)}`;
+      // Aktiver Gesamtfaktor inkl. laufender Skills und Zufalls-Buffs
+      const tempF = this.mechanicalc.getTemporarySpsMultiplier();
+      globalMultiDisplay.innerText = `x${(this.gameState.globalerPrestigeMultiplikator * tempF).toFixed(2)}`;
       const pF =
         1 +
           this.gameState.gesamt_prestige_punkte *
@@ -865,7 +872,7 @@ export class SmileyGame {
         1;
       const uF = this.gameState.globalSPSMultiplier || 1;
       const gF = 1 + this.gameState.guildSPSMultiplier || 1;
-      globalMultiDisplay.title = `Prestige: x${pF.toFixed(2)} | Resets: x${rF.toFixed(2)} | Upgrades: x${uF.toFixed(2)} | Gilden: x${gF.toFixed(2)}`;
+      globalMultiDisplay.title = `Prestige: x${pF.toFixed(2)} | Resets: x${rF.toFixed(2)} | Upgrades: x${uF.toFixed(2)} | Gilden: x${gF.toFixed(2)} | Skills/Events: x${tempF.toFixed(2)}`;
     }
 
     const prestigePointThreshold = 100000;

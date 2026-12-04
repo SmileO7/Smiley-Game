@@ -449,18 +449,23 @@ export class Mechanicalc {
     this.gameState.totalSPS =
       baseSPS * this.gameState.globalerPrestigeMultiplikator;
 
-    // --- SKILL BOOSTS ---
-    if (this.gameState.skills.overdrive.active) this.gameState.totalSPS *= 2;
-    if (this.gameState.skills.hyperMinute.active) this.gameState.totalSPS *= 5;
+    // Skills und Zufalls-Buffs
+    this.gameState.totalSPS *= this.getTemporarySpsMultiplier();
 
     this.gameState.petsUnlocked = prestigeEffects.petsUnlocked;
     this.gameState.diamondMineUnlocked = prestigeEffects.mineUnlocked;
     this.gameState.guildsUnlocked = prestigeEffects.guildsUnlocked;
 
-    // RNG Buffs
-    this.gameState.totalSPS *= this.gameState.activeBuffs.spsMultiplier;
-
     return this.gameState.totalSPS;
+  }
+
+  /** Zeitlich begrenzte SPS-Faktoren: Skills (Overdrive, Hyper-Minute) und Zufalls-Events. */
+  getTemporarySpsMultiplier(): number {
+    const { skills, activeBuffs } = this.gameState;
+    let mult = activeBuffs.spsMultiplier;
+    if (skills.overdrive.active) mult *= 2;
+    if (skills.hyperMinute.active) mult *= 5;
+    return mult;
   }
 
   getSmileysPerSecond(): number {

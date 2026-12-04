@@ -541,7 +541,23 @@ export class ListenerSystem {
     }
 
     // --- TYP 2: STATS ---
-    else if (type === "stats_sps") {
+    else if (type === "stats_click") {
+      const st = this.game.gameState;
+      const fmt = (n: number) => this.game.utils.formatNumber(n);
+      htmlContent = `
+                <h4>Klick Berechnung</h4>
+                <div class="tooltip-stat"><span>Basis-Kraft:</span> <span>${fmt(st.klickKraft)}</span></div>
+                <div class="tooltip-stat"><span>Klick-Boni:</span> <span class="highlight-gold">x${st.klickKraftMultiplier.toFixed(2)}</span></div>
+                <div class="tooltip-stat"><span>Globaler Multi:</span> <span class="highlight-gold">x${st.globalerPrestigeMultiplikator.toFixed(2)}</span></div>
+                <div class="tooltip-stat"><span>Pro Klick:</span> <span class="highlight-green">${fmt(this.game.getClickStrength())}</span></div>
+                <div class="tooltip-stat"><span>Combo:</span> <span>x${this.game.comboMulti.toFixed(2)}</span></div>
+                <div class="tooltip-stat"><span>Crit:</span> <span>${(st.critChance * 100).toFixed(1)}% für x${st.critDamageMult}</span></div>
+                <hr style="border-color:#555; margin:5px 0;">
+                <div style="font-size:0.8em; color:#ccc;">
+                    Der große Wert ist der Durchschnitt pro Klick mit aktueller Combo und Crit-Chance.
+                </div>
+            `;
+    } else if (type === "stats_sps") {
       htmlContent = `
                 <h4>SPS Berechnung</h4>
                 <p>Deine Smileys pro Sekunde setzen sich zusammen aus:</p>
