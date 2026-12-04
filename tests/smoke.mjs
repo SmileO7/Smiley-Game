@@ -286,7 +286,7 @@ try {
       state.prestigeUpgradeStatus[100] = false;
 
       // Diamanten-Shop: 4 = Krit-Linse, 6 = Diamant-Bohrer, 2 = Prestige-Beschleuniger
-      state.diamondShopPurchases = { 4: 2, 6: 2, 2: 1 };
+      state.diamondShopPurchases = { 4: 3, 6: 1, 2: 1 }; // 4 = alter Mehrfachkauf, zählt nur einmal
       game.applyAllBoni();
       const shop = {
         crit: state.critChance,
@@ -306,7 +306,7 @@ try {
     await page.context().close();
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
     assert.ok(r.costWithPrestige < r.base.cost, `Kosten ${r.base.cost} -> ${r.costWithPrestige}`);
-    assert.ok(Math.abs(r.shop.crit - 0.1) < 1e-9, `Krit ${r.shop.crit}`);
+    assert.ok(Math.abs(r.shop.crit - 0.15) < 1e-9, `Krit ${r.shop.crit}`);
     assert.ok(Math.abs(r.shop.mine - 0.5) < 1e-9, `Minen-Boost ${r.shop.mine}`);
     assert.ok(r.shop.sps > r.base.sps, `SPS ${r.base.sps} -> ${r.shop.sps}`);
     assert.equal(r.goldGain, 1500);

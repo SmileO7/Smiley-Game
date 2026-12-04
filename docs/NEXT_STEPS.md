@@ -76,6 +76,7 @@ Geprüft wurde, ob jeder Effekt im Spiel wirklich wirkt: Forschung, Prestige, Di
 
 - Quests können scheitern (`failRisk` nach Seltenheit; halbe Beute, 5 Min. Verletzung) – `claimQuest` in `js/systems/guild/mercenaries.ts`.
 - SPS-Boni von Erfolgen und Artefakten wirken als Faktor `1 + Summe`, Erfolge nur zur Hälfte (`ACHIEVEMENT_SPS_WEIGHT`, alle zusammen ca. ×7,4) – `js/Mechanicalc.ts`.
+- Diamanten-Shop: alle 10 Upgrades sind Einmalkäufe. Der Bonus der früher mehrfach kaufbaren wurde einmalig angehoben (Prestige +10 %, Krit-Chance +15 %, Krit-Schaden +200 %, Minen-Ertrag +50 %, Gebäudekosten −5 %, Synergie 3 %) – Werte in `js/data/pets.ts`. Alte Spielstände mit Mehrfachkäufen zählen nur einmal (`applyAllBoni`).
 - Mine: Talente `emerald`/`tools` gelten gildenweit (bester Söldner), Forschung „Big Bada Boom" gibt +15 % Beute pro Stufe auf gesprengten Feldern, Schatzkammer wirft Bohrer (8 %) und TNT (7 %).
 
 ---

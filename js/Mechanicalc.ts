@@ -239,7 +239,11 @@ export class Mechanicalc {
     let diamondStaticSPS = 1;
 
     diamondShopUpgrades.forEach((upgrade) => {
-      const count = this.gameState.diamondShopPurchases[upgrade.id] || 0;
+      // Einmalkäufe: alte Spielstände mit Mehrfachkäufen zählen nur einmal
+      const count = Math.min(
+        this.gameState.diamondShopPurchases[upgrade.id] || 0,
+        upgrade.maxPurchases,
+      );
       if (count > 0) {
         switch (upgrade.type) {
           case "click_mult_static":
