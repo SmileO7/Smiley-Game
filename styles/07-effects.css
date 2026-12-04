@@ -5,16 +5,11 @@
   position: fixed;
   pointer-events: none;
   z-index: 5000;
-  color: #fff;
+  color: var(--color-accent-blue);
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
   animation: floatUp 1s ease-out forwards;
-}
-
-.click-effect {
-  color: var(--color-accent-blue);
-  font-size: 1.5rem;
 }
 
 .click-effect.crit-style {

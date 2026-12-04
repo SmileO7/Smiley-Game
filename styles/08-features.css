@@ -159,16 +159,6 @@
   text-shadow: 0 0 10px #00ff88;
 }
 
-#open_diamond_mine_button {
-  border-bottom: 3px solid #00e5ff;
-}
-
-#open_diamond_mine_button:hover {
-  color: #009ffd;
-  border-color: #009ffd;
-  box-shadow: 0 0 10px rgba(0, 159, 253, 0.3);
-}
-
 /* =========================
    ℹ️ INFO GRID
    ========================= */
