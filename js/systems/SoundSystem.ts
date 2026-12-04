@@ -101,21 +101,10 @@ export class SoundSystem {
     this.playTone(400, "sine", 0.1, 0.5, 200);
   }
 
-  playCrit(): void {
-    // Wuchtigeres "Zack!"
-    this.playTone(150, "square", 0.15, 0.4, 50);
-    setTimeout(() => this.playTone(200, "sawtooth", 0.1, 0.2), 10); // Layering
-  }
-
   playBuy(): void {
     // Klassisches "Ka-Ching" (Münze)
     this.playTone(1200, "sine", 0.1, 0.4);
     setTimeout(() => this.playTone(2000, "sine", 0.2, 0.4), 80);
-  }
-
-  playError(): void {
-    // Dumpfes "Buzz"
-    this.playTone(150, "sawtooth", 0.2, 0.3, 100);
   }
 
   playLevelUp(): void {
@@ -133,18 +122,9 @@ export class SoundSystem {
     });
   }
 
-  updateVolume(val: number): void {
-    this.sfxVolume = val / 100;
-    this.checkContext();
-  }
-
   // --- Kompatible Kurznamen (werden vom Spiel über game.* aufgerufen) ---
   playClickSound(): void {
     this.playClick();
-  }
-
-  playAchievementSound(): void {
-    this.playLegendary();
   }
 
   playLevelUpSound(): void {
@@ -193,8 +173,6 @@ export class SoundSystem {
   setzeLautstaerke(): void {
     const musicVolume =
       parseFloat(localStorage.getItem("musicVolume") || "100") / 100;
-    const soundVolume =
-      parseFloat(localStorage.getItem("soundVolume") || "100") / 100;
     const musicPlayer = this.game.getById(
       "background-music",
     ) as HTMLMediaElement | null;

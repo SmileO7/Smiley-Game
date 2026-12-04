@@ -35,8 +35,6 @@ export class NewsTickerSystem {
     ];
 
     const smileys = this.game.gameState.aktuelle_smileys;
-    const sps = this.game.gameState.totalSPS;
-    const clicks = this.game.gameState.totalClicksLifetime;
 
     // --- Phase 1: Der Anfang (Armut) ---
     if (smileys < 100) {

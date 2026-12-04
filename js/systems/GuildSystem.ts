@@ -103,32 +103,6 @@ export class GuildSystem {
     this.game.speichereSpiel();
   }
 
-  toggleNotifications(): void {
-    if (!("Notification" in window)) {
-      this.game.showNotification(
-        "Dein Browser unterstützt keine Desktop-Notis.",
-        "error",
-      );
-      return;
-    }
-
-    // Abfrage der Berechtigung
-    Notification.requestPermission().then((permission) => {
-      if (permission === "granted") {
-        this.game.showNotification("Gilden-Funk aktiviert! 🔔", "success");
-        // Test-Notiz senden
-        new Notification("Smiley Game", {
-          body: "Gilden-Funk bereit! Ich melde mich, wenn Quests fertig sind.",
-          icon: "smiley.png",
-        });
-      } else {
-        this.game.showNotification("Berechtigung verweigert.", "error");
-      }
-      // UI aktualisieren, damit der Button-Text von "Deaktiviert" auf "Aktiviert" springt
-      this.renderGuildsContent();
-    });
-  }
-
   donateToProject(projectId: string, amount: number): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;

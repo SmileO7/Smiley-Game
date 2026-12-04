@@ -638,8 +638,6 @@ export class DiamondMine {
       this.generateMineGrid();
     }
 
-    const inv = this.game.gameState.mineInventory;
-
     // 1. Grundgerüst bauen (nur wenn nicht vorhanden)
     if (!document.getElementById("mine-interface-wrapper")) {
       finalContainer.innerHTML = `
@@ -904,8 +902,7 @@ export class DiamondMine {
     const innerGrid = this.game.getById("diamond-shop-grid-inner");
     if (!innerGrid) return;
 
-    let shopHtml = "";
-    diamondShopUpgrades.forEach((upgrade, index) => {
+    diamondShopUpgrades.forEach((upgrade) => {
       const count = this.game.gameState.diamondShopPurchases[upgrade.id] || 0;
       const isMaxed = upgrade.maxPurchases && count >= upgrade.maxPurchases;
       const canAfford = this.game.gameState.diamanten >= upgrade.cost;

@@ -459,22 +459,6 @@ export class ChatSystem {
     });
   }
 
-  toggleGuildView(): void {
-    const chatView = document.getElementById("chat-messages")!;
-    const listView = document.getElementById("guild-member-view")!;
-    const btnList = document.getElementById("btn-guild-list")!;
-
-    if (listView.style.display === "none") {
-      chatView.style.display = "none";
-      listView.style.display = "flex";
-      btnList.classList.add("active");
-    } else {
-      listView.style.display = "none";
-      chatView.style.display = "flex";
-      btnList.classList.remove("active");
-    }
-  }
-
   sendGuildSystemMessage(text: string): void {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;

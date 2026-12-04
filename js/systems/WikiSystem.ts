@@ -6,7 +6,6 @@ import {
   achievementsData,
 } from "../data";
 import type {
-  Achievement,
   GameState,
   GlobalUpgrade,
   Pet,
@@ -465,23 +464,4 @@ export class WikiSystem {
     // HIER WURDE DER TEIL MIT DEN BALKEN ENTFERNT
   }
 
-  getAchievementBonusText(bonus: Achievement["bonus"]): string {
-    switch (bonus.type) {
-      case "sps_mult":
-        return `+${bonus.value * 100}% SPS`;
-      case "click_mult":
-        return `+${bonus.value * 100}% Klickkraft`;
-      case "global_mult":
-        return `+${bonus.value * 100}% auf Alles`;
-      case "prestige_efficiency":
-        return `+${bonus.value * 100}% Prestige-Effekt`;
-      // 👇 DAS HIER IST NEU 👇
-      case "mine_boost":
-        return `+${bonus.value * 100}% Minen-Ertrag`;
-      case "cost_reduction_global":
-        return `-${bonus.value * 100}% Kosten`;
-      default:
-        return "Permanenter Bonus";
-    }
-  }
 }

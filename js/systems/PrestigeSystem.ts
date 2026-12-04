@@ -839,45 +839,6 @@ export class PrestigeSystem {
       nextPoint.innerText = this.utils.formatNumber(nextPointRequirement);
   }
 
-  showSkillTooltip(upgrade: PrestigeUpgrade, e: MouseEvent): void {
-    const tooltip = this.game.getById("prestige-tooltip-modal");
-    if (!tooltip) return;
-    const isPurchased = this.gameState.prestigeUpgradeStatus[upgrade.id];
-    const reqs = upgrade.requirements || [];
-    const requirementsMet =
-      reqs.length === 0 ||
-      reqs.every((reqId) => this.gameState.prestigeUpgradeStatus[reqId]);
-
-    let statusHtml = "";
-    if (isPurchased) {
-      statusHtml = `<p style="color:#4CAF50; font-weight:bold; margin-top:5px;">✅ Bereits gekauft</p>`;
-    } else if (!requirementsMet) {
-      statusHtml = `<p style="color:#f44336; margin-top:5px;">🔒 Gesperrt (Voraussetzung fehlt)</p>`;
-    } else {
-      const canAfford =
-        (this.gameState.prestige_punkte_verfügbar || 0) >= upgrade.cost;
-      const costColor = canAfford ? "#4CAF50" : "#f44336";
-      statusHtml = `<p style="color:#aaa; margin-top:5px;">Kosten: <span style="color:${costColor}; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte</p>`;
-    }
-
-    tooltip.innerHTML = `
-            <h4 style="margin:0 0 5px 0; color:#FFD700; border-bottom:1px solid #555; padding-bottom:5px;">${upgrade.name}</h4>
-            <p style="margin:5px 0; font-size:0.9em; color:#ddd;">${upgrade.description}</p>
-            ${statusHtml}
-        `;
-    tooltip.style.display = "block";
-    const rect = tooltip.getBoundingClientRect();
-    const tooltipWidth = rect.width || 300;
-    const tooltipHeight = rect.height || 150;
-    let x = e.clientX + 20;
-    let y = e.clientY + 20;
-    if (x + tooltipWidth > window.innerWidth) x = e.clientX - tooltipWidth - 10;
-    if (y + tooltipHeight > window.innerHeight)
-      y = e.clientY - tooltipHeight - 10;
-    tooltip.style.left = x + "px";
-    tooltip.style.top = y + "px";
-  }
-
   triggerBigBang(): void {
     const overlay = this.game.getById("big-bang-overlay");
     if (!overlay) return;

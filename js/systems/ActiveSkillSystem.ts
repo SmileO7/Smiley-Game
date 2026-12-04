@@ -194,7 +194,6 @@ export class ActiveSkillSystem {
         skill.active = false;
 
         const btn = this.game.getById(`btn-skill-${key}`) as HTMLButtonElement | null;
-        const timerText = this.game.getById(`timer-${key}`);
 
         if (btn) {
           btn.disabled = true;
