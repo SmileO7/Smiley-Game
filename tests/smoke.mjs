@@ -929,6 +929,26 @@ try {
     }
   });
 
+  await check("Erfolge: SPS-Bonus zählt nur zur Hälfte (Snowball-Bremse)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      s.collectedArtifacts = [];
+      s.achievementsUnlocked = [];
+      game.applyAllBoni();
+      const m0 = s.globalSPSMultiplier;
+      // alle Erfolge: Summe sps_mult 3.8 + global_mult 8.95 (siehe achievements.ts)
+      s.achievementsUnlocked = Array(300).fill(true);
+      game.applyAllBoni();
+      return { factor: s.globalSPSMultiplier / m0 };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(Math.abs(r.factor - 7.375) < 1e-6, `Faktor aller Erfolge ${r.factor}, erwartet 7.375`);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

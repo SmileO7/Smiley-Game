@@ -8,6 +8,12 @@ import {
 } from "./data";
 import type { Artifact, GameState, Pet, PetStat } from "./types";
 
+/**
+ * Erfolge geben ihren SPS-Bonus (sps_mult, global_mult) nur zur Hälfte weiter. Alle
+ * Erfolge zusammen wären sonst ca. x13,75 – das lässt das Spätspiel abheben.
+ */
+const ACHIEVEMENT_SPS_WEIGHT = 0.5;
+
 /** Was Mechanicalc vom Spiel braucht (SmileyGame erfüllt das). */
 interface MechanicalcHost {
   gameState: GameState;
@@ -284,7 +290,7 @@ export class Mechanicalc {
         const bonus = achievement.bonus;
         switch (bonus.type) {
           case "sps_mult":
-            bonusSps += bonus.value;
+            bonusSps += bonus.value * ACHIEVEMENT_SPS_WEIGHT;
             break;
           case "click_mult":
             prestigeClickMultiplier += bonus.value;
@@ -294,7 +300,7 @@ export class Mechanicalc {
             break;
           case "global_mult":
             // Klicks bekommen das über globalSPSMultiplier mit
-            bonusSps += bonus.value;
+            bonusSps += bonus.value * ACHIEVEMENT_SPS_WEIGHT;
             break;
           case "cost_reduction_global":
             this.gameState.globalCostReduction += bonus.value;
