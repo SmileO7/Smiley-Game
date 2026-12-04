@@ -17,6 +17,9 @@ import { ListenerSystem } from "./systems/ListenerSystem";
 import { RandomEventSystem } from "./systems/RandomEventSystem";
 import { NewsTickerSystem } from "./systems/NewsTickerSystem";
 import { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
+import { ClickSystem } from "./systems/ClickSystem";
+import { ProgressSystem } from "./systems/ProgressSystem";
+import { UISystem } from "./systems/UISystem";
 import { Utils } from "./Utils";
 import { Mechanicalc } from "./Mechanicalc";
 import type { SmileyGame } from "./SG";
@@ -66,6 +69,9 @@ export class GameInitializer {
       randomEvents: new RandomEventSystem(game),
       newsTicker: new NewsTickerSystem(game),
       activeSkills: new ActiveSkillSystem(game),
+      click: new ClickSystem(game),
+      progress: new ProgressSystem(game),
+      ui: new UISystem(game),
     };
   }
 
@@ -91,6 +97,9 @@ export class GameInitializer {
     game.randomEventSystem = systems.randomEvents;
     game.newsTickerSystem = systems.newsTicker;
     game.activeSkillSystem = systems.activeSkills;
+    game.clickSystem = systems.click;
+    game.progressSystem = systems.progress;
+    game.uiSystem = systems.ui;
   }
 
   initializeSystems() {

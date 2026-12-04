@@ -53,6 +53,9 @@ Smiley-Game/
 │       ├── RandomEventSystem.ts # Zufalls-Events (Buffs/Debuffs)
 │       ├── NewsTickerSystem.ts
 │       ├── ActiveSkillSystem.ts # Aktive Skills
+│       ├── ClickSystem.ts     # Klick, Klickstärke, Partikel, Floating-Text
+│       ├── ProgressSystem.ts  # Globale Upgrades, Erfolge, Feature-Freischaltung
+│       ├── UISystem.ts        # updateUI, Benachrichtigungen, Buff-Anzeige
 │       ├── guild/             # Teile des GuildSystem (Mixins)
 │       │   ├── applyMixin.ts
 │       │   ├── mercenaries.ts # Söldner, Quests, Talente (Risiko/Items beim Abschluss)
@@ -92,7 +95,7 @@ Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die 
 
 ### Mixins nur noch im GuildSystem
 
-`SmileyGame` besteht aus echten Systemen (auch `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem`). Nur das `GuildSystem` verteilt sich noch per `applyMixin(Ziel, Mixin)` auf mehrere Dateien (`js/systems/guild/`), damit `this` und alle Aufrufstellen unverändert bleiben.
+`SmileyGame` besteht aus echten Systemen (auch `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem`, `ClickSystem`, `ProgressSystem`, `UISystem`). Nur das `GuildSystem` verteilt sich noch per `applyMixin(Ziel, Mixin)` auf mehrere Dateien (`js/systems/guild/`), damit `this` und alle Aufrufstellen unverändert bleiben.
 
 **Typen bei GuildSystem (TypeScript):** Die Mixin-Methoden in `js/systems/guild/*.ts` deklarieren `this: GuildSystem`, und `GuildSystem.ts` führt per `export interface GuildSystem extends GuildMercenariesMixin, GuildBossMixin, GuildRenderMixin {}` die Methoden in den Typ ein. So prüft TypeScript Aufrufe über die Dateigrenzen hinweg.
 
@@ -119,6 +122,9 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 | `RandomEventSystem` | Zufalls-Events, Buff-Ablauf |
 | `NewsTickerSystem` | News-Ticker |
 | `ActiveSkillSystem` | Aktive Skills (Buttons, Cooldowns, Freischaltung) |
+| `ClickSystem` | Smiley-Klick, Klickstärke und Combo, Partikel, Floating-Text, Shake |
+| `ProgressSystem` | Globale Upgrades (nächstes Upgrade), Erfolge, Feature-Freischaltung |
+| `UISystem` | `updateUI` (Stats-Box, Zähler), Benachrichtigungen, Buff-Anzeige |
 
 ### Hilfsklassen
 
@@ -225,7 +231,8 @@ Der **Smoke-Test** (`tests/smoke.mjs`) öffnet das gebaute Spiel in Chromium (Pl
 ## 🧭 Bekannte Schwächen
 
 - Das `GuildSystem` hängt noch per Mixin an mehreren Dateien (siehe oben).
-- `SG.ts` (`updateUI`, Klick-Logik), `DiamondMine.ts` bleibt groß.
+- `SG.ts` ist auf ca. 630 Zeilen geschrumpft (Klick-, Fortschritts- und UI-Logik liegen in `ClickSystem`, `ProgressSystem`, `UISystem`). `DiamondMine.ts` bleibt groß.
+- Die neuen Systeme nutzen direkt den Typ `SmileyGame` (nur Typ-Import) statt eigener Host-Interfaces.
 - Viele Methoden in `SmileyGame` sind reine Weiterleitungen an Systeme. Aufrufer sollten mittelfristig direkt das System ansprechen.
 - Der Smoke-Test deckt nur Kernpfade ab, keine Balance-Rechnung und keine Firebase-Anbindung.
 
