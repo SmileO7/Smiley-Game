@@ -86,7 +86,8 @@ main {
 
 .main-layout {
   display: grid;
-  grid-template-columns: 320px minmax(400px, 600px) 320px;
+  /* Rechte Spalte breiter: Gebäude stehen zweispaltig */
+  grid-template-columns: 300px minmax(360px, 520px) minmax(500px, 580px);
   justify-content: center;
   gap: 20px;
 

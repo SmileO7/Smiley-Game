@@ -48,6 +48,21 @@
   scrollbar-color: var(--color-accent-blue) #222;
 }
 
+/* Zweispaltig, wenn die Spalte breit genug ist: Desktop (breite rechte Spalte,
+   siehe 02-layout.css) und Tablet im einspaltigen Layout. */
+@media (min-width: 1201px), (min-width: 521px) and (max-width: 950px) {
+  .building-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 8px;
+  }
+
+  .building-grid .building-item {
+    margin-bottom: 0;
+  }
+}
+
 /* Einzelne Gebäude-Karte */
 .building-item {
   background-color: #0b1629;

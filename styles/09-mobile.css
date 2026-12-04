@@ -7,9 +7,16 @@
    ========================= */
 @media (max-width: 1400px) {
   .main-layout {
-    grid-template-columns: 280px 1fr 280px;
+    grid-template-columns: 260px 1fr minmax(460px, 520px);
     gap: 10px;
     padding: 10px;
+  }
+}
+
+/* Zu schmal für zwei Gebäudespalten: rechte Spalte wie früher schmal */
+@media (max-width: 1200px) {
+  .main-layout {
+    grid-template-columns: 280px 1fr 280px;
   }
 }
 
