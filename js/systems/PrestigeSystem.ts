@@ -360,6 +360,7 @@ export class PrestigeSystem {
 
     world.style.transform = `translate(${this.treeX}px, ${this.treeY}px) scale(${this.treeZoom})`;
     world.innerHTML = "";
+    this.hidePrestigeTooltip(); // die Knoten werden neu gebaut, ein offener Tooltip wäre veraltet
 
     const canvas = document.createElement("canvas");
     canvas.id = "prestige-lines";
@@ -417,6 +418,7 @@ export class PrestigeSystem {
       node.addEventListener("mouseenter", (e) => {
         this.showPrestigeTooltip(e, upgrade, isBought, !canBuy && !isBought);
       });
+      node.addEventListener("mousemove", (e) => this.positionPrestigeTooltip(e));
       node.addEventListener("mouseleave", () => {
         this.hidePrestigeTooltip();
       });
@@ -592,30 +594,72 @@ export class PrestigeSystem {
   ): void {
     const tooltip = this.game.getById("prestige-tooltip-modal");
     if (!tooltip) return;
-    const statusText = isBought
-      ? "✅ Gekauft"
-      : isLocked
-        ? "🔒 Gesperrt (Voraussetzung fehlt!)"
-        : "Klicken zum Kaufen";
-    const colorTitle = isBought ? "#4CAF50" : isLocked ? "#777" : "#FFD700";
+
+    // Im Modal wirkt `position: fixed` relativ zum (transformierten) Fenster und
+    // wird dort abgeschnitten. Direkt an <body> hängen, dann gilt der Viewport.
+    if (tooltip.parentElement !== document.body) {
+      document.body.appendChild(tooltip);
+    }
+
+    const available = this.gameState.prestige_punkte_verfügbar;
+    const missingReqs = (upgrade.requirements || [])
+      .map((id) => this.prestigeUpgrades.find((u) => u.id === id))
+      .filter((u): u is PrestigeUpgrade => !!u);
+    const reqLines = missingReqs
+      .map((u) => {
+        const done = !!this.gameState.prestigeUpgradeStatus[u.id];
+        return `<div style="color:${done ? "#4CAF50" : "#f44336"}">${done ? "✓" : "✗"} ${u.name}</div>`;
+      })
+      .join("");
+
+    const enoughPoints = available >= upgrade.cost;
+    let statusText = "Klicken zum Kaufen";
+    let statusColor = "#aaa";
+    if (isBought) {
+      statusText = "✅ Gekauft";
+      statusColor = "#4CAF50";
+    } else if (isLocked) {
+      const reqsOk = missingReqs.every(
+        (u) => this.gameState.prestigeUpgradeStatus[u.id],
+      );
+      statusText = !reqsOk
+        ? "🔒 Voraussetzung fehlt"
+        : `🔒 Es fehlen ${this.utils.formatNumber(upgrade.cost - available)} Punkte`;
+      statusColor = "#f44336";
+    }
+    const colorTitle = isBought ? "#4CAF50" : isLocked ? "#999" : "#FFD700";
 
     tooltip.innerHTML = `
             <h4 style="color:${colorTitle}; margin:0 0 5px 0;">${upgrade.name}</h4>
             <p style="font-size:0.9em; margin:0 0 10px 0; color:#ddd;">${upgrade.description}</p>
+            ${reqLines ? `<div style="font-size:0.8em; margin:0 0 8px 0;"><div style="color:#888; margin-bottom:2px;">Voraussetzung:</div>${reqLines}</div>` : ""}
             <div style="border-top:1px solid #444; padding-top:5px; font-size:0.85em;">
-                <p style="margin:0;">Kosten: <span style="color:#FFD700; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte</p>
-                <p style="margin:0; color:${isBought ? "#4CAF50" : isLocked ? "#f44336" : "#aaa"}">${statusText}</p>
+                <p style="margin:0;">Kosten: <span style="color:${isBought || enoughPoints ? "#FFD700" : "#f44336"}; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte
+                <span style="color:#888;">(du hast ${this.utils.formatNumber(available)})</span></p>
+                <p style="margin:0; color:${statusColor}">${statusText}</p>
             </div>
         `;
+    tooltip.style.visibility = "hidden";
     tooltip.style.display = "block";
+    this.positionPrestigeTooltip(e);
+    tooltip.style.visibility = "visible";
+  }
+
+  /** Setzt den Tooltip neben den Mauszeiger und hält ihn im sichtbaren Bereich. */
+  positionPrestigeTooltip(e: MouseEvent): void {
+    const tooltip = this.game.getById("prestige-tooltip-modal");
+    if (!tooltip || tooltip.style.display === "none") return;
     const rect = tooltip.getBoundingClientRect();
     const offset = 15;
+    const margin = 8;
     let left = e.clientX + offset;
     let top = e.clientY + offset;
-    if (left + rect.width > window.innerWidth)
+    if (left + rect.width > window.innerWidth - margin)
       left = e.clientX - rect.width - offset;
-    if (top + rect.height > window.innerHeight)
+    if (top + rect.height > window.innerHeight - margin)
       top = e.clientY - rect.height - offset;
+    left = Math.max(margin, Math.min(left, window.innerWidth - rect.width - margin));
+    top = Math.max(margin, Math.min(top, window.innerHeight - rect.height - margin));
     tooltip.style.left = left + "px";
     tooltip.style.top = top + "px";
   }

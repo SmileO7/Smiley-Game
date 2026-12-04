@@ -868,6 +868,42 @@ try {
     assert.ok(r.sameNode, "Eintrag wurde unnötig neu aufgebaut");
   });
 
+  await check("Skilltree-Tooltip sitzt am Mauszeiger, zeigt Voraussetzungen, verschwindet beim Schließen", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(async () => {
+      const game = gameInstance;
+      game.gameState.prestige_punkte_verfügbar = 0;
+      game.openModal("skill_tree_modal");
+      game.renderPrestigeTree();
+      const tip = document.getElementById("prestige-tooltip-modal");
+      const locked = [...document.querySelectorAll("#prestige-tree-container .skill-node.locked")][0];
+      locked.scrollIntoView({ block: "center", inline: "center" });
+      const rect = locked.getBoundingClientRect();
+      const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
+      locked.dispatchEvent(new MouseEvent("mouseenter", { clientX: cx, clientY: cy, bubbles: true }));
+      const t = tip.getBoundingClientRect();
+      const out = {
+        parentIsBody: tip.parentElement === document.body,
+        dx: t.x - cx, dy: t.y - cy,
+        inView: t.x >= 0 && t.y >= 0 && t.right <= innerWidth && t.bottom <= innerHeight,
+        text: tip.innerText,
+        shown: getComputedStyle(tip).display,
+      };
+      game.closeModal("skill_tree_modal");
+      out.afterClose = getComputedStyle(tip).display;
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(r.parentIsBody, "Tooltip hängt nicht an body");
+    assert.ok(r.inView, "Tooltip ragt aus dem Fenster");
+    assert.ok(Math.abs(r.dx) < 400 && Math.abs(r.dy) < 400, `Tooltip weit vom Zeiger: ${r.dx}/${r.dy}`);
+    assert.ok(r.dx >= -400 && r.shown === "block");
+    assert.ok(/Kosten:.*du hast/.test(r.text), `Text: ${r.text}`);
+    assert.equal(r.afterClose, "none");
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

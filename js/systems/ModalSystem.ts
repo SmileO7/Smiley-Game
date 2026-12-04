@@ -31,6 +31,9 @@ export class ModalSystem {
 
     modal.classList.remove("is-open");
     this.activeModals.delete(id);
+    // Schwebende Tooltips hängen an <body> und bekommen sonst kein mouseleave mehr
+    const tooltip = document.getElementById("prestige-tooltip-modal");
+    if (tooltip) tooltip.style.display = "none";
   }
 
   closeTop(): void {
