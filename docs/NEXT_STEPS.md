@@ -68,6 +68,18 @@ Noch kein Umbau, nur messen:
 
 ---
 
+## 8. Upgrade-Reviews — ✅ erledigt
+
+Geprüft wurde, ob jeder Effekt im Spiel wirklich wirkt: Forschung, Prestige, Diamanten-Shop, Haustiere, Gems/Schwarzmarkt, Gilden-Projekte, Söldner-Talente, Artefakte, Erfolge, Minen-Forschung, Skins (rein kosmetisch) und Zufalls-Events. Gefundene wirkungslose Effekte sind behoben und mit Smoke-Tests abgesichert.
+
+**Balance-Entscheidungen, die du anpassen kannst:**
+
+- Quests können scheitern (`failRisk` nach Seltenheit; halbe Beute, 5 Min. Verletzung) – `claimQuest` in `js/systems/guild/mercenaries.ts`.
+- SPS-Boni von Erfolgen und Artefakten wirken als Faktor `1 + Summe` – `applyAllBoni` in `js/Mechanicalc.ts`.
+- Mine: Talente `emerald`/`tools` gelten gildenweit (bester Söldner), Forschung „Big Bada Boom" gibt +15 % Beute pro Stufe auf gesprengten Feldern, Schatzkammer wirft Bohrer (8 %) und TNT (7 %).
+
+---
+
 ## Reihenfolge
 
 1 → 2 → 3 → 4 → 5, Dokumentation (6) laufend mitziehen.
