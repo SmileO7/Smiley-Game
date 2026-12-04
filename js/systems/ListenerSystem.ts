@@ -73,6 +73,8 @@ export class ListenerSystem {
       btnPets.addEventListener("click", (e) => {
         e.preventDefault();
         this.game.updatePetButtons();
+        // Neu aufbauen: sonst bleibt die "Zutritt verweigert"-Ansicht aus der Zeit vor dem Kauf stehen
+        this.game.renderPetShop();
         this.game.openModal("pet-shop-modal");
       });
     } else {

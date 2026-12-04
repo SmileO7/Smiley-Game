@@ -1018,6 +1018,29 @@ try {
     assert.equal(r.hidden, 25);
   });
 
+  await check("Pet-Shop: nach dem Kauf der Lizenz zeigt das Fenster den Shop statt Zutritt verweigert", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const g = window.gameInstance;
+      const before = document.getElementById("pet-lock-message").style.display;
+      g.gameState.prestigeUpgradeStatus[35] = true;
+      g.computeTotalSPS();
+      g.updatePetButtons();
+      document.getElementById("open_pet_shop_button").click();
+      return {
+        before,
+        lock: document.getElementById("pet-lock-message").style.display,
+        grid: document.getElementById("pet-shop-grid").style.display,
+      };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.before, "block");
+    assert.equal(r.lock, "none");
+    assert.equal(r.grid, "grid");
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();
