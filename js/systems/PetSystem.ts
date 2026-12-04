@@ -138,8 +138,7 @@ export class PetSystem {
         lockMessage.innerHTML = `
                     <div style="font-size:3rem; margin-bottom:10px;">🔒</div>
                     <h3>Zutritt verweigert</h3>
-                    <p>Du musst erst die <strong>"Pet Shop Lizenz"</strong> im Prestige-Shop erwerben!</p>
-                    <p style="font-size:0.8rem; color:#aaa; margin-top:5px;">(Prestige Upgrade ID 6)</p>
+                    <p>Du musst erst <strong>"Süße Begleiter"</strong> im Prestige-Shop erwerben!</p>
                 `;
       }
       return;
