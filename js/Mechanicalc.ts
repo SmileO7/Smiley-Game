@@ -6,13 +6,34 @@ import {
   diamondShopUpgrades,
   achievementsData,
 } from "./data";
-import type { Artifact, GameState, Pet, PetStat } from "./types";
+import type { Achievement, Artifact, GameState, Pet, PetStat } from "./types";
 
 /**
  * Erfolge geben ihren SPS-Bonus (sps_mult, global_mult) nur zur Hälfte weiter. Alle
  * Erfolge zusammen wären sonst ca. x13,75 – das lässt das Spätspiel abheben.
  */
 const ACHIEVEMENT_SPS_WEIGHT = 0.5;
+
+/** Kurztext für die Belohnung eines Erfolgs (zeigt den tatsächlich wirkenden Wert). */
+export function describeAchievementBonus(bonus: Achievement["bonus"]): string {
+  const pct = (v: number) => `${+(v * 100).toFixed(2)}%`;
+  switch (bonus.type) {
+    case "click_mult":
+      return `+${pct(bonus.value)} Klick-Stärke`;
+    case "sps_mult":
+      return `+${pct(bonus.value * ACHIEVEMENT_SPS_WEIGHT)} SPS`;
+    case "global_mult":
+      return `+${pct(bonus.value * ACHIEVEMENT_SPS_WEIGHT)} Globale Macht (SPS & Klicks)`;
+    case "prestige_efficiency":
+      return `+${+bonus.value.toFixed(3)} Prestige-Effizienz`;
+    case "cost_reduction_global":
+      return `-${pct(bonus.value)} Kosten`;
+    case "mine_boost":
+      return `+${pct(bonus.value)} Minen-Ertrag`;
+    default:
+      return "";
+  }
+}
 
 /** Was Mechanicalc vom Spiel braucht (SmileyGame erfüllt das). */
 interface MechanicalcHost {

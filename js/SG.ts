@@ -3,7 +3,7 @@
 import { createInitialGameState } from "./GameState";
 import { GameInitializer } from "./GameInitializer";
 import type { Utils } from "./Utils";
-import type { Mechanicalc } from "./Mechanicalc";
+import { describeAchievementBonus, type Mechanicalc } from "./Mechanicalc";
 import type { SaveSystem } from "./systems/SaveSystem";
 import type { InputSystem } from "./systems/InputSystem";
 import type { ModalSystem } from "./systems/ModalSystem";
@@ -755,7 +755,10 @@ export class SmileyGame {
 
       if (isMet) {
         this.gameState.achievementsUnlocked[index] = true;
-        this.showNotification(`🏆 ERFOLG: ${achievement.name}`, "success");
+        this.showNotification(
+          `🏆 ERFOLG: ${achievement.name} (${describeAchievementBonus(achievement.bonus)})`,
+          "success",
+        );
         this.triggerShake("show_achievements_button");
         this.applyAllBoni();
         this.saveSystem.save();

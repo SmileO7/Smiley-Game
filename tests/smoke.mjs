@@ -949,6 +949,30 @@ try {
     assert.ok(Math.abs(r.factor - 7.375) < 1e-6, `Faktor aller Erfolge ${r.factor}, erwartet 7.375`);
   });
 
+  await check("Erfolge zeigen ihre Belohnung (offen: Belohnung, freigeschaltet: Aktiv)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      game.gameState.achievementsUnlocked[0] = true;
+      game.openModal("achievements_info_modal");
+      game.createInfoAchievementElements();
+      const items = [...document.querySelectorAll("#info_achievements_container .info-upgrade-item")];
+      return {
+        count: items.length,
+        first: items[0].textContent,
+        second: items[1].textContent,
+        withoutReward: items.filter((i) => !/(Belohnung|Aktiv):/.test(i.textContent)).length,
+      };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.ok(r.count >= 40, `nur ${r.count} Erfolge`);
+    assert.equal(r.withoutReward, 0, "Erfolge ohne Belohnungszeile");
+    assert.ok(/Aktiv:\s*\+10% Klick-Stärke/.test(r.first), r.first);
+    assert.ok(/Belohnung:/.test(r.second), r.second);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

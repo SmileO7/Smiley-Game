@@ -11,6 +11,7 @@ import type {
   Pet,
   PetStat,
 } from "../types";
+import { describeAchievementBonus } from "../Mechanicalc";
 
 /** Was WikiSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface WikiHost {
@@ -286,7 +287,9 @@ export class WikiSystem {
       item.innerHTML = `
                 <h4 style="color:${unlocked ? "#FFD700" : "#888"}">${unlocked ? "🏆" : "🔒"} ${a.name}</h4>
                 <p>${a.description}</p>
-                ${unlocked ? '<span style="color:#4CAF50; font-size:0.8em">Freigeschaltet!</span>' : ""}
+                <div style="font-size:0.85em; margin-top:4px; color:${unlocked ? "#4CAF50" : "#aaa"};">
+                  ${unlocked ? "✅ Aktiv:" : "🎁 Belohnung:"} <strong>${describeAchievementBonus(a.bonus)}</strong>
+                </div>
             `;
       container.appendChild(item);
     });
