@@ -133,19 +133,6 @@ export class WikiSystem {
     }
   }
 
-  setupInfoPageEventListeners(): void {
-    // Veraltete Listener entfernt.
-    // Das Wiki wird jetzt über openWiki() gesteuert.
-    console.log("ℹ️ Info-System auf Smileypedia umgestellt.");
-
-    // Listener für das Museum (falls noch nötig)
-    const museumModal = this.game.getById("museum_modal");
-    const closeMuseumBtn = this.game.getById("close_museum_button");
-    if (closeMuseumBtn && museumModal) {
-      closeMuseumBtn.onclick = () => (museumModal.style.display = "none");
-    }
-  }
-
   createBuildingInfoElements(): void {
     const container = this.game.getById("info_buildings_container");
     if (!container) return;

@@ -865,23 +865,6 @@
    🏛️ MUSEUM / ARTIFACTS
    ========================= */
 
-.museum-layout {
-  max-width: 900px;
-  background: radial-gradient(circle at center, #011638 0%, #000 100%);
-  border: 2px solid #333;
-}
-
-.museum-info-banner {
-  margin-bottom: 20px;
-  padding: 10px;
-  text-align: center;
-  color: #ccc;
-  font-style: italic;
-  background: rgba(0, 159, 253, 0.1);
-  border: 1px solid var(--color-accent-blue);
-  border-radius: 8px;
-}
-
 .artifact-card {
   position: relative;
   overflow: hidden;

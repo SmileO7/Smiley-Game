@@ -973,6 +973,22 @@ try {
     assert.ok(/Belohnung:/.test(r.second), r.second);
   });
 
+  await check("Keine doppelten IDs, auch nach dem Öffnen aller Wiki-Seiten", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const dupes = await page.evaluate(() => {
+      for (const p of ["buildings", "upgrades", "prestige", "achievements", "pets", "stats", "museum"]) {
+        gameInstance.openWikiPage(p);
+      }
+      const ids = {};
+      document.querySelectorAll("[id]").forEach((e) => (ids[e.id] = (ids[e.id] || 0) + 1));
+      return Object.entries(ids).filter(([, n]) => n > 1).map(([id]) => id);
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.deepEqual(dupes, []);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

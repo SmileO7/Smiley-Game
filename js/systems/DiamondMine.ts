@@ -967,13 +967,9 @@ export class DiamondMine {
 
 
   renderMuseum(targetContainer: HTMLElement | null = null): void {
-    // 1. Container finden (Entweder übergeben oder per ID suchen)
-    const container = targetContainer || document.getElementById("museum_grid");
-
-    if (!container) {
-      console.error("❌ Museum-Container nicht gefunden!");
-      return;
-    }
+    // 1. Das Museum wird nur in der Smileypedia gezeigt (Container wird übergeben)
+    const container = targetContainer;
+    if (!container) return;
 
     // 2. Sicherheits-Check: Gibt es die Liste der gesammelten Items überhaupt?
     // Falls nicht (neues Spiel), erstellen wir sie leer, damit kein Fehler kommt.

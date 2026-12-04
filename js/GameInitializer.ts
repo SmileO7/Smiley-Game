@@ -121,7 +121,6 @@ export class GameInitializer {
     game.listenerSystem.setupMainEventListeners();
     game.prestigeSystem.setupPrestigeButtons();
     game.listenerSystem.setupSettingsModalListeners();
-    game.wikiSystem.setupInfoPageEventListeners();
     game.setupSkillTreeControls();
     game.listenerSystem.setupTooltips();
     game.activeSkillSystem.setupButtons();
