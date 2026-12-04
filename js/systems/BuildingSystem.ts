@@ -47,31 +47,23 @@ export class BuildingSystem {
 
       const icon = this.getBuildingIcon(index);
 
-      // Modernes Layout: Icon links, Info rechts, Kaufen-Button unten volle Breite
+      // Kompaktes Layout: Kopfzeile (Icon, Name, Besitz), Produktion, Kaufen-Button
       buildingDiv.innerHTML = `
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-          <div style="font-size: 2.5rem; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5)); min-width: 50px; text-align:center;">
-            ${icon}
-          </div>
-          <div style="flex:1; overflow:hidden;">
-            <h3 style="margin:0; font-size:1.0rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${building.name}">
-              ${building.name}
-            </h3>
-            <div style="font-size:0.85em; color:#FFD700; margin-top:2px;">
-              Besitz: <span id="building-count-${index}" style="font-weight:bold;">0</span>
-            </div>
-          </div>
+        <div class="building-head">
+          <span class="building-icon">${icon}</span>
+          <span class="building-title" title="${building.name}">${building.name}</span>
+          <span class="building-owned" title="Besitz">×<span id="building-count-${index}">0</span></span>
         </div>
 
-        <div class="production" style="font-size:0.8em; color:#aaa; margin-bottom:8px; border-top:1px solid #444; padding-top:5px; display:flex; justify-content:space-between;">
-          <span>Prod: <span id="building-sps-${index}" style="color:#fff;">0</span> SPS</span>
-          <small style="color:#666;">(<span id="building-sps-pct-${index}">0.0</span>%)</small>
+        <div class="production">
+          <span>Prod: <span id="building-sps-${index}" class="production-value">0</span> SPS</span>
+          <small>(<span id="building-sps-pct-${index}">0.0</span>%)</small>
         </div>
 
         <div class="button-group" data-tooltip-type="building" data-index="${index}">
-          <button id="buy-btn-${index}" class="btn-buy" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:8px 12px;">
+          <button id="buy-btn-${index}" class="btn-buy">
             <span>Kaufen</span>
-            <span id="buy-cost-${index}" style="font-weight:bold;">---</span>
+            <span id="buy-cost-${index}" class="buy-cost">---</span>
           </button>
         </div>
       `;
