@@ -832,6 +832,42 @@ try {
     assert.ok(!r.comboHtml.includes("xx"), `Combo-Text ${r.comboHtml}`);
   });
 
+  await check("Upgrade-Anzeige: nur das günstigste verfügbare, nachrückend", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      const box = document.getElementById("global-upgrades-container");
+      const out = { seq: [] };
+      s.aktuelle_smileys = 1e60;
+      s.buildingCounts = s.buildingCounts.map(() => 5);
+      for (let i = 0; i < 12; i++) {
+        game.updateGlobalUpgradeUI();
+        out.count = box.querySelectorAll(".research-item").length;
+        const next = game.getNextGlobalUpgrade();
+        out.seq.push({ id: next.id, type: next.type, cost: game.getGlobalUpgradeCost(next) });
+        game.kaufeGlobalUpgrade(next.id);
+      }
+      // Gleiches Upgrade: DOM-Element bleibt beim Update erhalten
+      s.aktuelle_smileys = 0;
+      game.updateGlobalUpgradeUI();
+      const el = box.querySelector(".research-item");
+      s.aktuelle_smileys = 5;
+      game.updateGlobalUpgradeUI();
+      out.sameNode = el === box.querySelector(".research-item");
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.count, 1);
+    const costs = r.seq.map((x) => x.cost);
+    assert.deepEqual(costs, [...costs].sort((a, b) => a - b), `nicht aufsteigend: ${costs}`);
+    assert.ok(new Set(r.seq.map((x) => x.id)).size === r.seq.length, "Upgrade doppelt vorgeschlagen");
+    assert.ok(new Set(r.seq.map((x) => x.type)).size > 1, `nur ein Typ: ${r.seq.map((x) => x.type)}`);
+    assert.ok(r.sameNode, "Eintrag wurde unnötig neu aufgebaut");
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

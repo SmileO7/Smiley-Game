@@ -542,46 +542,64 @@ export class SmileyGame {
     return Math.floor(strength);
   }
 
+  /**
+   * Zeigt immer nur EIN Upgrade: das günstigste, das gerade verfügbar ist
+   * (global oder für ein Gebäude, das man besitzt). Dadurch gibt es keine
+   * Auswahl und keine Reihenfolge nach Typ – nach jedem Kauf rückt das
+   * nächstgünstigste nach. Der Eintrag wird nur neu aufgebaut, wenn sich das
+   * Upgrade ändert; sonst werden Kosten und Leistbarkeit direkt aktualisiert.
+   */
+  getNextGlobalUpgrade(): GlobalUpgrade | null {
+    let next: GlobalUpgrade | null = null;
+    let nextCost = Infinity;
+    for (const upgrade of globalUpgrades) {
+      if (this.gameState.researchStatus[upgrade.id]) continue;
+      const bIndex = upgrade.buildingIndex ?? -1;
+      if (bIndex >= 0 && !(this.gameState.buildingCounts[bIndex] > 0)) continue;
+      const cost = this.getGlobalUpgradeCost(upgrade);
+      if (cost < nextCost || (cost === nextCost && next && upgrade.id < next.id)) {
+        next = upgrade;
+        nextCost = cost;
+      }
+    }
+    return next;
+  }
+
   updateGlobalUpgradeUI() {
     const container = this.getById("global-upgrades-container");
     if (!container) return;
-    container.innerHTML = "";
 
-    // Wir sammeln alle noch nicht gekauften Upgrades
-    const upgradesToRender: GlobalUpgrade[] = [];
-
-    globalUpgrades.forEach((upgrade) => {
-      // Prüfen, ob das Upgrade noch NICHT gekauft wurde
-      if (!this.gameState.researchStatus[upgrade.id]) {
-        const bIndex = upgrade.buildingIndex ?? -1;
-
-        // Logik: Anzeigen wenn global (-1/undefined) ODER wenn man das Gebäude besitzt
-        const isGlobal = bIndex === -1;
-        const hasBuilding =
-          bIndex >= 0 && this.gameState.buildingCounts[bIndex] > 0;
-
-        if (isGlobal || hasBuilding) {
-          upgradesToRender.push(upgrade);
-        }
-      }
-    });
-
-    // Wenn gar nichts da ist
-    if (upgradesToRender.length === 0) {
+    const upgrade = this.getNextGlobalUpgrade();
+    if (!upgrade) {
+      container.dataset.upgradeId = "";
       container.innerHTML =
         '<div style="padding:20px; color:#888; text-align:center;">Alle Upgrades erforscht!</div>';
       return;
     }
 
-    // Nur die ersten 5 anzeigen
-    upgradesToRender.slice(0, 5).forEach((upgrade) => {
-      const finalCost = this.getGlobalUpgradeCost(upgrade);
-      const canAfford = this.gameState.aktuelle_smileys >= finalCost;
+    const finalCost = this.getGlobalUpgradeCost(upgrade);
+    const canAfford = this.gameState.aktuelle_smileys >= finalCost;
 
-      const div = document.createElement("div");
-      div.className = `research-item ${canAfford ? "affordable" : ""}`;
+    // Gleiches Upgrade wie zuletzt: nur Kosten und Zustand nachziehen
+    const existing = container.querySelector<HTMLElement>(".research-item");
+    if (existing && container.dataset.upgradeId === String(upgrade.id)) {
+      existing.classList.toggle("affordable", canAfford);
+      const costEl = existing.querySelector<HTMLElement>(".research-cost");
+      if (costEl) {
+        costEl.innerText = this.utils.formatNumber(finalCost);
+        costEl.style.color = canAfford ? "#4CAF50" : "#ff5252";
+      }
+      const btn = existing.querySelector<HTMLButtonElement>(".btn-buy-research");
+      if (btn) btn.disabled = !canAfford;
+      return;
+    }
 
-      div.innerHTML = `
+    container.dataset.upgradeId = String(upgrade.id);
+    container.innerHTML = "";
+
+    const div = document.createElement("div");
+    div.className = `research-item ${canAfford ? "affordable" : ""}`;
+    div.innerHTML = `
                 <div class="research-content">
                     <div class="research-title-row">
                         <span class="research-name">✨ ${upgrade.name || "Upgrade"}</span>
@@ -597,15 +615,9 @@ export class SmileyGame {
                     </button>
                 </div>
             `;
-
-      // WICHTIG: Klick-Event hier anhängen!
-      const btn = div.querySelector<HTMLButtonElement>(".btn-buy-research");
-      if (btn) {
-        btn.onclick = () => this.kaufeGlobalUpgrade(upgrade.id);
-      }
-
-      container.appendChild(div);
-    });
+    const btn = div.querySelector<HTMLButtonElement>(".btn-buy-research");
+    if (btn) btn.onclick = () => this.kaufeGlobalUpgrade(upgrade.id);
+    container.appendChild(div);
   }
 
   kaufeGlobalUpgrade(id: number): void {
