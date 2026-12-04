@@ -1107,6 +1107,34 @@ try {
     assert.equal(r.skill.points.trim(), "77");
   });
 
+  await check("Mine-Tabs: Labor und Shop zeigen nach einem Kauf sofort den neuen Stand", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const g = window.gameInstance;
+      const s = g.gameState;
+      s.diamondMineUnlocked = true;
+      s.fossilien = 100;
+      s.diamanten = 1000;
+      g.updateDiamondMineStatus();
+      g.openModal("diamond-mine-modal");
+      g.mineSystem.switchMineTab("research");
+      document.querySelector("#research-grid button").click();
+      const lab = document.querySelector("#research-grid h4").textContent;
+      const fos = document.getElementById("res-fossil").textContent;
+      g.mineSystem.switchMineTab("shop");
+      document.querySelector("#diamond-shop-grid-inner .btn-buy-diamond").click();
+      const shopBtn = document.querySelector("#diamond-shop-grid-inner .btn-buy-diamond");
+      return { lab, fos, shop: shopBtn.textContent.trim(), dias: document.getElementById("res-dias").textContent };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.match(r.lab, /Lv\. 1\//);
+    assert.equal(r.fos, "95");
+    assert.match(r.shop, /GEKAUFT/);
+    assert.equal(r.dias, "750");
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();

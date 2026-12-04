@@ -878,7 +878,7 @@ export class DiamondMine {
 
               this.game.playBuySound();
               this.game.showNotification("Forschung verbessert! 🧪", "success");
-              this.renderDiamondMineContent();
+              this.refreshMineTab();
               this.game.speichereSpiel();
             }
           };
@@ -943,11 +943,18 @@ export class DiamondMine {
 
         btn.onclick = () => {
           this.buyDiamondShopUpgrade(upgrade.id);
-          this.renderDiamondMineContent(); // Sofortiger Refresh des Shops
+          this.refreshMineTab(); // Shop neu aufbauen (Kauf-Status, Preise)
         };
       }
       innerGrid.appendChild(div);
     });
+  }
+
+  /** Baut den aktuellen Tab (Labor/Shop) komplett neu auf, z. B. nach einem Kauf. */
+  refreshMineTab(): void {
+    const contentDiv = document.getElementById("mine-sub-content");
+    if (contentDiv) contentDiv.innerHTML = "";
+    this.renderDiamondMineContent();
   }
 
   switchMineTab(tabName: string): void {
