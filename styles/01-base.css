@@ -79,6 +79,25 @@ body.info-page {
 }
 /* #endregion */
 
+/* #region Textauswahl */
+/* Spiel-Oberfläche nicht blau markierbar (Doppelklick, Ziehen, Strg+A).
+   Eingabefelder und der Chat bleiben auswählbar, damit man dort kopieren kann. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+[contenteditable="true"],
+#chat-messages,
+#chat-messages * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* #endregion */
+
 /* #region Scrollbars */
 /* Keine sichtbaren Scrollbars: gescrollt wird weiter mit Mausrad, Touch und
    Tastatur. Das gilt überall, bitte keine eigenen scrollbar-Regeln mehr dazu. */
