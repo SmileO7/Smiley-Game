@@ -227,15 +227,6 @@ export class ListenerSystem {
       });
     }
 
-    // Skill Tree Button (im Prestige Shop)
-    const btnSkillTree = document.getElementById("open_skill_tree_button");
-    if (btnSkillTree) {
-      btnSkillTree.addEventListener("click", () => {
-        this.game.closeModal("prestige-shop-modal");
-        this.game.openModal("skill_tree_modal");
-      });
-    }
-
     // Prestige Reset Button
     const btnPrestigeReset = document.getElementById(
       "prestige_reset_button_page",

@@ -1041,6 +1041,72 @@ try {
     assert.equal(r.grid, "grid");
   });
 
+  await check("Fenster: jedes öffnet sich mit aktuellem Stand und ohne Fehler (Stale-Check)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const g = window.gameInstance;
+      const s = g.gameState;
+      const out = {};
+      const visible = (id) => {
+        const el = document.getElementById(id);
+        return !!el && getComputedStyle(el).display !== "none";
+      };
+      const closeAll = () => document.querySelectorAll(".modal").forEach((m) => g.closeModal(m.id));
+      const open = (btnId, modalId, label) => {
+        closeAll();
+        const b = document.getElementById(btnId);
+        if (b.style.display === "none") b.style.display = "block";
+        b.click();
+        out[label] = {
+          shown: visible(modalId),
+          len: (document.getElementById(modalId)?.textContent || "").trim().length,
+        };
+        closeAll();
+      };
+
+      // Zustand ändern, während alle Fenster zu sind
+      s.prestige_punkte_verfügbar = 77;
+      s.prestigeUpgradeStatus[35] = true; // Süße Begleiter
+      s.prestigeUpgradeStatus[33] = true;
+      s.diamondMineUnlocked = true;
+      s.gems = 5;
+      s.corruptedSmileys = 5;
+      g.computeTotalSPS();
+
+      open("nav-prestige", "prestige-shop-modal", "prestige");
+      open("open_wiki_btn", "wiki-modal", "wiki");
+      open("open-settings-button", "settings-modal", "settings");
+      open("open_pet_shop_button", "pet-shop-modal", "pets");
+      out.petsLocked = document.getElementById("pet-lock-message").style.display !== "none";
+      open("open_diamond_mine_button", "diamond-mine-modal", "mine");
+      open("open_guilds_button", "guilds-modal", "guilds");
+      open("open_blackmarket_button", "blackmarket-modal", "market");
+      open("open_wardrobe_button", "wardrobe-modal", "wardrobe");
+      open("show_achievements_button", "achievements_info_modal", "achievements");
+
+      // Skilltree: Punkte im Fenster müssen dem Stand entsprechen
+      closeAll();
+      g.openModal("prestige-shop-modal");
+      document.getElementById("open_skill_tree_button").click();
+      out.skill = {
+        shown: visible("skill_tree_modal"),
+        points: document.getElementById("prestige_punkte_verfügbar_modal")?.textContent,
+      };
+      closeAll();
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    for (const [name, v] of Object.entries(r)) {
+      if (typeof v !== "object") continue;
+      assert.ok(v.shown, `${name}: Fenster nicht sichtbar`);
+      if (v.len !== undefined) assert.ok(v.len > 20, `${name}: Fenster leer`);
+    }
+    assert.equal(r.petsLocked, false, "Pet-Shop zeigt noch die Sperre");
+    assert.equal(r.skill.points.trim(), "77");
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();
