@@ -250,6 +250,7 @@ export class ListenerSystem {
       close_diamond_mine_button: "diamond-mine-modal",
       close_guilds_button: "guilds-modal",
       close_achievements_button: "achievements_info_modal",
+      close_skill_tree_button: "skill_tree_modal",
     };
 
     Object.keys(closeMap).forEach((btnId) => {

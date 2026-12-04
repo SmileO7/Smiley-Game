@@ -904,6 +904,31 @@ try {
     assert.equal(r.afterClose, "none");
   });
 
+  await check("Schließen-Buttons: Skilltree, Erfolge, Gilde schließen ihr Fenster", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const out = {};
+      const pairs = {
+        close_skill_tree_button: "skill_tree_modal",
+        close_achievements_button: "achievements_info_modal",
+        close_guilds_button: "guilds-modal",
+      };
+      for (const [btn, modal] of Object.entries(pairs)) {
+        gameInstance.openModal(modal);
+        const opened = document.getElementById(modal).classList.contains("is-open");
+        document.getElementById(btn).click();
+        out[btn] = [opened, document.getElementById(modal).classList.contains("is-open")];
+      }
+      return out;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    for (const [btn, [opened, stillOpen]] of Object.entries(r)) {
+      assert.ok(opened && !stillOpen, `${btn}: geöffnet=${opened}, nach Klick offen=${stillOpen}`);
+    }
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

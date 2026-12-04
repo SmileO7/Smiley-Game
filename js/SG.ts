@@ -21,7 +21,12 @@ import type { RandomEventSystem } from "./systems/RandomEventSystem";
 import type { NewsTickerSystem } from "./systems/NewsTickerSystem";
 import type { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
 import type { BuildingSystem } from "./systems/BuildingSystem";
-import type { GameState, PrestigeUpgrade, Artifact, GlobalUpgrade } from "./types";
+import type {
+  GameState,
+  PrestigeUpgrade,
+  Artifact,
+  GlobalUpgrade,
+} from "./types";
 import {
   buildingsData,
   uniqueBuildingsData,
@@ -202,7 +207,9 @@ export class SmileyGame {
     return this.mechanicalc.applyAllBoni(...args);
   }
 
-  calculatePrestigeEffects(...args: Parameters<Mechanicalc["calculatePrestigeEffects"]>) {
+  calculatePrestigeEffects(
+    ...args: Parameters<Mechanicalc["calculatePrestigeEffects"]>
+  ) {
     return this.mechanicalc.calculatePrestigeEffects(...args);
   }
 
@@ -258,23 +265,26 @@ export class SmileyGame {
     return this.soundSystem.playBuySound(...args);
   }
 
-
   // --- Prestige ---
-  calculatePrestigeGain(...args: Parameters<PrestigeSystem["calculatePrestigeGain"]>) {
+  calculatePrestigeGain(
+    ...args: Parameters<PrestigeSystem["calculatePrestigeGain"]>
+  ) {
     return this.prestigeSystem.calculatePrestigeGain(...args);
   }
-
-
 
   prestigeReset(...args: Parameters<PrestigeSystem["prestigeReset"]>) {
     return this.prestigeSystem.prestigeReset(...args);
   }
 
-  zeigePrestigeDetails(...args: Parameters<PrestigeSystem["zeigePrestigeDetails"]>) {
+  zeigePrestigeDetails(
+    ...args: Parameters<PrestigeSystem["zeigePrestigeDetails"]>
+  ) {
     return this.prestigeSystem.zeigePrestigeDetails(...args);
   }
 
-  createBuildingElements(...args: Parameters<BuildingSystem["createBuildingElements"]>) {
+  createBuildingElements(
+    ...args: Parameters<BuildingSystem["createBuildingElements"]>
+  ) {
     return this.buildingSystem.createBuildingElements(...args);
   }
 
@@ -290,7 +300,9 @@ export class SmileyGame {
     return this.buildingSystem.getBuildingIcon(...args);
   }
 
-  kaufeMehrereGebaeude(...args: Parameters<BuildingSystem["kaufeMehrereGebaeude"]>) {
+  kaufeMehrereGebaeude(
+    ...args: Parameters<BuildingSystem["kaufeMehrereGebaeude"]>
+  ) {
     return this.buildingSystem.kaufeMehrereGebaeude(...args);
   }
 
@@ -557,7 +569,10 @@ export class SmileyGame {
       const bIndex = upgrade.buildingIndex ?? -1;
       if (bIndex >= 0 && !(this.gameState.buildingCounts[bIndex] > 0)) continue;
       const cost = this.getGlobalUpgradeCost(upgrade);
-      if (cost < nextCost || (cost === nextCost && next && upgrade.id < next.id)) {
+      if (
+        cost < nextCost ||
+        (cost === nextCost && next && upgrade.id < next.id)
+      ) {
         next = upgrade;
         nextCost = cost;
       }
@@ -589,7 +604,8 @@ export class SmileyGame {
         costEl.innerText = this.utils.formatNumber(finalCost);
         costEl.style.color = canAfford ? "#4CAF50" : "#ff5252";
       }
-      const btn = existing.querySelector<HTMLButtonElement>(".btn-buy-research");
+      const btn =
+        existing.querySelector<HTMLButtonElement>(".btn-buy-research");
       if (btn) btn.disabled = !canAfford;
       return;
     }
@@ -644,7 +660,6 @@ export class SmileyGame {
     }
   }
 
-
   checkAchievements() {
     achievementsData.forEach((achievement, index) => {
       // Wenn schon freigeschaltet, überspringen
@@ -658,8 +673,7 @@ export class SmileyGame {
       switch (req.type) {
         // --- BASIS ---
         case "building_count":
-          if (this.gameState.buildingCounts[target] >= value)
-            isMet = true;
+          if (this.gameState.buildingCounts[target] >= value) isMet = true;
           break;
         case "total_clicks":
           if (this.gameState.totalClicksLifetime >= value) isMet = true;
@@ -685,8 +699,7 @@ export class SmileyGame {
           if (this.gameState.prestigeResets >= value) isMet = true;
           break;
         case "prestige_points_held": // NEU: Punkte auf der Hand
-          if (this.gameState.prestige_punkte_verfügbar >= value)
-            isMet = true;
+          if (this.gameState.prestige_punkte_verfügbar >= value) isMet = true;
           break;
         case "diamond_count":
           if (this.gameState.diamanten >= value) isMet = true;
@@ -754,8 +767,6 @@ export class SmileyGame {
   // 4. PETS LOGIK
   // ================================================================================================================
 
-
-
   updatePetInterval(...args: Parameters<PetSystem["updatePetInterval"]>) {
     return this.petSystem.updatePetInterval(...args);
   }
@@ -768,7 +779,9 @@ export class SmileyGame {
     return this.petSystem.updatePetButtons(...args);
   }
 
-  createInfoPetsElements(...args: Parameters<PetSystem["createInfoPetsElements"]>) {
+  createInfoPetsElements(
+    ...args: Parameters<PetSystem["createInfoPetsElements"]>
+  ) {
     return this.petSystem.createInfoPetsElements(...args);
   }
 
@@ -779,11 +792,6 @@ export class SmileyGame {
   // ================================================================================================================
   // 5. DIAMANTEN MINE LOGIK (Delegation an MineSystem)
   // ================================================================================================================
-
-
-
-
-
 
   // ================================================================================================================
   // 6. GILDEN LOGIK + weiter Leitung an die Guild Class
@@ -803,7 +811,6 @@ export class SmileyGame {
     return this.mineSystem.renderMuseum(...args);
   }
 
-
   updateUI() {
     document.title = `${this.utils.formatNumber(this.gameState.aktuelle_smileys)} Smileys - Idle Game`;
 
@@ -811,9 +818,7 @@ export class SmileyGame {
 
     const diamantenEl = this.getById("diamanten_anzeige");
     if (diamantenEl)
-      diamantenEl.innerText = this.utils.formatNumber(
-        this.gameState.diamanten,
-      );
+      diamantenEl.innerText = this.utils.formatNumber(this.gameState.diamanten);
 
     const aktuelleSmileysEl = this.getById("aktuelle_smileys");
     if (aktuelleSmileysEl)
@@ -826,8 +831,7 @@ export class SmileyGame {
 
     const smileysProKlickEl = this.getById("smileys_pro_klick_anzeige");
     if (smileysProKlickEl) {
-      smileysProKlickEl.innerText =
-        this.utils.formatNumber(totalClickPower);
+      smileysProKlickEl.innerText = this.utils.formatNumber(totalClickPower);
     }
 
     const smileysProSekundeEl = this.getById("smileys_pro_sekunde_anzeige");
@@ -910,8 +914,7 @@ export class SmileyGame {
     const textPercent = this.getById("prestige-percent-text");
 
     if (bar) bar.style.width = percentage + "%";
-    if (textNext)
-      textNext.innerText = this.utils.formatNumber(smileysForNext);
+    if (textNext) textNext.innerText = this.utils.formatNumber(smileysForNext);
 
     if (textPercent) {
       if (pointsToGain > 0) {
@@ -943,7 +946,8 @@ export class SmileyGame {
     if (guildsModal && guildsModal.style.display === "flex") {
       if (
         this.guildSystem.guildView === "quests" ||
-        (this.guildSystem.guildView === "boss" && this.gameState.guildBossFighting)
+        (this.guildSystem.guildView === "boss" &&
+          this.gameState.guildBossFighting)
       ) {
         this.renderGuildsContent();
       }
@@ -1003,8 +1007,9 @@ export class SmileyGame {
     }, 3000);
   }
 
-
-  updateDiamondMineStatus(...args: Parameters<DiamondMine["updateDiamondMineStatus"]>) {
+  updateDiamondMineStatus(
+    ...args: Parameters<DiamondMine["updateDiamondMineStatus"]>
+  ) {
     return this.mineSystem.updateDiamondMineStatus(...args);
   }
 
@@ -1138,16 +1143,19 @@ export class SmileyGame {
         </div>`;
   }
 
-
   // ================================================================================================================
   // 8. CONTENT RENDERING
   // ================================================================================================================
 
-  renderPrestigeTree(...args: Parameters<PrestigeSystem["renderPrestigeTree"]>) {
+  renderPrestigeTree(
+    ...args: Parameters<PrestigeSystem["renderPrestigeTree"]>
+  ) {
     return this.prestigeSystem.renderPrestigeTree(...args);
   }
 
-  setupSkillTreeControls(...args: Parameters<PrestigeSystem["setupSkillTreeControls"]>) {
+  setupSkillTreeControls(
+    ...args: Parameters<PrestigeSystem["setupSkillTreeControls"]>
+  ) {
     return this.prestigeSystem.setupSkillTreeControls(...args);
   }
 
@@ -1158,8 +1166,6 @@ export class SmileyGame {
   getUpgradeIcon(...args: Parameters<PrestigeSystem["getUpgradeIcon"]>) {
     return this.prestigeSystem.getUpgradeIcon(...args);
   }
-
-
 
   checkFeatureUnlocks() {
     const hasPets = this.gameState.petsUnlocked;
@@ -1193,7 +1199,9 @@ export class SmileyGame {
     return this.guildSystem.renderGuildsContent(...args);
   }
 
-  createPrestigeUpgradeElements(...args: Parameters<PrestigeSystem["createPrestigeUpgradeElements"]>) {
+  createPrestigeUpgradeElements(
+    ...args: Parameters<PrestigeSystem["createPrestigeUpgradeElements"]>
+  ) {
     return this.prestigeSystem.createPrestigeUpgradeElements(...args);
   }
 
@@ -1201,7 +1209,9 @@ export class SmileyGame {
   // 9. EVENT LISTENERS
   // ================================================================================================================
 
-  openPrestigeConfirmModal(...args: Parameters<PrestigeSystem["openPrestigeConfirmModal"]>) {
+  openPrestigeConfirmModal(
+    ...args: Parameters<PrestigeSystem["openPrestigeConfirmModal"]>
+  ) {
     return this.prestigeSystem.openPrestigeConfirmModal(...args);
   }
 
@@ -1209,25 +1219,34 @@ export class SmileyGame {
   // 10. INFO SEITEN RENDERING
   // ================================================================================================================
 
-  createBuildingInfoElements(...args: Parameters<WikiSystem["createBuildingInfoElements"]>) {
+  createBuildingInfoElements(
+    ...args: Parameters<WikiSystem["createBuildingInfoElements"]>
+  ) {
     return this.wikiSystem.createBuildingInfoElements(...args);
   }
 
-  createInfoGlobalUpgradeElements(...args: Parameters<WikiSystem["createInfoGlobalUpgradeElements"]>) {
+  createInfoGlobalUpgradeElements(
+    ...args: Parameters<WikiSystem["createInfoGlobalUpgradeElements"]>
+  ) {
     return this.wikiSystem.createInfoGlobalUpgradeElements(...args);
   }
 
-  createInfoAchievementElements(...args: Parameters<WikiSystem["createInfoAchievementElements"]>) {
+  createInfoAchievementElements(
+    ...args: Parameters<WikiSystem["createInfoAchievementElements"]>
+  ) {
     return this.wikiSystem.createInfoAchievementElements(...args);
   }
-  createPrestigeInfoList(...args: Parameters<WikiSystem["createPrestigeInfoList"]>) {
+  createPrestigeInfoList(
+    ...args: Parameters<WikiSystem["createPrestigeInfoList"]>
+  ) {
     return this.wikiSystem.createPrestigeInfoList(...args);
   }
 
-  createInfoStatsElements(...args: Parameters<WikiSystem["createInfoStatsElements"]>) {
+  createInfoStatsElements(
+    ...args: Parameters<WikiSystem["createInfoStatsElements"]>
+  ) {
     return this.wikiSystem.createInfoStatsElements(...args);
   }
-
 
   switchView(viewName: string): void {
     // --- 1. NAVBAR UPDATE (Der blaue Strich) ---
@@ -1282,26 +1301,22 @@ export class SmileyGame {
     // --- OPTIONEN / SETTINGS ---
     else if (viewName === "settings") {
       this.saveSystem.save();
-      const textArea = document.getElementById("save-data-textarea") as HTMLTextAreaElement | null;
+      const textArea = document.getElementById(
+        "save-data-textarea",
+      ) as HTMLTextAreaElement | null;
       if (textArea)
         textArea.value = localStorage.getItem("smileyGameSave") || "";
       this.openModal("settings-modal");
     }
   }
-  updatePrestigeUIView(...args: Parameters<PrestigeSystem["updatePrestigeUIView"]>) {
+  updatePrestigeUIView(
+    ...args: Parameters<PrestigeSystem["updatePrestigeUIView"]>
+  ) {
     return this.prestigeSystem.updatePrestigeUIView(...args);
   }
 
   // =========================================================
-  // 11.🎲 RNG EVENT SYSTEM (Buffs & Debuffs)
-  // =========================================================
-
-  // =========================================================
-  // 12.News Middle Colum Top
-  // // =========================================================
-
-  // =========================================================
-  // 13. ACTIVE SKILLS SYSTEM
+  // 12. ACTIVE SKILLS SYSTEM
   // =========================================================
 
   initChat(...args: Parameters<ChatSystem["initChat"]>) {
@@ -1328,4 +1343,3 @@ export class SmileyGame {
     }
   }
 }
-
