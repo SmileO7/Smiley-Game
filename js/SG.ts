@@ -252,6 +252,7 @@ export class SmileyGame {
   loadGame(saveData?: Parameters<SaveSystem["applySaveData"]>[0]) {
     if (!saveData) return;
     this.saveSystem.applySaveData(saveData);
+    this.applyAllBoni();
     this.skinSystem.updateSmileyAppearance();
     this.updateUI();
   }

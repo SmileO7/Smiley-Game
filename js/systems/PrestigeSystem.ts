@@ -252,7 +252,6 @@ export class PrestigeSystem {
 
     // RESET
     this.gameState.aktuelle_smileys = 0;
-    this.gameState.klickKraft = 1;
     this.gameState.totalSPS = 0;
 
     // Prestige-Punkte hinzufügen

@@ -106,6 +106,9 @@ export class GameInitializer {
     const { game } = this;
 
     game.saveSystem.init();
+    // Der Spielstand speichert nur, was gekauft wurde: Multiplikatoren, Crit-Werte
+    // und Gebäude-Boni müssen daraus neu berechnet werden.
+    game.applyAllBoni();
     game.modalSystem.init();
     game.inputSystem.init();
   }

@@ -989,6 +989,63 @@ try {
     assert.deepEqual(dupes, []);
   });
 
+  // Spielstand mit gekauften Upgrades: die Boni müssen direkt nach dem Laden wirken
+  const UPGRADE_SAVE = {
+    buildingCounts: [10],
+    researchStatus: Array(200).fill(true),
+    diamondShopPurchases: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i, 1])),
+  };
+  const readBonuses = () => ({
+    clickMulti: gameInstance.gameState.klickKraftMultiplier,
+    critDamage: gameInstance.gameState.critDamageMult,
+    perClick: gameInstance.getClickStrength(),
+  });
+  /** Was herauskommt, wenn alle Boni frisch berechnet werden. */
+  const recalculated = () => {
+    gameInstance.applyAllBoni();
+    gameInstance.updateUI();
+  };
+
+  await check("Boni wirken direkt nach dem Laden eines Spielstands", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { save: encodeSave(UPGRADE_SAVE), errors });
+    const loaded = await page.evaluate(readBonuses);
+    await page.evaluate(recalculated);
+    const expected = await page.evaluate(readBonuses);
+    await page.context().close();
+    assert.ok(expected.clickMulti > 1 && expected.critDamage > 1, "Testdaten wirken nicht");
+    assert.deepEqual(loaded, expected);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Boni wirken direkt nach dem Cloud-Laden (loadGame)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    await page.evaluate((save) => gameInstance.loadGame(save), UPGRADE_SAVE);
+    const loaded = await page.evaluate(readBonuses);
+    await page.evaluate(recalculated);
+    const expected = await page.evaluate(readBonuses);
+    await page.context().close();
+    assert.deepEqual(loaded, expected);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Urknall lässt die Basis-Klickkraft unverändert", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    page.on("dialog", (d) => d.accept());
+    const r = await page.evaluate(() => {
+      const s = gameInstance.gameState;
+      const before = s.klickKraft;
+      s.lifetime_smileys = 1e12;
+      gameInstance.prestigeReset();
+      return { before, after: s.klickKraft, resets: s.prestigeResets };
+    });
+    await page.context().close();
+    assert.equal(r.resets, 1);
+    assert.equal(r.after, r.before);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });
