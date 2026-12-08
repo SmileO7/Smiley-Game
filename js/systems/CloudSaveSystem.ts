@@ -60,8 +60,12 @@ export class CloudSaveSystem {
   saveToCloud(silent = false): void {
     if (!window.cloudSystem) return;
 
+    // Firestore lehnt Felder mit `undefined` ab (z. B. activeSkin in einem neuen
+    // Spiel). Der JSON-Umweg lässt sie weg, wie beim lokalen Speichern.
+    const data = JSON.parse(JSON.stringify(this.game.saveSystem.createSaveData()));
+
     window.cloudSystem
-      .saveToCloud(this.game.saveSystem.createSaveData())
+      .saveToCloud(data)
       .then(() => {
         if (silent) console.log("☁️ Auto-Save (Leise): OK");
         else this.game.showNotification("☁️ In Cloud gespeichert!", "success");

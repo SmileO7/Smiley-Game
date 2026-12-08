@@ -1129,6 +1129,35 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Cloud-Speichern: nur Werte, die Firestore annimmt", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    await page.evaluate(installCloudStub);
+    const problems = await page.evaluate(() => {
+      // etwas Spielstand erzeugen, damit auch Mine und Gilde im Save stehen
+      gameInstance.openModal("diamond-mine-modal");
+      gameInstance.mineSystem.renderDiamondMineContent();
+      gameInstance.guildSystem.generateGuildQuests(true);
+      gameInstance.cloudSaveSystem.saveToCloud(true);
+      // Firestore lehnt `undefined` und direkt verschachtelte Arrays ab
+      const found = [];
+      const walk = (value, key, inArray) => {
+        if (value === undefined) found.push(`undefined: ${key}`);
+        else if (Array.isArray(value)) {
+          if (inArray) found.push(`verschachteltes Array: ${key}`);
+          value.forEach((v, i) => walk(v, `${key}[${i}]`, true));
+        } else if (value && typeof value === "object") {
+          Object.entries(value).forEach(([k, v]) => walk(v, `${key}.${k}`, false));
+        }
+      };
+      walk(window.cloudCalls.saved[0], "save", false);
+      return found;
+    });
+    await page.context().close();
+    assert.ok(problems.length === 0, problems.slice(0, 8).join(", "));
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });
