@@ -106,6 +106,7 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 | System | Aufgabe |
 | --- | --- |
 | `SaveSystem` | Speichern/Laden, Geräte-ID, Format-Umwandlung |
+| `CloudSaveSystem` | Cloud-Knöpfe in den Einstellungen, Cloud-Auto-Save |
 | `InputSystem` | Tastatur, Hotkeys (1–9, Shift/Strg für Mengen) |
 | `ModalSystem` | Fenster öffnen/schließen, Esc |
 | `BuildingSystem` | Gebäudekarten, Kosten, Kauf |

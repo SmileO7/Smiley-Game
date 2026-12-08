@@ -17,6 +17,7 @@ import type { SkinSystem } from "./systems/SkinSystem";
 import type { WikiSystem } from "./systems/WikiSystem";
 import type { PrestigeSystem } from "./systems/PrestigeSystem";
 import type { ListenerSystem } from "./systems/ListenerSystem";
+import type { CloudSaveSystem } from "./systems/CloudSaveSystem";
 import type { RandomEventSystem } from "./systems/RandomEventSystem";
 import type { NewsTickerSystem } from "./systems/NewsTickerSystem";
 import type { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
@@ -58,6 +59,7 @@ export interface GameSystems {
   wiki: WikiSystem;
   prestige: PrestigeSystem;
   listeners: ListenerSystem;
+  cloudSave: CloudSaveSystem;
   randomEvents: RandomEventSystem;
   newsTicker: NewsTickerSystem;
   activeSkills: ActiveSkillSystem;
@@ -101,6 +103,7 @@ export class SmileyGame {
   wikiSystem!: WikiSystem;
   prestigeSystem!: PrestigeSystem;
   listenerSystem!: ListenerSystem;
+  cloudSaveSystem!: CloudSaveSystem;
   randomEventSystem!: RandomEventSystem;
   newsTickerSystem!: NewsTickerSystem;
   activeSkillSystem!: ActiveSkillSystem;

@@ -14,6 +14,7 @@ import { WikiSystem } from "./systems/WikiSystem";
 import { PrestigeSystem } from "./systems/PrestigeSystem";
 import { BuildingSystem } from "./systems/BuildingSystem";
 import { ListenerSystem } from "./systems/ListenerSystem";
+import { CloudSaveSystem } from "./systems/CloudSaveSystem";
 import { RandomEventSystem } from "./systems/RandomEventSystem";
 import { NewsTickerSystem } from "./systems/NewsTickerSystem";
 import { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
@@ -69,6 +70,7 @@ export class GameInitializer {
       wiki: new WikiSystem(game),
       prestige: new PrestigeSystem(game),
       listeners: new ListenerSystem(game),
+      cloudSave: new CloudSaveSystem(game),
       randomEvents: new RandomEventSystem(game),
       newsTicker: new NewsTickerSystem(game),
       activeSkills: new ActiveSkillSystem(game),
@@ -97,6 +99,7 @@ export class GameInitializer {
     game.wikiSystem = systems.wiki;
     game.prestigeSystem = systems.prestige;
     game.listenerSystem = systems.listeners;
+    game.cloudSaveSystem = systems.cloudSave;
     game.randomEventSystem = systems.randomEvents;
     game.newsTickerSystem = systems.newsTicker;
     game.activeSkillSystem = systems.activeSkills;
@@ -152,6 +155,9 @@ export class GameInitializer {
   initializeOnlineFeatures() {
     const { game } = this;
 
+    game.cloudSaveSystem.init();
+    removeOldServiceWorkers();
+
     const start = () => {
       game.guildSystem.listenToGuildData();
       game.initChat();
@@ -162,4 +168,11 @@ export class GameInitializer {
     if (typeof firebase !== "undefined") start();
     else window.addEventListener("firebase-ready", start, { once: true });
   }
+}
+
+/** Frühere Versionen haben einen Service Worker registriert; der würde Altes ausliefern. */
+function removeOldServiceWorkers(): void {
+  navigator.serviceWorker
+    ?.getRegistrations()
+    .then((registrations) => registrations.forEach((r) => r.unregister()));
 }

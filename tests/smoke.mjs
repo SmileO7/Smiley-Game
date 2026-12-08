@@ -1082,6 +1082,53 @@ try {
     await page.context().close();
   });
 
+  // Attrappe für window.cloudSystem (Firebase ist im Test blockiert)
+  const installCloudStub = () => {
+    window.cloudCalls = { saved: [], loads: 0 };
+    window.cloudUser = { uid: "u1", email: "test@example.test" };
+    window.cloudSystem = {
+      getUser: () => window.cloudUser,
+      saveToCloud: async (data) => (window.cloudCalls.saved.push(data), true),
+      loadFromCloud: async () => (window.cloudCalls.loads++, { aktuelle_smileys: 4242 }),
+    };
+  };
+
+  await check("Cloud-Knöpfe: Anzeige je nach Login, Speichern, Laden, Auto-Save", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    await page.clock.install();
+    await page.reload();
+    await page.waitForFunction(() => window.gameInstance && document.querySelector("#building-grid .building-item"));
+    await page.evaluate(installCloudStub);
+    await page.evaluate(() => gameInstance.openModal("settings-modal"));
+    await page.clock.runFor(1100);
+
+    await page.locator("#user-email-display").waitFor({ state: "visible", timeout: 3000 });
+    const email = await page.locator("#user-email-display").innerText();
+    assert.ok(email === "Verbunden als: test@example.test", `E-Mail-Anzeige: "${email}"`);
+    assert.ok(await page.locator("#google-login-btn").isHidden(), "Login-Knopf noch sichtbar");
+
+    await page.click("#cloud-save-btn");
+    const n1 = await page.evaluate(() => window.cloudCalls.saved.length);
+    assert.ok(n1 === 1, `gespeichert nach Klick: ${n1}`);
+    assert.ok(await page.evaluate(() => "aktuelle_smileys" in window.cloudCalls.saved[0]));
+
+    await page.click("#cloud-load-btn");
+    await page.waitForFunction(() => gameInstance.gameState.aktuelle_smileys >= 4242);
+
+    await page.clock.runFor(60000);
+    const n2 = await page.evaluate(() => window.cloudCalls.saved.length);
+    assert.ok(n2 === 2, `nach 60 s gespeichert: ${n2}`);
+
+    await page.evaluate(() => (window.cloudUser = null));
+    await page.clock.runFor(1100);
+    assert.ok(await page.locator("#cloud-save-btn").isHidden(), "Speichern ohne Login sichtbar");
+    assert.ok(await page.locator("#google-login-btn").isVisible(), "Login-Knopf fehlt");
+
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });
