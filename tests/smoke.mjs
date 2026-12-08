@@ -1046,6 +1046,42 @@ try {
     assert.equal(r.after, r.before);
   });
 
+  const offlineSave = (secondsAgo) =>
+    encodeSave({
+      aktuelle_smileys: 0,
+      buildingCounts: [100],
+      lastSaveTime: Date.now() - secondsAgo * 1000,
+    });
+
+  await check("Offline-Einnahmen: werden gutgeschrieben, Fenster lässt sich schließen", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { save: offlineSave(3600), errors });
+    const r = await page.evaluate(() => ({
+      smileys: gameInstance.gameState.aktuelle_smileys,
+      sps: gameInstance.gameState.totalSPS,
+    }));
+    assert.ok(r.sps > 0, "Testdaten ergeben keine SPS");
+    // eine Stunde Produktion, plus höchstens ein paar laufende Sekunden
+    assert.ok(r.smileys >= r.sps * 3600 && r.smileys < r.sps * 3700, `${r.smileys} bei ${r.sps} SPS`);
+    assert.ok(await page.locator("#offline-modal").isVisible(), "Fenster nicht sichtbar");
+    assert.equal(await page.locator("#offline-time-display").innerText(), "1 Std 0 Min");
+    await page.click("#close-offline-modal");
+    // Ausblenden ist animiert: auf das Verschwinden warten
+    await page.locator("#offline-modal").waitFor({ state: "hidden", timeout: 3000 });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Offline-Einnahmen: nicht bei kurzer Abwesenheit", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { save: offlineSave(30), errors });
+    const smileys = await page.evaluate(() => gameInstance.gameState.aktuelle_smileys);
+    const sps = await page.evaluate(() => gameInstance.gameState.totalSPS);
+    assert.ok(smileys < sps * 10, `unerwartet gutgeschrieben: ${smileys}`);
+    assert.ok(await page.locator("#offline-modal").isHidden());
+    await page.context().close();
+  });
+
   await check("Fehler nach dem Start werden erkannt (Harness-Selbsttest)", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

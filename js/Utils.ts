@@ -8,6 +8,8 @@ interface UtilsHost {
   guildSystem: { checkBossAlarm(): void; updateGuildTimers(): void };
   computeTotalSPS(): number;
   calculatePrestigeEffects(): { offlineBoost: number };
+  openModal(id: string): void;
+  closeModal(id: string): void;
   addSmileys(amount: number): void;
   updateUI(): void;
   playBuySound?: () => void;
@@ -85,7 +87,6 @@ export class Utils {
       // 2. Texte ins HTML füllen
       const timeDisplay = document.getElementById("offline-time-display");
       const earnDisplay = document.getElementById("offline-earnings-display");
-      const modal = document.getElementById("offline-modal");
       const btn = document.getElementById("close-offline-modal");
 
       if (timeDisplay) timeDisplay.innerText = timeString;
@@ -93,12 +94,9 @@ export class Utils {
         earnDisplay.innerText = "+" + this.game.utils.formatNumber(earned);
 
       // 3. Modal öffnen
-      if (modal) {
-        modal.style.display = "flex";
-
-        // Sound abspielen (optional, falls du einen hast)
-        if (this.game.playBuySound) this.game.playBuySound();
-      }
+      this.game.openModal("offline-modal");
+      // Sound abspielen (optional, falls du einen hast)
+      if (this.game.playBuySound) this.game.playBuySound();
 
       // 4. Button Logik (Schließen)
       if (btn) {
@@ -107,7 +105,7 @@ export class Utils {
         btn.parentNode?.replaceChild(newBtn, btn);
 
         newBtn.addEventListener("click", () => {
-          if (modal) modal.style.display = "none";
+          this.game.closeModal("offline-modal");
           this.game.showNotification(
             "💰 Willkommens-Bonus eingesammelt!",
             "success",

@@ -41,6 +41,9 @@ export class GameInitializer {
     this.initializeOnlineFeatures();
 
     this.game.updateUI();
+
+    // Zuletzt: braucht alle Boni (applyAllBoni) und ein fertiges UI
+    this.game.checkOfflineProgress();
   }
 
   registerSystems() {
@@ -115,8 +118,6 @@ export class GameInitializer {
 
   initializeGameContent() {
     const { game } = this;
-
-    // game.checkOfflineProgress();  // ← Existiert nicht, auskommentiert lassen
 
     game.createBuildingElements();
     game.renderPetShop();
