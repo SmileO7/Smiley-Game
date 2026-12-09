@@ -38,4 +38,4 @@ Grenzen: Wert wie Smileys, Spenden oder Boss-Schaden meldet der Client selbst. D
 
 Chat, Gilden und Boss laufen unter der Firebase-ID (`gameState.playerId`), die auch anonym existiert. Meldet sich ein anonymer Spieler mit Google an, wird das Konto verknüpft und die ID bleibt gleich. Gibt es das Google-Konto schon (anderes Gerät), wechselt das Spiel in dieses Konto; nach der Anmeldung fragt es, ob der Cloud-Stand den lokalen überschreiben soll.
 
-Gildennamen werden für die Datenbank mit `toGuildKey` (`js/cloud/text.ts`) bereinigt: Buchstaben, Ziffern, `_`, `-`, höchstens 20 Zeichen. Angezeigt wird immer mit `escapeHtml`.
+Gildennamen werden für die Datenbank mit `toGuildKey` (`src/cloud/text.ts`) bereinigt: Buchstaben, Ziffern, `_`, `-`, höchstens 20 Zeichen. Angezeigt wird immer mit `escapeHtml`.

@@ -9,8 +9,8 @@ import {
   getDatabase, ref, get, set, push, update, query, limitToLast,
   onValue, onChildAdded, runTransaction, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { createFirebaseCompat } from "./js/cloud/firebaseCompat";
-import { toGuildKey } from "./js/cloud/text";
+import { createFirebaseCompat } from "./firebaseCompat";
+import { toGuildKey } from "./text";
 // Die Firebase-Werte kommen aus Umgebungsvariablen (.env.local, siehe .env.example)
 // und werden beim Build eingebaut. Ohne sie bleibt die Cloud aus.
 const env = import.meta.env;

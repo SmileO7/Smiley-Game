@@ -11,7 +11,7 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 ### Design-Prinzipien
 
 - **Kein UI-Framework**: Vanilla JS, direkte DOM-Updates
-- **Systeme statt Monolith**: Jedes Feature hat ein eigenes Modul (`js/systems/`)
+- **Systeme statt Monolith**: Jedes Feature hat ein eigenes Modul (`src/systems/`)
 - **Single Source of Truth**: Das Objekt `gameState` enthält alle Spieldaten
 - **Typen wachsen mit**: Kern und Daten sind TypeScript (strict), der Rest ist JavaScript und wird schrittweise umgestellt
 - **Ein Test, der alles anfasst**: Der Smoke-Test startet das echte Spiel im Browser
@@ -22,18 +22,18 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 
 ```
 Smiley-Game/
-├── index.html                 # Entry Point (lädt js/SG.ts als Modul)
-├── firebase-logic.ts          # Cloud-Save/Login (wird lazy geladen, optional)
+├── index.html                 # Entry Point (lädt src/SG.ts als Modul)
 ├── .env.local                 # Firebase-Werte (nicht im Repo, optional; Vorlage .env.example)
 ├── vite.config.js
 ├── tsconfig.json
 ├── public/                    # Statische Dateien (im Browser im Wurzelverzeichnis)
 │   ├── smiley.png, icon.png, favicon.svg, manifest.json
-├── js/
+├── src/
 │   ├── SG.ts                  # Hauptklasse SmileyGame
 │   ├── GameInitializer.ts     # Startreihenfolge (Systeme anlegen, UI aufbauen)
 │   ├── GameState.ts           # createInitialGameState()
 │   ├── types.ts               # Typen: Spieldaten und GameState
+│   ├── cloud/                 # firebase-logic.ts (Anmeldung, Cloud-Save), Compat-Schicht, Helfer
 │   ├── Utils.ts               # formatNumber, Intervalle, Offline-Fortschritt
 │   ├── Mechanicalc.ts         # Berechnungen (Boni, SPS, Prestige-Effekte)
 │   ├── ui/smileyFace.ts       # SVG-Gesicht des Klick-Buttons
@@ -73,7 +73,7 @@ Smiley-Game/
 
 ## 🚀 Start-Ablauf
 
-1. `index.html` lädt `js/SG.ts`. Dort wird `SmileyGame` definiert, `GameInitializer` legt die Systeme an, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
+1. `index.html` lädt `src/SG.ts`. Dort wird `SmileyGame` definiert, `GameInitializer` legt die Systeme an, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
 2. Bei `DOMContentLoaded` entsteht `new SmileyGame()`, danach `await game.init()`. Die Instanz liegt auch unter `window.gameInstance` (für Konsole und Tests).
 3. `GameInitializer.init()` führt der Reihe nach aus:
    1. `registerSystems()`: legt `utils`, `mechanicalc` und `game.systems` an
@@ -89,17 +89,17 @@ Smiley-Game/
 
 ## 🎯 Kern-Klassen
 
-### `SmileyGame` (js/SG.ts)
+### `SmileyGame` (src/SG.ts)
 
 Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die Aliase und bietet viele kurze Methoden, die an die Systeme **weiterleiten** (z. B. `renderPetShop()` → `petSystem.renderPetShop()`). Eigene Logik: Klicken, Achievements, `updateUI()`, Buffs-Anzeige, Ansichtenwechsel.
 
 ### Mixins nur noch im GuildSystem
 
-`SmileyGame` besteht aus echten Systemen (auch `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem`, `ClickSystem`, `ProgressSystem`, `UISystem`). Nur das `GuildSystem` verteilt sich noch per `applyMixin(Ziel, Mixin)` auf mehrere Dateien (`js/systems/guild/`), damit `this` und alle Aufrufstellen unverändert bleiben.
+`SmileyGame` besteht aus echten Systemen (auch `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem`, `ClickSystem`, `ProgressSystem`, `UISystem`). Nur das `GuildSystem` verteilt sich noch per `applyMixin(Ziel, Mixin)` auf mehrere Dateien (`src/systems/guild/`), damit `this` und alle Aufrufstellen unverändert bleiben.
 
-**Typen bei GuildSystem (TypeScript):** Die Mixin-Methoden in `js/systems/guild/*.ts` deklarieren `this: GuildSystem`, und `GuildSystem.ts` führt per `export interface GuildSystem extends GuildMercenariesMixin, GuildBossMixin, GuildRenderMixin {}` die Methoden in den Typ ein. So prüft TypeScript Aufrufe über die Dateigrenzen hinweg.
+**Typen bei GuildSystem (TypeScript):** Die Mixin-Methoden in `src/systems/guild/*.ts` deklarieren `this: GuildSystem`, und `GuildSystem.ts` führt per `export interface GuildSystem extends GuildMercenariesMixin, GuildBossMixin, GuildRenderMixin {}` die Methoden in den Typ ein. So prüft TypeScript Aufrufe über die Dateigrenzen hinweg.
 
-### Systeme (`js/systems/`)
+### Systeme (`src/systems/`)
 
 Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.systems.<name>` bzw. den Alias erreichbar.
 
@@ -136,13 +136,13 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 
 ## 🧾 Daten und Typen
 
-Spieldaten liegen in `js/data/` und werden über `js/data/index.ts` gebündelt:
+Spieldaten liegen in `src/data/` und werden über `src/data/index.ts` gebündelt:
 
 ```javascript
 import { buildingsData, petsData } from "../data";
 ```
 
-`js/types.ts` beschreibt sie (`Building`, `GlobalUpgrade`, `PrestigeUpgrade`, `Pet`, `Achievement`, `Artifact`, …). Felder wie `type` oder `effectType` sind Listen erlaubter Werte, ein Tippfehler in den Daten fällt bei `npm run typecheck` auf. `GameState` beschreibt den kompletten Spielstand.
+`src/types.ts` beschreibt sie (`Building`, `GlobalUpgrade`, `PrestigeUpgrade`, `Pet`, `Achievement`, `Artifact`, …). Felder wie `type` oder `effectType` sind Listen erlaubter Werte, ein Tippfehler in den Daten fällt bei `npm run typecheck` auf. `GameState` beschreibt den kompletten Spielstand.
 
 ---
 
@@ -189,7 +189,7 @@ if (this.gameState.aktuelle_smileys >= totalCost) {
 
 ## 💾 State-Management und Speichern
 
-`createInitialGameState()` (`js/GameState.ts`) liefert den Startzustand. Gespeichert wird im `localStorage` unter dem Schlüssel `smileyGameSave`:
+`createInitialGameState()` (`src/GameState.ts`) liefert den Startzustand. Gespeichert wird im `localStorage` unter dem Schlüssel `smileyGameSave`:
 
 - **Format:** JSON, **Emoji-sicher als Base64** kodiert (`SaveSystem.encode` / `decode`)
 - **Abwärtskompatibel:** Alte Spielstände als reines JSON werden weiter gelesen
@@ -202,7 +202,7 @@ Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn die `VITE_FIREBAS
 
 ## 🔌 Firebase
 
-`firebase-logic.ts` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Firebase-Werte aus den Umgebungsvariablen `VITE_FIREBASE_…` (`.env.local`, nicht im Repo; beim Build eingebaut; `npm test` baut bewusst ohne sie). Fehlen sie, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
+`src/cloud/firebase-logic.ts` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Firebase-Werte aus den Umgebungsvariablen `VITE_FIREBASE_…` (`.env.local`, nicht im Repo; beim Build eingebaut; `npm test` baut bewusst ohne sie). Fehlen sie, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
 
 Beim Start meldet `firebase-logic.ts` den Spieler anonym an (Chat, Gilden und Boss brauchen einen Nutzer); erst danach kommt das Event `firebase-ready`. `gameState.playerId` ist die Firebase-ID. Regeln, Einrichtung und Grenzen: [FIREBASE.md](FIREBASE.md).
 

@@ -6,7 +6,7 @@ import ts from "typescript";
 
 // TypeScript-Modul ohne Build laden (funktioniert auch mit Node 20).
 const source = readFileSync(
-  new URL("../js/cloud/firebaseCompat.ts", import.meta.url),
+  new URL("../src/cloud/firebaseCompat.ts", import.meta.url),
   "utf8",
 );
 const { outputText } = ts.transpileModule(source, {

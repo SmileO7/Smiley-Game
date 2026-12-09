@@ -39,7 +39,7 @@ Noch kein Umbau, nur messen:
 - `data.js` (~3100 Zeilen) nach Themen trennen (Gebäude, Forschung, Achievements, Skins, ...)
 - `GuildSystem.js` (~1590 Zeilen) prüfen
 
-**Stand:** `data.js` ist in `js/data/*` aufgeteilt (`data.js` re-exportiert). `SG.js` (2251 → 1319 Zeilen) hat Listener, Zufalls-Events, News-Ticker und Aktive Skills nach `js/game/` abgegeben, `GuildSystem.js` (1593 → 442) Söldner/Quests, Boss und Rendering nach `js/systems/guild/`. Die Teile hängen per `applyMixin` am Original, daher ändert sich kein Aufruf. Danach noch groß: `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.js`, `DiamondMine.js`.
+**Stand:** `data.js` ist in `src/data/*` aufgeteilt (`data.js` re-exportiert). `SG.js` (2251 → 1319 Zeilen) hat Listener, Zufalls-Events, News-Ticker und Aktive Skills nach `src/game/` abgegeben, `GuildSystem.js` (1593 → 442) Söldner/Quests, Boss und Rendering nach `src/systems/guild/`. Die Teile hängen per `applyMixin` am Original, daher ändert sich kein Aufruf. Danach noch groß: `SG.js` (`updateUI`, Klick-Logik), `PrestigeSystem.js`, `DiamondMine.js`.
 
 ## 5. TypeScript schrittweise einführen — ✅ Kern erledigt
 
@@ -47,9 +47,9 @@ Noch kein Umbau, nur messen:
 - Dann Systeme Datei für Datei von `.js` nach `.ts`
 - Spielstand-Kompatibilität (Save/Load) im Blick behalten
 
-**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `js/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts`, `WikiSystem.ts`, `GuildSystem.ts` samt den Mixins in `guild/`, `PrestigeSystem.ts`, `DiamondMine.ts`, `SG.ts`, `GameInitializer.ts`, `firebase-logic.ts`, den Systemen `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem` und `js/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
+**Stand:** `tsconfig.json` (strict für `.ts`, `.js` wird nur eingelesen), `npm run typecheck`. Typisiert sind `src/types.ts` (Daten- und `GameState`-Typen), `GameState.ts`, `SaveSystem.ts`, `Utils.ts`, `Mechanicalc.ts`, `PetSystem.ts`, `BuildingSystem.ts`, `GemSystem.ts`, `SkinSystem.ts`, `SoundSystem.ts`, `InputSystem.ts`, `ModalSystem.ts`, `ChatSystem.ts`, `WikiSystem.ts`, `GuildSystem.ts` samt den Mixins in `guild/`, `PrestigeSystem.ts`, `DiamondMine.ts`, `SG.ts`, `GameInitializer.ts`, `firebase-logic.ts`, den Systemen `ListenerSystem`, `RandomEventSystem`, `NewsTickerSystem`, `ActiveSkillSystem` und `src/data/*`. Der Smoke-Test läuft jetzt immer gegen den Vite-Build, da der Browser kein `.ts` lädt. CI führt `typecheck` und `npm test` aus.
 
-**Stand:** Alle Spiel-Dateien sind TypeScript, auch `firebase-logic.ts` (Typen für die per CDN geladene Firebase-SDK stehen in `js/cloud/firebaseSdk.d.ts`). Die Mixins von `SmileyGame` sind echte Systeme; nur `GuildSystem` nutzt noch `applyMixin`. Nur `vite.config.js` bleibt JavaScript (Konfiguration).
+**Stand:** Alle Spiel-Dateien sind TypeScript, auch `firebase-logic.ts` (Typen für die per CDN geladene Firebase-SDK stehen in `src/cloud/firebaseSdk.d.ts`). Die Mixins von `SmileyGame` sind echte Systeme; nur `GuildSystem` nutzt noch `applyMixin`. Nur `vite.config.js` bleibt JavaScript (Konfiguration).
 
 ## 6. Dokumentation aktualisieren — ✅ erledigt
 
@@ -62,7 +62,7 @@ Noch kein Umbau, nur messen:
 
 `ChatSystem`, `GuildSystem` und `guild/boss.js` benutzen ein globales `firebase` (Compat-API). Seit `7bb49cf` (Feb 2026) wurde es nicht mehr geladen, Chat, Gilden-Sync, Projekte und Boss waren still aus.
 
-**Stand:** `js/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.ts` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
+**Stand:** `src/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.ts` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
 
 **Abgesichert:** Anonyme Anmeldung beim Start, Spieler-ID = Firebase-ID, Regeln im Repo (`database.rules.json`, `firestore.rules`), Gildennamen bereinigt und maskiert, Google-Login verknüpft das anonyme Konto und fragt vor dem Überschreiben. Einrichtung und Grenzen: [FIREBASE.md](FIREBASE.md).
 
@@ -76,9 +76,9 @@ Geprüft wurde, ob jeder Effekt im Spiel wirklich wirkt: Forschung, Prestige, Di
 
 **Balance-Entscheidungen, die du anpassen kannst:**
 
-- Quests können scheitern (`failRisk` nach Seltenheit; halbe Beute, 5 Min. Verletzung) – `claimQuest` in `js/systems/guild/mercenaries.ts`.
-- SPS-Boni von Erfolgen und Artefakten wirken als Faktor `1 + Summe`, Erfolge nur zur Hälfte (`ACHIEVEMENT_SPS_WEIGHT`, alle zusammen ca. ×7,4) – `js/Mechanicalc.ts`.
-- Diamanten-Shop: alle 10 Upgrades sind Einmalkäufe. Der Bonus der früher mehrfach kaufbaren wurde einmalig angehoben (Prestige +10 %, Krit-Chance +15 %, Krit-Schaden +200 %, Minen-Ertrag +50 %, Gebäudekosten −5 %, Synergie 3 %) – Werte in `js/data/pets.ts`. Alte Spielstände mit Mehrfachkäufen zählen nur einmal (`applyAllBoni`).
+- Quests können scheitern (`failRisk` nach Seltenheit; halbe Beute, 5 Min. Verletzung) – `claimQuest` in `src/systems/guild/mercenaries.ts`.
+- SPS-Boni von Erfolgen und Artefakten wirken als Faktor `1 + Summe`, Erfolge nur zur Hälfte (`ACHIEVEMENT_SPS_WEIGHT`, alle zusammen ca. ×7,4) – `src/Mechanicalc.ts`.
+- Diamanten-Shop: alle 10 Upgrades sind Einmalkäufe. Der Bonus der früher mehrfach kaufbaren wurde einmalig angehoben (Prestige +10 %, Krit-Chance +15 %, Krit-Schaden +200 %, Minen-Ertrag +50 %, Gebäudekosten −5 %, Synergie 3 %) – Werte in `src/data/pets.ts`. Alte Spielstände mit Mehrfachkäufen zählen nur einmal (`applyAllBoni`).
 - Mine: Talente `emerald`/`tools` gelten gildenweit (bester Söldner), Forschung „Big Bada Boom" gibt +15 % Beute pro Stufe auf gesprengten Feldern, Schatzkammer wirft Bohrer (8 %) und TNT (7 %).
 
 ---

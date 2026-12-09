@@ -40,7 +40,7 @@ import {
 // ================================================================================================================
 
 // Cloud/Firebase getrennt laden: Fällt die CDN aus (offline, blockiert), läuft das Spiel trotzdem.
-import("../firebase-logic").catch((err) =>
+import("./cloud/firebase-logic").catch((err) =>
   console.warn("Cloud-Funktionen nicht verfügbar:", err.message),
 );
 

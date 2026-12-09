@@ -102,12 +102,12 @@ Starte mit einem einzigen Klick und baue ein Imperium auf, das Dimensionen über
 
 Smiley-Game/
 ├── index.html # Haupt-HTML Datei
-├── firebase-logic.ts # Cloud-Speicher & Multiplayer Logik
 ├── favicon.svg # Browser Icon
 ├── manifest.json # PWA Manifest
 ├── Smiley.png # Haupt-Icon
 ├── icon.png # App Icon
-├── js/
+├── src/
+│ ├── cloud/ # Firebase: firebase-logic.ts (Anmeldung, Cloud-Save, Gilden)
 │ ├── SG.ts # Haupt-Game-Code (~200KB, ~3000 Zeilen)
 │ └── systems/ # Modularisierte Systeme
 │ ├── ChatSystem.ts # Global & Gilden Chat
@@ -175,7 +175,7 @@ npm run dev      # Dev-Server (Vite)
 Fr Cloud-Save & Multiplayer:
 1. Firebase Projekt erstellen auf [firebase.google.com](https://firebase.google.com)
 2. Realtime Database aktivieren
-3. `firebase-logic.ts` mit deinen Keys konfigurieren
+3. Werte in `.env.local` eintragen (Vorlage `.env.example`), Details in [FIREBASE.md](FIREBASE.md)
 
 
 ### Tests

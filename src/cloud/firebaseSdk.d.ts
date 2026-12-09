@@ -1,4 +1,4 @@
-// js/cloud/firebaseSdk.d.ts
+// src/cloud/firebaseSdk.d.ts
 //
 // Minimale Typen für die Teile der modularen Firebase-SDK (v10.7.1), die
 // firebase-logic.ts von der Google-CDN lädt. Die SDK selbst ist keine

@@ -1,4 +1,4 @@
-// js/GameInitializer.ts
+// src/GameInitializer.ts
 
 import { SaveSystem } from "./systems/SaveSystem";
 import { InputSystem } from "./systems/InputSystem";

@@ -1,4 +1,4 @@
-// js/cloud/firebaseCompat.ts
+// src/cloud/firebaseCompat.ts
 //
 // Kompatibilitätsschicht: stellt das alte globale `firebase` (Compat-API)
 // auf Basis der modularen Firebase-SDK bereit. ChatSystem, GuildSystem und
