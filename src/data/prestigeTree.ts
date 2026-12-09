@@ -20,9 +20,9 @@ type Tier = "small" | "notable" | "keystone";
 
 /** Grundwert je Effekt und Stufe (wird mit der Tiefe leicht gesteigert). */
 const BASE_VALUE: Partial<Record<PrestigeUpgradeType, Record<Tier, number>>> = {
-  sps_mult: { small: 0.04, notable: 0.15, keystone: 0.8 },
-  global_mult: { small: 0.03, notable: 0.12, keystone: 0.6 },
-  click_mult: { small: 0.05, notable: 0.2, keystone: 1.0 },
+  sps_mult: { small: 0.008, notable: 0.03, keystone: 0.16 },
+  global_mult: { small: 0.006, notable: 0.024, keystone: 0.12 },
+  click_mult: { small: 0.025, notable: 0.1, keystone: 0.5 },
   crit_chance: { small: 0.004, notable: 0.012, keystone: 0.03 },
   crit_damage: { small: 0.05, notable: 0.2, keystone: 0.6 },
   prestige_efficiency: { small: 0.015, notable: 0.06, keystone: 0.3 },

@@ -535,7 +535,14 @@ try {
 
       Object.assign(state, { gesamt_prestige_punkte: 50, prestige_punkte_verfügbar: 50 });
       game.renderPrestigeTree();
+      const gainAt = (lifetime) => {
+        state.lifetime_smileys = lifetime;
+        state.gesamt_prestige_punkte = 0;
+        return game.calculatePrestigeGain();
+      };
+      const gain = { low: gainAt(1e8), knee: gainAt(1.25e13), late: gainAt(1.79e17) };
       return {
+        gain,
         count: U.length, unique: ids.size, badReq, overlap,
         dom: document.querySelectorAll("#prestige-tree-world .skill-node").length,
         lenStatus: state.prestigeUpgradeStatus.length,
@@ -543,6 +550,9 @@ try {
       };
     });
     await page.context().close();
+    assert.equal(r.gain.low, 10, "Kubik-Kurve bis Level 500 unverändert (1e8 -> 10 Punkte)");
+    assert.equal(r.gain.knee, 500);
+    assert.ok(r.gain.late >= 22900 && r.gain.late <= 23100, `Spätkurve: ${r.gain.late}`);
     assert.equal(r.count, 501);
     assert.equal(r.unique, r.count);
     assert.equal(r.badReq, 0, "Requirement verweist auf unbekannte ID");

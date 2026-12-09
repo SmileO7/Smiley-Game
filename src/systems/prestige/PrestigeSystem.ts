@@ -1,4 +1,5 @@
 import { formatNumber } from "../../core/format";
+import { prestigeThreshold, prestigeLevelFor } from "./economy";
 import {
   buildingsData,
   uniqueBuildingsData,
@@ -85,11 +86,9 @@ export class PrestigeSystem {
     const pointsToGain = this.calculatePrestigeGain();
     const currentTotalLevel = totalPoints + pointsToGain;
     const nextLevel = currentTotalLevel + 1;
-    const prestigePointThreshold = 100000;
-    const smileysForNext = Math.pow(nextLevel, 3) * prestigePointThreshold;
+    const smileysForNext = prestigeThreshold(nextLevel);
 
-    const prevLevelSmileys =
-      Math.pow(currentTotalLevel, 3) * prestigePointThreshold;
+    const prevLevelSmileys = prestigeThreshold(currentTotalLevel);
     const needed = smileysForNext - prevLevelSmileys;
     const currentProgress = safeLifetime - prevLevelSmileys;
 
@@ -148,13 +147,7 @@ export class PrestigeSystem {
 
   calculatePrestigeGain(): number {
     const totalSmileys = this.gameState.lifetime_smileys || 0;
-    const BLOCKCOST = 100000;
-
-    if (totalSmileys < BLOCKCOST) {
-      return 0;
-    }
-
-    const totalLevel = Math.floor(Math.cbrt(totalSmileys / BLOCKCOST));
+    const totalLevel = prestigeLevelFor(totalSmileys);
     const currentLevel = this.gameState.gesamt_prestige_punkte || 0;
 
     const gain = Math.max(0, totalLevel - currentLevel);
@@ -430,7 +423,7 @@ export class PrestigeSystem {
     const currentTotalLevel =
       (this.gameState.gesamt_prestige_punkte || 0) + pointsToGain;
     const nextLevel = currentTotalLevel + 1;
-    const nextPointRequirement = Math.pow(nextLevel, 3) * 100000;
+    const nextPointRequirement = prestigeThreshold(nextLevel);
 
     if (nextPoint)
       nextPoint.innerText = formatNumber(nextPointRequirement);

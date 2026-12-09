@@ -1,6 +1,7 @@
 // js/systems/UISystem.ts
 
 import { formatNumber } from "../core/format";
+import { prestigeThreshold } from "../systems/prestige/economy";
 import type { SmileyGame } from "../core/SG";
 
 export class UISystem {
@@ -89,16 +90,13 @@ export class UISystem {
       globalMultiDisplay.title = `Prestige: x${pF.toFixed(2)} | Resets: x${rF.toFixed(2)} | Upgrades: x${uF.toFixed(2)} | Gilden: x${gF.toFixed(2)} | Skills/Events: x${tempF.toFixed(2)}`;
     }
 
-    const prestigePointThreshold = 100000;
     const lifetime = this.game.gameState.lifetime_smileys || 0;
     const pointsToGain = this.game.calculatePrestigeGain();
     const currentTotalLevel =
       (this.game.gameState.gesamt_prestige_punkte || 0) + pointsToGain;
     const nextLevelTarget = currentTotalLevel + 1;
-    const smileysForNext =
-      Math.pow(nextLevelTarget, 3) * prestigePointThreshold;
-    const smileysForCurrent =
-      Math.pow(nextLevelTarget - 1, 3) * prestigePointThreshold;
+    const smileysForNext = prestigeThreshold(nextLevelTarget);
+    const smileysForCurrent = prestigeThreshold(nextLevelTarget - 1);
     const progressInLevel = lifetime - smileysForCurrent;
     const totalNeededForLevel = smileysForNext - smileysForCurrent;
 
