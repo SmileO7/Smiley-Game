@@ -204,6 +204,8 @@ Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn `config.js` vorha
 
 `firebase-logic.ts` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
 
+Beim Start meldet `firebase-logic.ts` den Spieler anonym an (Chat, Gilden und Boss brauchen einen Nutzer); erst danach kommt das Event `firebase-ready`. `gameState.playerId` ist die Firebase-ID. Regeln, Einrichtung und Grenzen: [FIREBASE.md](FIREBASE.md).
+
 ---
 
 ## 🛠️ Build, Typen, Tests

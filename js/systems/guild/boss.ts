@@ -1,6 +1,7 @@
 // js/systems/guild/boss.ts – Gilden-Boss
 // Methoden von GuildSystem (siehe applyMixin).
 
+import { toGuildKey } from "../../cloud/text";
 import type { GuildSystem } from "../GuildSystem";
 
 export class GuildBossMixin {
@@ -20,7 +21,7 @@ export class GuildBossMixin {
     )
       return;
 
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
     const bossRef = firebase.database().ref(`guilds/${safeGuildName}/boss`);
 
     const level = state.guildBossLevel || 1;
@@ -108,7 +109,7 @@ export class GuildBossMixin {
     }
 
     // --- SERVER SYNC ---
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
     const bossHpRef = firebase
       .database()
       .ref(`guilds/${safeGuildName}/boss/hp`);
@@ -138,7 +139,7 @@ export class GuildBossMixin {
     clearInterval(this.game.bossInterval);
     state.guildBossFighting = false;
 
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
     const bossRef = firebase.database().ref(`guilds/${safeGuildName}/boss`);
 
     if (victory) {

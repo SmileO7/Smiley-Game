@@ -1,6 +1,7 @@
 // js/systems/guild/render.ts – Gilden-Ansicht (Rendering)
 // Methoden von GuildSystem (siehe applyMixin).
 
+import { escapeHtml } from "../../cloud/text";
 import type { GuildSystem } from "../GuildSystem";
 
 export class GuildRenderMixin {
@@ -75,7 +76,7 @@ export class GuildRenderMixin {
 
       let listHtml = `
                 <div style="background:rgba(0,0,0,0.3); border-radius:8px; padding:10px; margin-bottom:20px;">
-                    <h4 style="margin:0 0 10px 0; border-bottom:1px solid #444; padding-bottom:5px;">Mitglieder (${state.guildName})</h4>
+                    <h4 style="margin:0 0 10px 0; border-bottom:1px solid #444; padding-bottom:5px;">Mitglieder (${escapeHtml(state.guildName)})</h4>
                     <div id="guild-list-body" class="custom-scrollbar" style="max-height: 150px; overflow-y: auto; display:flex; flex-direction:column; gap:2px; min-height:50px;">
                         <div style="text-align:center; padding:10px; color:#666;">Verbinde mit Gilden-Server... 📡</div>
                     </div>

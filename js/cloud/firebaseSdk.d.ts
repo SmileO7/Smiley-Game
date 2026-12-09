@@ -19,15 +19,28 @@ declare module "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js" {
     uid: string;
     email: string | null;
     displayName: string | null;
+    isAnonymous: boolean;
   }
   export interface Auth {
     readonly currentUser: User | null;
   }
-  export class GoogleAuthProvider {}
+  export class GoogleAuthProvider {
+    static credentialFromError(error: unknown): AuthCredential | null;
+  }
+  export interface AuthCredential {}
   export function getAuth(app?: FirebaseApp): Auth;
   export function signInWithPopup(
     auth: Auth,
     provider: GoogleAuthProvider,
+  ): Promise<{ user: User }>;
+  export function signInAnonymously(auth: Auth): Promise<{ user: User }>;
+  export function linkWithPopup(
+    user: User,
+    provider: GoogleAuthProvider,
+  ): Promise<{ user: User }>;
+  export function signInWithCredential(
+    auth: Auth,
+    credential: AuthCredential,
   ): Promise<{ user: User }>;
   export function signOut(auth: Auth): Promise<void>;
   export function onAuthStateChanged(

@@ -4,6 +4,7 @@
 // === SUB-SYSTEM: GUILD SYSTEM (Mit Söldner-Feature) ===
 // ================================================================================================================
 
+import { toGuildKey } from "../cloud/text";
 import { guildUpgradesData } from "../data";
 import { applyMixin } from "./guild/applyMixin";
 import { GuildMercenariesMixin } from "./guild/mercenaries";
@@ -71,7 +72,9 @@ export class GuildSystem {
       return false;
     }
     state.aktuelle_smileys -= COST;
-    state.guildName = name || "Smiley Legion";
+    // Wie in der Datenbank-Regel: höchstens 20 Zeichen, nach dem Bereinigen nicht leer
+    const cleaned = (name || "").trim().slice(0, 20);
+    state.guildName = toGuildKey(cleaned) ? cleaned : "Smiley Legion";
     // Init Mercenaries falls noch nicht da
     if (!state.guildMercenaries) state.guildMercenaries = [];
     this.game.updateUI();
@@ -124,7 +127,7 @@ export class GuildSystem {
     state.aktuelle_smileys -= amount;
     this.game.speichereSpiel();
 
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
     const projectRef = firebase
       .database()
       .ref(`guilds/${safeGuildName}/upgrades/${projectId}`);
@@ -269,7 +272,7 @@ export class GuildSystem {
     const state = this.game.gameState;
     if (typeof firebase === "undefined" || !state.guildName) return;
 
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
     const guildRef = firebase.database().ref(`guilds/${safeGuildName}`);
 
     console.log(`📡 Lausche auf Gilden-Daten für: ${safeGuildName}`);

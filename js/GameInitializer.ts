@@ -159,6 +159,9 @@ export class GameInitializer {
     removeOldServiceWorkers();
 
     const start = () => {
+      // Chat und Gilden laufen unter der Firebase-ID (auch anonym), nicht unter der Geräte-ID.
+      const uid = window.cloudSystem?.getUid();
+      if (uid) game.gameState.playerId = uid;
       game.guildSystem.listenToGuildData();
       game.initChat();
     };

@@ -1304,6 +1304,36 @@ try {
     assert.equal(r.dias, "750");
   });
 
+  await check("Gildenname: kein HTML in der Ansicht, sauberer Datenbank-Schlüssel", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = gameInstance;
+      const s = game.gameState;
+      s.guildsUnlocked = true;
+      s.aktuelle_smileys = 1e60;
+      game.guildSystem.foundGuild("<img src=x onerror=window.__pwned=1>");
+      game.guildSystem.renderGuildsContent();
+      const injected = document.querySelectorAll("#guilds-content img").length;
+      // Datenbank-Pfad mit Sonderzeichen im Namen
+      const paths = [];
+      window.firebase = {
+        database: Object.assign(
+          () => ({ ref: (p) => (paths.push(p), { update: () => Promise.resolve() }) }),
+          { ServerValue: { TIMESTAMP: 1 } },
+        ),
+      };
+      s.guildName = "Die Nacht/Wächter.$";
+      game.chatSystem.syncGuildStats();
+      return { injected, pwned: window.__pwned, nameLen: "x", path: paths[0], id: s.playerId };
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r.injected, 0);
+    assert.equal(r.pwned, undefined);
+    assert.equal(r.path, `guilds/Die_NachtWächter/members/${r.id}`);
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();

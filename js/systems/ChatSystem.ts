@@ -4,6 +4,7 @@
 // === SUB-SYSTEM: CHAT & FIREBASE ===
 // ================================================================================================================
 
+import { toGuildKey, escapeHtml } from "../cloud/text";
 import type { ChatMessage, GameState } from "../types";
 import type { CompatRef } from "../cloud/firebaseCompat";
 
@@ -16,16 +17,6 @@ interface ChatHost {
 }
 
 type ChatChannel = "global" | "guild";
-
-/** Spielernamen und Texte kommen von anderen Spielern: nie als HTML einfügen. */
-function escapeHtml(value: unknown): string {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 interface GuildMember {
   name: string;
@@ -166,7 +157,7 @@ export class ChatSystem {
 
     let path = "chat/global";
     if (type === "guild") {
-      const safeName = this.game.gameState.guildName.replace(/\s+/g, "_");
+      const safeName = toGuildKey(this.game.gameState.guildName);
       path = `chat/guilds/${safeName}`;
     }
 
@@ -187,7 +178,7 @@ export class ChatSystem {
     if (typeof firebase === "undefined" || !this.game.gameState.guildName)
       return;
     const input = document.getElementById("chat-input") as HTMLInputElement;
-    const text = input.value.trim();
+    const text = input.value.trim().slice(0, 200);
     if (text === "" || !this.chatRef) return;
 
     const msgData = {
@@ -242,7 +233,7 @@ export class ChatSystem {
     });
 
     if (this.game.gameState.guildName) {
-      const safeName = this.game.gameState.guildName.replace(/\s+/g, "_");
+      const safeName = toGuildKey(this.game.gameState.guildName);
       const guildRef = firebase.database().ref(`chat/guilds/${safeName}`);
       guildRef.limitToLast(20).on("child_added", (snapshot) => {
         const data = snapshot.val();
@@ -360,7 +351,7 @@ export class ChatSystem {
       return;
 
     // Wir säubern den Namen für Firebase
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
 
     // KORREKTUR: 'chat/' am Anfang entfernt. Jetzt passt es zu deinen Regeln!
     const myMemberRef = firebase
@@ -382,7 +373,7 @@ export class ChatSystem {
     const state = this.game.gameState;
     if (typeof firebase === "undefined" || !state.guildName) return;
 
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
 
     // KORREKTUR: 'chat/' am Anfang entfernt! Jetzt guckt er im richtigen Ordner.
     const membersRef = firebase
@@ -465,7 +456,7 @@ export class ChatSystem {
     const state = this.game.gameState;
     if (!state.guildName || typeof firebase === "undefined") return;
 
-    const safeGuildName = state.guildName.replace(/\s+/g, "_");
+    const safeGuildName = toGuildKey(state.guildName);
     // Gleicher Pfad, aus dem der Gilden-Chat liest (switchChatChannel)
     const chatRef = firebase.database().ref(`chat/guilds/${safeGuildName}`);
 

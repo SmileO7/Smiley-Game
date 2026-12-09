@@ -1,12 +1,16 @@
 // --- IMPORTS ---
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {
+  getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged,
+  signInAnonymously, linkWithPopup, signInWithCredential,
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import {
   getDatabase, ref, get, set, push, update, query, limitToLast,
   onValue, onChildAdded, runTransaction, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 import { createFirebaseCompat } from "./js/cloud/firebaseCompat";
+import { toGuildKey } from "./js/cloud/text";
 // config.js ist optional (enthält die Firebase-Keys, nicht im Repo).
 // Dynamischer Import, damit Vite/Build nicht an der fehlenden Datei scheitern.
 let firebaseConfig: object | null = null;
@@ -19,7 +23,7 @@ try {
   console.warn("config.js fehlt – Cloud-Funktionen sind deaktiviert.");
 }
 
-function initCloud(firebaseConfig: object) {
+async function initCloud(firebaseConfig: object) {
 
 // 1. Initialisierung (Verhindert "No App created" Fehler)
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
@@ -28,41 +32,100 @@ const db = getFirestore(app);
 const rtdb = getDatabase(app); // WICHTIG: rtdb hier definieren!
 const provider = new GoogleAuthProvider();
 
+// Chat, Gilden und Boss brauchen einen angemeldeten Nutzer (siehe database.rules.json).
+// Wer sich nicht mit Google anmeldet, wird anonym angemeldet und behält dieselbe ID,
+// solange der Browser-Speicher bleibt. Ein späterer Google-Login verknüpft dieses Konto.
+await new Promise<void>((resolve) => {
+  const off = onAuthStateChanged(auth, () => { off(); resolve(); });
+});
+if (!auth.currentUser) {
+  try {
+    await signInAnonymously(auth);
+  } catch (error) {
+    console.warn("Anonyme Anmeldung fehlgeschlagen (in der Firebase-Konsole aktivieren?):", error);
+  }
+}
+
 // ChatSystem, GuildSystem und guild/boss.js benutzen das alte globale `firebase`
 // (Compat-API). Diese Schicht stellt es auf Basis der modularen SDK bereit.
 window.firebase = createFirebaseCompat(
   { ref, query, limitToLast, onValue, onChildAdded, push, update, runTransaction, serverTimestamp, getApps },
   rtdb,
 );
-window.dispatchEvent(new Event("firebase-ready"));
 
-// Gilden-Beitritt Funktion (angepasst auf rtdb)
+// Gilden-Beitritt (rtdb). Der Gilden-Schlüssel kommt aus toGuildKey, damit er zu den
+// übrigen Stellen und zu den Datenbank-Regeln passt.
 const joinGuild = async (guildName: string): Promise<void> => {
     const user = auth.currentUser;
-    if (!user) return;
-    const memberId = user.uid;
-    const guildRef = ref(rtdb, `guilds/${guildName}/members/${memberId}`);
+    const game = window.gameInstance;
+    if (!user || !game) return;
+    const displayName = guildName.trim().slice(0, 20);
+    const key = toGuildKey(displayName);
+    if (!key) {
+        alert("Bitte gib einen gültigen Gildennamen ein.");
+        return;
+    }
+    if (game.gameState.guildName) {
+        alert("Du bist schon in einer Gilde.");
+        return;
+    }
     try {
-        await set(guildRef, {
+        await set(ref(rtdb, `guilds/${key}/members/${user.uid}`), {
             role: "Member",
             joinedAt: Date.now(),
-            playerName: user.displayName || "Anonymer Smiley"
+            name: game.gameState.playerName || "Smiley",
+            smileys: Math.floor(game.gameState.aktuelle_smileys || 0),
+            lastSeen: Date.now(),
         });
+        game.gameState.guildName = displayName;
+        game.speichereSpiel();
         location.reload(); // Seite neu laden, um UI zu refreshen
     } catch (error) {
         alert("Fehler beim Beitritt: " + (error as Error).message);
     }
 };
 
+/** Nach einem Google-Login: Cloud-Stand laden, aber nie still den lokalen überschreiben. */
+async function offerCloudSave(): Promise<void> {
+    const game = window.gameInstance;
+    const cloudData = await window.cloudSystem!.loadFromCloud();
+    if (!cloudData || !game) return;
+    const ok = window.confirm(
+        "Es gibt einen Cloud-Spielstand für dieses Konto.\n\n" +
+        "OK: Cloud-Stand laden (der lokale Fortschritt auf diesem Gerät wird überschrieben).\n" +
+        "Abbrechen: lokalen Stand behalten (der nächste Cloud-Save ersetzt dann den Cloud-Stand).",
+    );
+    if (!ok) return;
+    game.loadGame(cloudData);
+    game.updateUI();
+}
+
 window.cloudSystem = {
     joinGuild,
-    // 1. Die fehlende getUser Funktion wieder einbauen
-    getUser: () => auth.currentUser,
+    // Nur echte (Google-)Konten zählen als "angemeldet" für Cloud-Speicher und Anzeige.
+    getUser: () => (auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null),
+    // Die ID für Chat und Gilden (auch anonym vorhanden).
+    getUid: () => auth.currentUser?.uid ?? null,
 
     login: async () => {
         try {
-            const result = await signInWithPopup(auth, provider);
-            console.log("Eingeloggt als:", result.user.displayName);
+            const current = auth.currentUser;
+            if (current && current.isAnonymous) {
+                // Anonymes Konto behalten und mit Google verknüpfen (gleiche ID).
+                try {
+                    await linkWithPopup(current, provider);
+                } catch (error) {
+                    if ((error as { code?: string }).code !== "auth/credential-already-in-use") throw error;
+                    // Dieses Google-Konto gibt es schon (anderes Gerät): in dieses wechseln.
+                    const credential = GoogleAuthProvider.credentialFromError(error);
+                    if (!credential) throw error;
+                    await signInWithCredential(auth, credential);
+                }
+            } else {
+                await signInWithPopup(auth, provider);
+            }
+            console.log("Eingeloggt als:", auth.currentUser?.displayName);
+            await offerCloudSave();
         } catch (error) {
             console.error("Login Fehler:", error);
         }
@@ -70,6 +133,7 @@ window.cloudSystem = {
 
     logout: async () => {
         await signOut(auth);
+        await signInAnonymously(auth).catch(() => {});
         console.log("Ausgeloggt.");
     },
 
@@ -106,20 +170,16 @@ window.cloudSystem = {
     }
 },
 
+    // Nur die eigene Gilde prüfen (die Regeln erlauben kein Auflisten aller Gilden).
     checkUserGuild: async () => {
         const user = auth.currentUser;
-        if (!user) return null;
+        const guildName = window.gameInstance?.gameState.guildName;
+        if (!user || !guildName) return null;
         try {
-            // WICHTIG: Nutze rtdb für Gilden
-            const guildsRef = ref(rtdb, 'guilds');
-            const snapshot = await get(guildsRef);
+            const key = toGuildKey(guildName);
+            const snapshot = await get(ref(rtdb, `guilds/${key}/members/${user.uid}`));
             if (snapshot.exists()) {
-                const allGuilds = snapshot.val();
-                for (const guildName in allGuilds) {
-                    if (allGuilds[guildName].members && allGuilds[guildName].members[user.uid]) {
-                        return { name: guildName, data: allGuilds[guildName] };
-                    }
-                }
+                return { name: guildName, data: { members: { [user.uid]: snapshot.val() } } };
             }
         } catch (error) {
             console.error("Gilden-Check Fehler:", error);
@@ -129,36 +189,18 @@ window.cloudSystem = {
 };
 
 // --- STATUS ÜBERWACHUNG ---
-onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        console.log("👤 User eingeloggt:", user.email);
-        
-        // Jetzt passt der Name!
-        const cloudData = await window.cloudSystem!.loadFromCloud();
-        
-        if (cloudData && window.gameInstance) {
-            window.gameInstance.loadGame(cloudData);
-            window.gameInstance.updateUI();
-        }
-
-        const userGuild = await window.cloudSystem!.checkUserGuild();
-        const guildDisplay = document.getElementById('guilds-content');
-        
-        if (userGuild && guildDisplay) {
-            guildDisplay.innerHTML = `
-                <div style="text-align: center; padding: 20px;">
-                    <h3 style="color: #ffd700;">Gilde: ${userGuild.name}</h3>
-                    <p>Rolle: ${userGuild.data.members[user.uid].role}</p>
-                    <button class="buy-button">Chat öffnen</button>
-                </div>`;
-            const inputCont = document.querySelector<HTMLElement>('.guild-input-container');
-            if(inputCont) inputCont.style.display = 'none';
-        }
-    }
+// Die ID für Chat und Gilden ist die Firebase-ID (bei anonymem und bei Google-Konto).
+onAuthStateChanged(auth, (user) => {
+    const game = window.gameInstance;
+    if (user && game) game.gameState.playerId = user.uid;
+    // Der alte Beitritts-Kasten wird nur gebraucht, solange man in keiner Gilde ist.
+    const inputCont = document.querySelector<HTMLElement>('.guild-input-container');
+    if (inputCont && game?.gameState.guildName) inputCont.style.display = 'none';
 });
 
 // Event Listener
-document.addEventListener("DOMContentLoaded", () => {
+// Dieses Modul wird erst nach dem Seitenstart geladen: DOMContentLoaded ist dann oft schon vorbei.
+const bindButtons = () => {
     const loginBtn = document.getElementById("google-login-btn");
     const logoutBtn = document.getElementById("google-logout-btn");
     if (loginBtn) loginBtn.addEventListener("click", window.cloudSystem!.login);
@@ -172,7 +214,12 @@ document.addEventListener("DOMContentLoaded", () => {
             if (name) window.cloudSystem!.joinGuild(name);
         });
     }
-});
+};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindButtons);
+else bindButtons();
+
+// Erst jetzt melden: Anmeldung, firebase und cloudSystem sind bereit.
+window.dispatchEvent(new Event("firebase-ready"));
 }
 
-if (firebaseConfig) initCloud(firebaseConfig);
+if (firebaseConfig) await initCloud(firebaseConfig);

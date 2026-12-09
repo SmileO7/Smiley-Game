@@ -1,0 +1,76 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "chat": {
+      "global": {
+        ".read": "auth != null",
+        "$msg": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['user', 'userId', 'text', 'timestamp']) && newData.child('userId').val() === auth.uid",
+          "user": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "userId": { ".validate": "newData.isString()" },
+          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+          "timestamp": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      },
+      "guilds": {
+        "$guild": {
+          ".read": "auth != null",
+          "$msg": {
+            ".write": "auth != null && $guild.length <= 20 && !data.exists() && root.child('guilds').child($guild).child('members').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['text', 'timestamp']) && (newData.child('userId').val() === auth.uid || newData.child('sender').val() === 'SYSTEM')",
+            "user": { ".validate": "newData.isString() && newData.val().length <= 30" },
+            "userId": { ".validate": "newData.isString()" },
+            "sender": { ".validate": "newData.isString() && newData.val().length <= 30" },
+            "isSystem": { ".validate": "newData.isBoolean()" },
+            "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
+            "timestamp": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+
+    "guilds": {
+      "$guild": {
+        ".read": "auth != null",
+
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $guild.length <= 20",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
+            "role": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "smileys": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "donated": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "lastSeen": { ".validate": "newData.isNumber()" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "upgrades": {
+          "$project": {
+            ".write": "auth != null && $guild.length <= 20 && root.child('guilds').child($guild).child('members').child(auth.uid).exists()",
+            "level": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "invested": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "boss": {
+          ".write": "auth != null && $guild.length <= 20 && root.child('guilds').child($guild).child('members').child(auth.uid).exists()",
+          "hp": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "maxHp": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "level": { ".validate": "newData.isNumber() && newData.val() >= 1" },
+          "isFighting": { ".validate": "newData.isBoolean()" },
+          "startTime": { ".validate": "newData.isNumber()" },
+          "lastDefeatTime": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

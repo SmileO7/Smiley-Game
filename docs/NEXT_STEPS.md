@@ -64,7 +64,9 @@ Noch kein Umbau, nur messen:
 
 **Stand:** `js/cloud/firebaseCompat.ts` bildet genau die benutzten Aufrufe (`ref`, `limitToLast`, `on`, `off`, `push`, `update`, `transaction`, `ServerValue.TIMESTAMP`) auf der modularen SDK nach. `firebase-logic.ts` setzt damit `window.firebase` und löst das Event `firebase-ready` aus, `GameInitializer.initializeOnlineFeatures` wartet darauf. Die Logik ist per `tests/firebaseCompat.mjs` gegen eine Attrappe getestet (läuft in `npm test`).
 
-**Noch offen:** Mit echter `config.js` und Datenbank ausprobieren (Firebase-Regeln für `chat/…` und `guilds/…`?). Systemnachrichten gehen jetzt nach `chat/guilds/<name>` (dorthin, wo der Chat liest); falls deine Regeln das nicht erlauben, dort anpassen.
+**Abgesichert:** Anonyme Anmeldung beim Start, Spieler-ID = Firebase-ID, Regeln im Repo (`database.rules.json`, `firestore.rules`), Gildennamen bereinigt und maskiert, Google-Login verknüpft das anonyme Konto und fragt vor dem Überschreiben. Einrichtung und Grenzen: [FIREBASE.md](FIREBASE.md).
+
+**Noch offen:** In der Konsole *Anonym* aktivieren und die Regeln veröffentlichen (`firebase deploy --only database,firestore`), dann mit echter `config.js` Chat, Gilde, Boss und Cloud-Save ausprobieren. Die Regeln sind nicht gegen den Emulator getestet.
 
 ---
 

@@ -5,6 +5,7 @@ declare const firebase: import("./cloud/firebaseCompat").CompatFirebase;
 
 /** Schnittstelle, die firebase-logic.ts als `window.cloudSystem` bereitstellt (nur mit config.js). */
 interface CloudSystem {
+  getUid(): string | null;
   getUser(): { uid: string; email: string | null; displayName: string | null } | null;
   login(): Promise<void>;
   logout(): Promise<void>;
