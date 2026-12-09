@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc",
-    "knip": "knip"
+    "knip": "knip",
+    "balance": "vite build --mode smoke && node tests/balance.mjs"
   },
   "devDependencies": {
     "knip": "^6.54.0",

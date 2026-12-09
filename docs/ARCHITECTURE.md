@@ -214,6 +214,8 @@ Beim Start meldet `firebase-logic.ts` den Spieler anonym an (Chat, Gilden und Bo
 | `npm run typecheck` | `tsc`: streng für `.ts`, `.js` wird nur eingelesen |
 | `npm test` | Build + Smoke-Test gegen `dist/` |
 
+Der **Balance-Simulator** (`npm run balance`, `tests/balance.mjs`) spielt das Spiel automatisiert durch und misst, wie schnell Prestige-Level und Skill-Baum erreicht werden.
+
 Der **Smoke-Test** (`tests/smoke.mjs`) öffnet das gebaute Spiel in Chromium (Playwright), blockiert externe Hosts und prüft u. a. Start ohne JS-Fehler, Spielstand laden/speichern, Gebäude, Wiki, Prestige-Reset, Mine und Gilde. Die GitHub-Action führt Typprüfung und Test bei jedem Push auf `main` und bei Pull Requests aus.
 
 ---

@@ -93,6 +93,8 @@ Der Grundbaum (IDs 0–100) blieb unverändert. `src/data/prestigeTree.ts` erzeu
 - Werte der neuen Knoten in `BASE_VALUE` (`prestigeTree.ts`): Erweiterung zusammen ca. ×70 SPS (inkl. Globale Macht) und ×60 Klickkraft; Kosten `(8 + 3·Tiefe) × Faktor`.
 - Spielstände: `prestigeUpgradeStatus` wird beim Laden auf die aktuelle Länge aufgefüllt (`SaveSystem`).
 
+**Balance-Simulator:** `npm run balance` (Optionen `--clicks 5 --ratio 0.5 --hours 3000 --trace <Sekunde>`) spielt das gebaute Spiel mit einem Greedy-Spieler durch (Gebäude/Forschung nach Amortisation, Prestige ab Anteil neuer Punkte, Punkte in die beste Kette von ≤ 4 Knoten) und gibt aus, wann welches Level, welche Knotenzahl und welches Sternbild erreicht ist. Nicht modelliert: Skills, Pets, Gilde, Mine, Offline, Events. **Ergebnis:** auch mit 1 Klick/s ist der komplette Baum nach rund 46 Minuten Spielzeit gekauft (der alte 101-Knoten-Baum ebenso). Die Wirtschaft läuft ab etwa 100 Punkten exponentiell weg; siehe Abschnitt 10.
+
 ---
 
 ## Reihenfolge
@@ -100,3 +102,11 @@ Der Grundbaum (IDs 0–100) blieb unverändert. `src/data/prestigeTree.ts` erzeu
 1 → 2 → 3 → 4 → 5, Dokumentation (6) laufend mitziehen.
 
 Schritt 1 hat Vorrang, weil der Smoke-Test alle späteren Umbauten absichert.
+
+---
+
+## 10. Wirtschaft ist zu schnell — offen
+
+Der Balance-Simulator (Abschnitt 9) zeigt: nach den ersten ~10 Prestiges (ca. 40 Min) wächst das Einkommen pro Zyklus um Faktor 1e5 oder mehr, jeder Lauf dauert dann Sekunden. Ursache: Prestige-Bonus (`1 + Punkte × Effizienz`), die Multiplikatoren des Baums und die Kosten der Gebäude greifen so ineinander, dass sich neue Läufe sofort wieder hochkaufen. Das war schon im alten 101-Knoten-Baum so.
+
+Noch zu entscheiden: Zielzeiten (z. B. Level 500 nach Tagen, voller Baum nach Wochen) und daraus Stellschrauben (Prestige-Bonus abflachen, Tree-Multiplikatoren verringern, Kurve steiler). Neu messen mit `npm run balance`.
