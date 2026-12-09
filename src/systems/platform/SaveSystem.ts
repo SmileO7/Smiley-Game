@@ -1,5 +1,6 @@
 // js/systems/SaveSystem.ts
 
+import { prestigeUpgrades } from "../../data";
 import type { GameState } from "../../core/types";
 
 /** Was SaveSystem vom Spiel braucht (SmileyGame erfüllt das). */
@@ -156,9 +157,14 @@ export class SaveSystem {
       researchStatus: Array.isArray(saveData.researchStatus)
         ? saveData.researchStatus
         : state.researchStatus,
-      prestigeUpgradeStatus: Array.isArray(saveData.prestigeUpgradeStatus)
-        ? saveData.prestigeUpgradeStatus
-        : state.prestigeUpgradeStatus,
+      // Ältere Spielstände kennen weniger Knoten: auf die aktuelle Länge auffüllen
+      prestigeUpgradeStatus: Array.from(
+        { length: prestigeUpgrades.length },
+        (_, i) =>
+          Array.isArray(saveData.prestigeUpgradeStatus)
+            ? !!saveData.prestigeUpgradeStatus[i]
+            : !!state.prestigeUpgradeStatus[i],
+      ),
       achievementsUnlocked: Array.isArray(saveData.achievementsUnlocked)
         ? saveData.achievementsUnlocked // ← FIX: saveData, nicht saveDate
         : state.achievementsUnlocked,

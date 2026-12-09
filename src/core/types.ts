@@ -38,7 +38,7 @@ export interface GlobalUpgrade {
   name?: string;
 }
 
-type PrestigeUpgradeType =
+export type PrestigeUpgradeType =
   | "sps_mult"
   | "click_mult"
   | "crit_chance"
@@ -49,7 +49,9 @@ type PrestigeUpgradeType =
   | "unlock_guilds"
   | "building_synergy"
   | "prestige_efficiency"
-  | "unlock_mine";
+  | "unlock_mine"
+  | "crit_damage"
+  | "mine_boost";
 
 export interface PrestigeUpgrade {
   id: number;
@@ -65,6 +67,8 @@ export interface PrestigeUpgrade {
   requirements: number[];
   /** Pfad im Skill-Tree (färbt den Knoten ein), optional */
   category?: string;
+  /** Größe des Knotens; ohne Angabe richtet sie sich nach den Kosten (Grundbaum) */
+  tier?: "small" | "notable" | "keystone";
 }
 
 type PetEffectType =

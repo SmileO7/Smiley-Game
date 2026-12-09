@@ -775,6 +775,46 @@
   font-size: 1.5rem !important;
 }
 
+/* Sternbilder des erweiterten Prestige-Baums: Randfarbe je Pfad */
+.skill-node.node-storm { --cat: #ff6b6b; }
+.skill-node.node-forge { --cat: #ff9f43; }
+.skill-node.node-gold { --cat: #feca57; }
+.skill-node.node-harmony { --cat: #1dd1a1; }
+.skill-node.node-world { --cat: #54a0ff; }
+.skill-node.node-depth { --cat: #a29bfe; }
+.skill-node.node-time { --cat: #48dbfb; }
+.skill-node.node-rift { --cat: #ff6bd6; }
+
+.skill-node.node-tier-travel.node-storm:not(.locked),
+.skill-node.node-tier-travel.node-forge:not(.locked),
+.skill-node.node-tier-travel.node-gold:not(.locked),
+.skill-node.node-tier-travel.node-harmony:not(.locked),
+.skill-node.node-tier-travel.node-world:not(.locked),
+.skill-node.node-tier-travel.node-depth:not(.locked),
+.skill-node.node-tier-travel.node-time:not(.locked),
+.skill-node.node-tier-travel.node-rift:not(.locked),
+.skill-node.node-tier-keystone.node-storm:not(.locked),
+.skill-node.node-tier-keystone.node-forge:not(.locked),
+.skill-node.node-tier-keystone.node-gold:not(.locked),
+.skill-node.node-tier-keystone.node-harmony:not(.locked),
+.skill-node.node-tier-keystone.node-world:not(.locked),
+.skill-node.node-tier-keystone.node-depth:not(.locked),
+.skill-node.node-tier-keystone.node-time:not(.locked),
+.skill-node.node-tier-keystone.node-rift:not(.locked) {
+  border-color: var(--cat) !important;
+}
+
+.skill-node.node-tier-keystone.node-storm.purchased,
+.skill-node.node-tier-keystone.node-forge.purchased,
+.skill-node.node-tier-keystone.node-gold.purchased,
+.skill-node.node-tier-keystone.node-harmony.purchased,
+.skill-node.node-tier-keystone.node-world.purchased,
+.skill-node.node-tier-keystone.node-depth.purchased,
+.skill-node.node-tier-keystone.node-time.purchased,
+.skill-node.node-tier-keystone.node-rift.purchased {
+  box-shadow: 0 0 12px var(--cat) !important;
+}
+
 .skill-timer {
   margin-top: 4px;
   font-size: 0.75rem;

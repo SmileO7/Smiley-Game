@@ -54,6 +54,10 @@ export interface PrestigeEffects {
   critChanceBonus: number;
   offlineBoost: number;
   buildingSynergy: number;
+  /** Zusätzlicher Faktor auf Krit-Treffer (Grundwert 3x) */
+  critDamageBonus: number;
+  /** Zusätzlicher Minen-Ertrag (wie diamondMineBoost) */
+  mineBoost: number;
 }
 
 export class Mechanicalc {
@@ -87,6 +91,8 @@ export class Mechanicalc {
       critChanceBonus: 0.0,
       offlineBoost: 1.0,
       buildingSynergy: 0.0,
+      critDamageBonus: 0.0,
+      mineBoost: 0.0,
     };
 
     prestigeUpgrades.forEach((upgrade) => {
@@ -125,6 +131,12 @@ export class Mechanicalc {
             break;
           case "building_synergy":
             effects.buildingSynergy += upgrade.value;
+            break;
+          case "crit_damage":
+            effects.critDamageBonus += upgrade.value;
+            break;
+          case "mine_boost":
+            effects.mineBoost += upgrade.value;
             break;
         }
       }
@@ -228,8 +240,8 @@ export class Mechanicalc {
 
     // Stats aus dem Tree übernehmen
     this.gameState.critChance = 0 + (prestigeTreeEffects.critChanceBonus || 0);
-    this.gameState.critDamageMult = 3;
-    this.gameState.diamondMineBoost = 0;
+    this.gameState.critDamageMult = 3 + (prestigeTreeEffects.critDamageBonus || 0);
+    this.gameState.diamondMineBoost = prestigeTreeEffects.mineBoost || 0;
     this.gameState.globalCostReduction = 0;
     this.gameState.clickSPSRatio = 0;
     this.gameState.godModeMultiplier = 1;

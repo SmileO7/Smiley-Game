@@ -508,6 +508,52 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Prestige-Baum: 500 Knoten, saubere Verknüpfung, neue Effekte wirken", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const U = game.prestigeUpgrades;
+      const state = game.gameState;
+      const ids = new Set(U.map((u) => u.id));
+      const badReq = U.filter((u) => u.requirements.some((q) => !ids.has(q))).length;
+      let overlap = 0;
+      for (let i = 0; i < U.length; i++)
+        for (let j = i + 1; j < U.length; j++)
+          if (Math.hypot(U[i].x - U[j].x, U[i].y - U[j].y) < 40) overlap++;
+
+      // neue Effekte: Krit-Schaden und Minen-Ertrag
+      const crit = U.find((u) => u.type === "crit_damage");
+      const mine = U.find((u) => u.type === "mine_boost");
+      game.applyAllBoni();
+      const before = { cd: state.critDamageMult, mb: state.diamondMineBoost };
+      state.prestigeUpgradeStatus[crit.id] = true;
+      state.prestigeUpgradeStatus[mine.id] = true;
+      game.applyAllBoni();
+      const after = { cd: state.critDamageMult, mb: state.diamondMineBoost };
+      state.prestigeUpgradeStatus.fill(false);
+
+      Object.assign(state, { gesamt_prestige_punkte: 50, prestige_punkte_verfügbar: 50 });
+      game.renderPrestigeTree();
+      return {
+        count: U.length, unique: ids.size, badReq, overlap,
+        dom: document.querySelectorAll("#prestige-tree-world .skill-node").length,
+        lenStatus: state.prestigeUpgradeStatus.length,
+        before, after, critGain: crit.value, mineGain: mine.value,
+      };
+    });
+    await page.context().close();
+    assert.equal(r.count, 501);
+    assert.equal(r.unique, r.count);
+    assert.equal(r.badReq, 0, "Requirement verweist auf unbekannte ID");
+    assert.equal(r.overlap, 0, "Knoten überlappen");
+    assert.equal(r.dom, r.count);
+    assert.equal(r.lenStatus, r.count);
+    assert.ok(Math.abs(r.after.cd - r.before.cd - r.critGain) < 1e-9, "Krit-Schaden wirkt nicht");
+    assert.ok(Math.abs(r.after.mb - r.before.mb - r.mineGain) < 1e-9, "Minen-Ertrag wirkt nicht");
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Minen-Forschung rendert 3 Karten", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

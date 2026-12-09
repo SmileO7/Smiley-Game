@@ -2,7 +2,7 @@
 // Methoden von PrestigeSystem (siehe applyMixin).
 
 import { formatNumber } from "../../core/format";
-import { prestigeUpgrades } from "../../data";
+import { prestigeUpgrades, prestigeLabels } from "../../data";
 import type { PrestigeUpgrade, SkillKey } from "../../core/types";
 import type { PrestigeSystem } from "./PrestigeSystem";
 
@@ -97,14 +97,17 @@ export class PrestigeTreeMixin {
       const node = document.createElement("div");
       node.className = "skill-node";
 
-      // Größen-Zuweisung nach Kosten
-      if (upgrade.cost >= 25) {
-        node.classList.add("node-tier-god");
-      } else if (upgrade.cost >= 5) {
-        node.classList.add("node-tier-keystone");
-      } else {
-        node.classList.add("node-tier-travel");
-      }
+      // Größe: Sternbild-Knoten tragen ihre Stufe, der Grundbaum richtet sie nach den Kosten
+      const tier =
+        upgrade.tier ??
+        (upgrade.cost >= 25 ? "keystone" : upgrade.cost >= 5 ? "notable" : "small");
+      node.classList.add(
+        tier === "keystone"
+          ? "node-tier-god"
+          : tier === "notable"
+            ? "node-tier-keystone"
+            : "node-tier-travel",
+      );
 
       const pixelX = upgrade.x;
       const pixelY = upgrade.y;
@@ -191,7 +194,7 @@ export class PrestigeTreeMixin {
       }
 
       // Limitieren, damit man sich nicht im Nichts verliert
-      this.treeZoom = Math.max(0.3, Math.min(this.treeZoom, 2.0));
+      this.treeZoom = Math.max(0.15, Math.min(this.treeZoom, 2.0));
 
       const world = this.game.getById("prestige-tree-world");
       if (world) {
@@ -221,6 +224,11 @@ export class PrestigeTreeMixin {
     ctx.fillText("OSTEN: Pfad der Industrie", 450, 0);
     ctx.fillText("SÜDEN: Pfad der Synergie", 0, 450);
     ctx.fillText("WESTEN: Pfad der Zeit", -450, 0);
+
+    // Sternbilder hinter den Kappen
+    ctx.font = "bold 56px Arial";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    for (const label of prestigeLabels) ctx.fillText(label.text, label.x, label.y);
 
     ctx.font = "bold 120px Arial";
     ctx.fillStyle = "rgba(224, 64, 251, 0.03)"; // Sehr transparentes Lila für Götter-Ring
@@ -301,6 +309,16 @@ export class PrestigeTreeMixin {
         return "🎯";
       case "offline_boost":
         return "💤";
+      case "crit_damage":
+        return "💥";
+      case "mine_boost":
+        return "⛏️";
+      case "prestige_efficiency":
+        return "🔮";
+      case "building_synergy":
+        return "🏗️";
+      case "global_mult":
+        return "🌐";
       default:
         return "⚙️"; // Standard Zahnrad
     }
