@@ -1,7 +1,8 @@
 // src/systems/prestige/navigation.ts – Suche und Navigation im Skill-Baum
 // Methoden von PrestigeSystem (siehe applyMixin).
 
-import { prestigeUpgrades, prestigeLabels } from "../../data";
+import { prestigeUpgrades, prestigeLabels, prestigeConstellations } from "../../data";
+import { constellationProgress } from "./constellations";
 import type { PrestigeUpgrade } from "../../core/types";
 import type { PrestigeSystem } from "./PrestigeSystem";
 
@@ -162,8 +163,26 @@ export class PrestigeNavigationMixin {
       chip.type = "button";
       chip.className = "tree-jump-chip";
       chip.textContent = target.text;
+      if ("category" in target) chip.dataset.category = String(target.category);
       chip.addEventListener("click", () => this.centerTreeOn(target.x, target.y));
       chips.appendChild(chip);
+    }
+    this.updateConstellationChips();
+  }
+
+  /** Zeigt je Sternbild den Fortschritt und den Bonus bei Vollendung an. */
+  updateConstellationChips(this: PrestigeSystem): void {
+    const chips = this.game.getById("prestige-tree-jumps");
+    if (!chips) return;
+    const progress = constellationProgress(this.gameState.prestigeUpgradeStatus);
+    for (const c of prestigeConstellations) {
+      const chip = chips.querySelector<HTMLElement>(`[data-category="${c.category}"]`);
+      const p = progress.get(c.category);
+      if (!chip || !p) continue;
+      const done = p.have === p.total;
+      chip.textContent = `${c.label} ${done ? "✓" : `${p.have}/${p.total}`}`;
+      chip.title = `Bonus bei Vollendung: ${c.bonus.name} (${c.description})`;
+      chip.classList.toggle("done", done);
     }
   }
 }

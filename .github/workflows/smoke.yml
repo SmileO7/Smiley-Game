@@ -22,3 +22,5 @@ jobs:
         run: npm run knip
       - name: Build und Smoke-Test
         run: npm test
+      - name: Balance-Prüfung (voller Baum in 1 bis 8 Wochen)
+        run: npm run balance:check

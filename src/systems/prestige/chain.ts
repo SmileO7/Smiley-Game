@@ -10,6 +10,7 @@
 import { formatNumber } from "../../core/format";
 import { prestigeUpgrades } from "../../data";
 import type { PrestigeUpgrade } from "../../core/types";
+import { announceNewConstellations, completedConstellations } from "./constellations";
 import type { PrestigeSystem } from "./PrestigeSystem";
 
 const URKNALL_ID = 14;
@@ -69,6 +70,7 @@ export class PrestigeChainMixin {
     const plan = this.planPrestigeChain(target);
     if (plan.length === 0) return 0;
 
+    const doneBefore = completedConstellations(this.gameState.prestigeUpgradeStatus);
     const bought: PrestigeUpgrade[] = [];
     let points = this.gameState.prestige_punkte_verfügbar || 0;
     for (const node of plan) {
@@ -95,6 +97,11 @@ export class PrestigeChainMixin {
         ? `✅ ${bought.length} Knoten gekauft: ${bought[bought.length - 1].name}`
         : `✅ ${bought.length} von ${plan.length} Knoten gekauft (Punkte reichen nicht weiter)`;
     this.game.showNotification(text, "success");
+    announceNewConstellations(
+      (t, type) => this.game.showNotification(t, type),
+      doneBefore,
+      completedConstellations(this.gameState.prestigeUpgradeStatus),
+    );
     this.game.playBuySound();
     this.saveSystem.save();
     this.game.updatePrestigeUI();

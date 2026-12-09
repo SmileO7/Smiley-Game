@@ -149,6 +149,32 @@ const CONSTELLATIONS: Constellation[] = [
   },
 ];
 
+/** Zusatzeffekt, sobald alle Knoten eines Sternbilds gekauft sind. */
+interface ConstellationBonus {
+  name: string;
+  type: PrestigeUpgradeType;
+  value: number;
+}
+
+const BONUS: Record<string, ConstellationBonus> = {
+  storm: { name: "Auge des Sturms", type: "crit_damage", value: 1.0 },
+  forge: { name: "Dauerbetrieb", type: "offline_boost", value: 1.0 },
+  gold: { name: "Goldenes Zeitalter", type: "cost_reduction", value: 0.1 },
+  harmony: { name: "Weltenklang", type: "building_synergy", value: 0.005 },
+  world: { name: "Weltenwunder", type: "sps_mult", value: 0.5 },
+  depth: { name: "Herz der Tiefe", type: "mine_boost", value: 1.0 },
+  time: { name: "Ewige Weisheit", type: "prestige_efficiency", value: 0.5 },
+  rift: { name: "Riss im Schicksal", type: "crit_chance", value: 0.05 },
+};
+
+export interface ConstellationInfo {
+  category: string;
+  label: string;
+  nodeIds: number[];
+  bonus: ConstellationBonus;
+  description: string;
+}
+
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"];
 
 function round(value: number): number {
@@ -185,15 +211,21 @@ function describe(type: PrestigeUpgradeType, value: number): string {
 /** Baut alle Knoten der Sternbilder. `firstId` ist die erste freie ID (= Länge des Grundbaums). */
 export function buildPrestigeExtension(
   base: PrestigeUpgrade[],
-): { upgrades: PrestigeUpgrade[]; labels: { text: string; x: number; y: number }[] } {
+): {
+  upgrades: PrestigeUpgrade[];
+  labels: { text: string; x: number; y: number; category: string }[];
+  constellations: ConstellationInfo[];
+} {
   const upgrades: PrestigeUpgrade[] = [];
-  const labels: { text: string; x: number; y: number }[] = [];
+  const labels: { text: string; x: number; y: number; category: string }[] = [];
+  const constellations: ConstellationInfo[] = [];
   let nextId = base.length;
 
   for (const c of CONSTELLATIONS) {
     const anchor = base.find((u) => u.id === c.anchor);
     if (!anchor) throw new Error(`Anker ${c.anchor} fehlt im Grundbaum`);
 
+    const firstId = nextId;
     const rad = (c.angle * Math.PI) / 180;
     const dx = Math.cos(rad);
     const dy = Math.sin(rad);
@@ -262,8 +294,16 @@ export function buildPrestigeExtension(
     ]);
 
     const labelPos = at(6 * STEP, 0);
-    labels.push({ text: c.label, x: labelPos.x, y: labelPos.y });
+    labels.push({ text: c.label, x: labelPos.x, y: labelPos.y, category: c.category });
+    const bonus = BONUS[c.category];
+    constellations.push({
+      category: c.category,
+      label: c.label,
+      nodeIds: upgrades.slice(firstId - base.length).map((u) => u.id),
+      bonus,
+      description: describe(bonus.type, bonus.value),
+    });
   }
 
-  return { upgrades, labels };
+  return { upgrades, labels, constellations };
 }

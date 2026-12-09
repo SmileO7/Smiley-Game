@@ -1,5 +1,7 @@
 // Balance-Simulator für Smiley Clicker.
 // Start: `npm run balance`   (baut vorher den Smoke-Build; Optionen: --clicks 5 --ratio 0.5 --hours 3000)
+// Prüfmodus (CI): `--min-days 7 --max-days 56` bricht mit Exit-Code 1 ab, wenn der volle Baum
+// schneller oder langsamer als gewünscht gekauft ist (oder gar nicht innerhalb von --hours).
 //
 // Spielt das echte Spiel (dist/, Chromium) mit einem einfachen Spieler-Modell
 // durch und schreibt eine Zeitleiste: wann welches Prestige-Level, wann welche
@@ -29,6 +31,8 @@ const OPTIONS = {
   clicks: Number(args.clicks ?? 5), // Klicks pro Sekunde, solange gespielt wird
   ratio: Number(args.ratio ?? 0.5), // Prestige ab diesem Anteil neuer Punkte
   hours: Number(args.hours ?? 3000), // Abbruch (Spielzeit)
+  minDays: args["min-days"] ? Number(args["min-days"]) : 0,
+  maxDays: args["max-days"] ? Number(args["max-days"]) : 0,
   trace: args.trace ? Number(args.trace) : 0, // Debug: Schritte ab dieser Sekunde ausgeben
 };
 
@@ -276,6 +280,22 @@ try {
   }
   if (result.trace.length) console.log(result.trace.join("\n"));
   console.log("");
+
+  // Prüfmodus: Zeit bis zum vollen Baum muss im Zielfenster liegen
+  if (OPTIONS.minDays || OPTIONS.maxDays) {
+    const days = result.time / 86400;
+    const complete = result.nodes === result.total;
+    const problems = [];
+    if (!complete) problems.push(`Baum nicht komplett (${result.nodes}/${result.total}) nach ${OPTIONS.hours} Std`);
+    if (complete && OPTIONS.minDays && days < OPTIONS.minDays) problems.push(`zu schnell: ${days.toFixed(1)} Tage (Minimum ${OPTIONS.minDays})`);
+    if (complete && OPTIONS.maxDays && days > OPTIONS.maxDays) problems.push(`zu langsam: ${days.toFixed(1)} Tage (Maximum ${OPTIONS.maxDays})`);
+    if (problems.length) {
+      console.error("Balance-Prüfung FEHLGESCHLAGEN: " + problems.join("; "));
+      process.exitCode = 1;
+    } else {
+      console.log(`Balance-Prüfung ok: voller Baum nach ${days.toFixed(1)} Tagen (Ziel ${OPTIONS.minDays}–${OPTIONS.maxDays})`);
+    }
+  }
 } finally {
   await browser.close();
   server.close();

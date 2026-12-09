@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "knip": "knip",
-    "balance": "vite build --mode smoke && node tests/balance.mjs"
+    "balance": "vite build --mode smoke && node tests/balance.mjs",
+    "balance:check": "vite build --mode smoke && node tests/balance.mjs --clicks 1 --hours 1500 --min-days 7 --max-days 56"
   },
   "devDependencies": {
     "knip": "^6.54.0",

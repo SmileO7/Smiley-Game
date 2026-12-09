@@ -130,3 +130,10 @@ Schritt 1 hat Vorrang, weil der Smoke-Test alle späteren Umbauten absichert.
 
 - **Prognose** unter dem Fortschrittsbalken (Evolution-Kasten): "Nächster Punkt ca. X · Y Punkte/Std" (bzw. /Tag), berechnet aus dem Einkommen ohne Klicks (`prestigeForecast` in `economy.ts`, `formatDuration` in `format.ts`). Bei bereiten Punkten steht "Prestige bereit".
 - **Ketten-Kauf** (`src/systems/prestige/chain.ts`): Shift+Klick oder der Knopf "⛓ Ketten-Kauf" (Dauer-Modus, auch für Touch) kauft statt eines Knotens eine ganze Kette: bei fehlenden Vorgängern den Weg bis zum Ziel, bei einem kaufbaren kleinen Knoten bis zum nächsten großen (Notable/Keystone). Reichen die Punkte nicht, wird so weit gekauft wie möglich. Der Tooltip zeigt Knotenzahl und Kosten der Kette.
+
+---
+
+## 13. Sternbild-Boni und Balance-Prüfung in der CI — ✅ erledigt
+
+- **Sternbild-Boni:** Sind alle 50 Knoten eines Sternbilds gekauft, wirkt ein Zusatzeffekt (Tabelle `BONUS` in `data/prestigeTree.ts`): Himmelsstürmer Krit-Schaden +1, Fließband Offline +100 %, Goldene Ära Kosten -10 %, Harmonie Gebäude-Synergie +0,5 %, Weltenbau SPS +50 %, Tiefenrausch Minen-Ertrag +100 %, Ewige Zeit Prestige-Effizienz +0,5, Zeitriss Krit-Chance +5 %. Die Sprungziel-Knöpfe im Baum zeigen den Fortschritt (z. B. 12/50, bei Vollendung ✓) und im Tooltip den Bonus; beim Vollenden kommt eine Meldung (`systems/prestige/constellations.ts`). Der Simulator braucht dadurch weiter ca. 15 Tage für den vollen Baum.
+- **Balance-Prüfung:** `npm run balance:check` (CI-Schritt in `smoke.yml`) lässt den Simulator laufen und schlägt fehl, wenn der volle Baum schneller als 7 oder langsamer als 56 Tage gekauft ist oder gar nicht innerhalb von 1500 Std. Läuft deterministisch in ca. 30 Sekunden. Fenster bei Bedarf in `package.json` anpassen.

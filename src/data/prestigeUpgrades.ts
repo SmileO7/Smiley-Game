@@ -1183,3 +1183,6 @@ export const prestigeUpgrades: PrestigeUpgrade[] = [...baseUpgrades, ...extensio
 
 /** Beschriftungen der Sternbilder für den Hintergrund des Baums. */
 export const prestigeLabels = extension.labels;
+
+/** Sternbilder mit ihren Knoten und dem Abschluss-Bonus. */
+export const prestigeConstellations = extension.constellations;

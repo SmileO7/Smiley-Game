@@ -10,6 +10,7 @@ import { applyMixin } from "../platform/applyMixin";
 import { PrestigeTreeMixin } from "./tree";
 import { PrestigeNavigationMixin } from "./navigation";
 import { PrestigeChainMixin } from "./chain";
+import { announceNewConstellations, completedConstellations } from "./constellations";
 import type { GameState, PrestigeUpgrade, SkillKey } from "../../core/types";
 
 /** Was PrestigeSystem vom Spiel braucht (SmileyGame erfüllt das). */
@@ -202,6 +203,7 @@ export class PrestigeSystem {
     }
 
     if ((this.gameState.prestige_punkte_verfügbar || 0) >= upgrade.cost) {
+      const doneBefore = completedConstellations(this.gameState.prestigeUpgradeStatus);
       // 1. Bezahlen
       this.gameState.prestige_punkte_verfügbar -= upgrade.cost;
 
@@ -225,6 +227,11 @@ export class PrestigeSystem {
       // ============================================================
 
       this.game.showNotification(`✅ Upgrade gekauft: ${upgrade.name}`, "success");
+      announceNewConstellations(
+        (t, type) => this.game.showNotification(t, type),
+        doneBefore,
+        completedConstellations(this.gameState.prestigeUpgradeStatus),
+      );
       this.game.playBuySound(); // Sound abspielen (wenn du das Sound-System drin hast)
       this.saveSystem.save();
 

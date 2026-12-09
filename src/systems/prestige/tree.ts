@@ -154,6 +154,7 @@ export class PrestigeTreeMixin {
       world.appendChild(node);
     });
     this.applyTreeSearchHighlight();
+    this.updateConstellationChips();
     setTimeout(() => this.drawPrestigeLines(), 50);
   }
 

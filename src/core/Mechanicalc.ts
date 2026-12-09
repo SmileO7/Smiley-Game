@@ -2,12 +2,14 @@ import {
   buildingsData,
   globalUpgrades,
   prestigeUpgrades,
+  prestigeConstellations,
   petsData,
   diamondShopUpgrades,
   achievementsData,
 } from "../data";
 import { compressPrestigeMultiplier } from "../systems/prestige/economy";
-import type { Achievement, Artifact, GameState, Pet, PetStat } from "./types";
+import { completedConstellations } from "../systems/prestige/constellations";
+import type { Achievement, Artifact, GameState, Pet, PetStat, PrestigeUpgradeType } from "./types";
 
 /**
  * Erfolge geben ihren SPS-Bonus (sps_mult, global_mult) nur zur Hälfte weiter. Alle
@@ -96,51 +98,61 @@ export class Mechanicalc {
       mineBoost: 0.0,
     };
 
+    const applyEffect = (type: PrestigeUpgradeType, value: number) => {
+      switch (type) {
+        case "sps_mult":
+          effects.spsMultiplier *= 1 + value;
+          break;
+        case "click_mult":
+          effects.clickMultiplier *= 1 + value;
+          break;
+        case "cost_reduction":
+          effects.costReduction += value;
+          break;
+        case "prestige_efficiency":
+          effects.pointEfficiency += value;
+          break;
+        case "unlock_pets":
+          effects.petsUnlocked = true;
+          break;
+        case "unlock_mine":
+          effects.mineUnlocked = true;
+          break;
+        case "unlock_guilds":
+          effects.guildsUnlocked = true;
+          break;
+        case "global_mult":
+          // Wirkt auf Klicks über spsMultiplier (siehe getClickStrength)
+          effects.spsMultiplier *= 1 + value;
+          break;
+        case "crit_chance":
+          effects.critChanceBonus += value;
+          break;
+        case "offline_boost":
+          effects.offlineBoost += value;
+          break;
+        case "building_synergy":
+          effects.buildingSynergy += value;
+          break;
+        case "crit_damage":
+          effects.critDamageBonus += value;
+          break;
+        case "mine_boost":
+          effects.mineBoost += value;
+          break;
+      }
+    };
+
     prestigeUpgrades.forEach((upgrade) => {
       if (this.gameState.prestigeUpgradeStatus[upgrade.id]) {
-        switch (upgrade.type) {
-          case "sps_mult":
-            effects.spsMultiplier *= 1 + upgrade.value;
-            break;
-          case "click_mult":
-            effects.clickMultiplier *= 1 + upgrade.value;
-            break;
-          case "cost_reduction":
-            effects.costReduction += upgrade.value;
-            break;
-          case "prestige_efficiency":
-            effects.pointEfficiency += upgrade.value;
-            break;
-          case "unlock_pets":
-            effects.petsUnlocked = true;
-            break;
-          case "unlock_mine":
-            effects.mineUnlocked = true;
-            break;
-          case "unlock_guilds":
-            effects.guildsUnlocked = true;
-            break;
-          case "global_mult":
-            // Wirkt auf Klicks über spsMultiplier (siehe getClickStrength)
-            effects.spsMultiplier *= 1 + upgrade.value;
-            break;
-          case "crit_chance":
-            effects.critChanceBonus += upgrade.value;
-            break;
-          case "offline_boost":
-            effects.offlineBoost += upgrade.value;
-            break;
-          case "building_synergy":
-            effects.buildingSynergy += upgrade.value;
-            break;
-          case "crit_damage":
-            effects.critDamageBonus += upgrade.value;
-            break;
-          case "mine_boost":
-            effects.mineBoost += upgrade.value;
-            break;
-        }
+        applyEffect(upgrade.type, upgrade.value);
       }
+    });
+
+    // Sternbild vollständig: Zusatzeffekt
+    const done = completedConstellations(this.gameState.prestigeUpgradeStatus);
+    prestigeConstellations.forEach((c) => {
+      if (done.has(c.category)) applyEffect(c.bonus.type, c.bonus.value);
     });
     return effects;
   }

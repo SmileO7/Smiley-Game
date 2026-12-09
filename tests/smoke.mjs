@@ -724,6 +724,58 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Sternbild-Bonus: wirkt erst bei allen Knoten, Anzeige und Meldung", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const ps = game.prestigeSystem;
+      const state = game.gameState;
+      const U = game.prestigeUpgrades;
+      const stormIds = U.filter((u) => u.category === "storm").map((u) => u.id);
+      const total = stormIds.length;
+      // Alle Knoten außer dem letzten: Effekte nur aus den Knoten selbst
+      state.prestigeUpgradeStatus.fill(false);
+      stormIds.slice(0, -1).forEach((id) => (state.prestigeUpgradeStatus[id] = true));
+      const partial = game.calculatePrestigeEffects();
+      const critDmgPartial = partial.critDamageBonus;
+      const lastNode = U.find((u) => u.id === stormIds[stormIds.length - 1]);
+      // Der Abschluss-Keystone gibt selbst click_mult: critDamage darf trotzdem nicht springen
+      state.prestigeUpgradeStatus[lastNode.id] = true;
+      const full = game.calculatePrestigeEffects();
+      const critDmgFull = full.critDamageBonus;
+      const ownCritDamage = U.filter((u) => u.category === "storm" && u.type === "crit_damage").reduce((s, u) => s + u.value, 0);
+
+      // Anzeige
+      game.openModal("skill_tree_modal");
+      game.renderPrestigeTree();
+      const chip = document.querySelector('.tree-jump-chip[data-category="storm"]');
+
+      // Meldung beim Vollenden über den Einzelkauf
+      state.prestigeUpgradeStatus[lastNode.id] = false;
+      state.prestige_punkte_verfügbar = 1e6;
+      const messages = [];
+      const orig = game.showNotification.bind(game);
+      game.showNotification = (m, t) => { messages.push(m); return orig(m, t); };
+      ps.tryBuyPrestigeUpgrade(lastNode);
+      game.showNotification = orig;
+      return {
+        total, critDmgPartial, critDmgFull, ownCritDamage,
+        chipText: chip.textContent, chipDone: chip.classList.contains("done"), chipTitle: chip.title,
+        announced: messages.some((m) => m.includes("Sternbild vollendet") && m.includes("HIMMELSSTÜRMER")),
+      };
+    });
+    await page.context().close();
+    assert.equal(r.total, 50);
+    const ownPartial = r.ownCritDamage; // alle Krit-Schaden-Knoten des Sternbilds liegen vor dem Abschluss
+    assert.ok(Math.abs(r.critDmgPartial - ownPartial) < 1e-9, `ohne Abschluss: ${r.critDmgPartial}`);
+    assert.ok(Math.abs(r.critDmgFull - (ownPartial + 1)) < 1e-9, `mit Abschluss: ${r.critDmgFull}`);
+    assert.ok(r.chipText.includes("✓") && r.chipDone, r.chipText);
+    assert.ok(r.chipTitle.includes("Auge des Sturms"));
+    assert.ok(r.announced, "Meldung beim Vollenden fehlt");
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Minen-Forschung rendert 3 Karten", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

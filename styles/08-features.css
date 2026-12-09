@@ -731,6 +731,11 @@
   gap: 5px;
 }
 
+.tree-jump-chip.done {
+  color: #ffd700;
+  border-color: #ffd700;
+}
+
 .tree-jump-chip {
   font-size: 0.75rem;
   padding: 3px 8px;
