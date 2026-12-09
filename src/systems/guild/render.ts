@@ -103,7 +103,7 @@ export class GuildRenderMixin {
 
       setTimeout(() => {
         if (this.game.chatSystem)
-          this.game.chatSystem.startGuildMemberListener();
+          this.startGuildMemberListener();
         this.renderGuildUpgradesList();
       }, 50);
     }

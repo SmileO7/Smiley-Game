@@ -363,8 +363,8 @@ export class SmileyGame {
   // 2. SPEICHERUNG & HILFSFUNKTIONEN
   // ================================================================================================================
 
-  syncGuildStats(...args: Parameters<ChatSystem["syncGuildStats"]>) {
-    return this.chatSystem.syncGuildStats(...args);
+  syncGuildStats(...args: Parameters<GuildSystem["syncGuildStats"]>) {
+    return this.guildSystem.syncGuildStats(...args);
   }
 
   addSmileys(menge: number): void {

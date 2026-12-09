@@ -10,6 +10,7 @@ import { applyMixin } from "./guild/applyMixin";
 import { GuildMercenariesMixin } from "./guild/mercenaries";
 import { GuildBossMixin } from "./guild/boss";
 import { GuildRenderMixin } from "./guild/render";
+import { GuildMembersMixin } from "./guild/members";
 import type { GameState, GuildUpgradeDefinition } from "../types";
 
 /** Was GuildSystem vom Spiel braucht (SmileyGame erfüllt das). */
@@ -28,7 +29,6 @@ export interface GuildHost {
   bossInterval?: ReturnType<typeof setInterval>;
   chatSystem: {
     sendGuildSystemMessage(text: string): void;
-    startGuildMemberListener(): void;
   };
 }
 
@@ -404,8 +404,10 @@ export class GuildSystem {
 export interface GuildSystem
   extends GuildMercenariesMixin,
     GuildBossMixin,
-    GuildRenderMixin {}
+    GuildRenderMixin,
+    GuildMembersMixin {}
 
 applyMixin(GuildSystem, GuildMercenariesMixin);
 applyMixin(GuildSystem, GuildBossMixin);
 applyMixin(GuildSystem, GuildRenderMixin);
+applyMixin(GuildSystem, GuildMembersMixin);

@@ -1324,7 +1324,7 @@ try {
         ),
       };
       s.guildName = "Die Nacht/Wächter.$";
-      game.chatSystem.syncGuildStats();
+      game.guildSystem.syncGuildStats();
       return { injected, pwned: window.__pwned, nameLen: "x", path: paths[0], id: s.playerId };
     });
     await page.context().close();
