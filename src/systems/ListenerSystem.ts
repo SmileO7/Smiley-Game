@@ -1,5 +1,6 @@
 // js/systems/ListenerSystem.ts – Event-Listener, Settings-Dialog und Tooltips
 
+import { formatNumber } from "../format";
 import {
   buildingsData,
   uniqueBuildingsData,
@@ -518,14 +519,14 @@ export class ListenerSystem {
                     <div class="tooltip-stat"><span>Besitz:</span> <span class="highlight-gold">${count}</span></div>
                     ${
                       isRegular
-                        ? `<div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${this.game.utils.formatNumber(baseSPS)} SPS</span></div>
-                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${this.game.utils.formatNumber(totalSPS)} SPS</span></div>`
+                        ? `<div class="tooltip-stat"><span>Produktion (Basis):</span> <span>${formatNumber(baseSPS)} SPS</span></div>
+                    <div class="tooltip-stat"><span>Gesamt-Beitrag:</span> <span class="highlight-green">+${formatNumber(totalSPS)} SPS</span></div>`
                         : ""
                     }
                     <hr style="border-color:#555; margin:5px 0;">
                     <div class="tooltip-stat">
                         <span>Kosten (${i === 8 ? "1x" : amount + "x"}):</span> 
-                        <span class="${canAfford ? "highlight-green" : "highlight-red"}">${this.game.utils.formatNumber(cost)} Smileys</span>
+                        <span class="${canAfford ? "highlight-green" : "highlight-red"}">${formatNumber(cost)} Smileys</span>
                     </div>
                     <div style="font-size:0.75rem; color:#aaa; margin-top:5px; font-style:italic;">
                         ${i === 8 ? "Produziert Diamanten." : "Klicke zum Kaufen."}
@@ -537,7 +538,7 @@ export class ListenerSystem {
     // --- TYP 2: STATS ---
     else if (type === "stats_click") {
       const st = this.game.gameState;
-      const fmt = (n: number) => this.game.utils.formatNumber(n);
+      const fmt = (n: number) => formatNumber(n);
       htmlContent = `
                 <h4>Klick Berechnung</h4>
                 <div class="tooltip-stat"><span>Basis-Kraft:</span> <span>${fmt(st.klickKraft)}</span></div>
@@ -555,7 +556,7 @@ export class ListenerSystem {
       htmlContent = `
                 <h4>SPS Berechnung</h4>
                 <p>Deine Smileys pro Sekunde setzen sich zusammen aus:</p>
-                <div class="tooltip-stat"><span>1. Gebäude Basis:</span> <span>${this.game.utils.formatNumber(this.game.getSmileysPerSecond())}</span></div>
+                <div class="tooltip-stat"><span>1. Gebäude Basis:</span> <span>${formatNumber(this.game.getSmileysPerSecond())}</span></div>
                 <div class="tooltip-stat"><span>2. Globaler Multi:</span> <span class="highlight-gold">x${this.game.gameState.globalerPrestigeMultiplikator.toFixed(2)}</span></div>
                 <hr style="border-color:#555; margin:5px 0;">
                 <div style="font-size:0.8em; color:#ccc;">

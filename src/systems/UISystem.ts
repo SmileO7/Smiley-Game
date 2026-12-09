@@ -1,5 +1,6 @@
 // js/systems/UISystem.ts
 
+import { formatNumber } from "../format";
 import type { SmileyGame } from "../SG";
 
 export class UISystem {
@@ -10,17 +11,17 @@ export class UISystem {
   }
 
   updateUI() {
-    document.title = `${this.game.utils.formatNumber(this.game.gameState.aktuelle_smileys)} Smileys - Idle Game`;
+    document.title = `${formatNumber(this.game.gameState.aktuelle_smileys)} Smileys - Idle Game`;
 
     this.game.computeTotalSPS();
 
     const diamantenEl = this.game.getById("diamanten_anzeige");
     if (diamantenEl)
-      diamantenEl.innerText = this.game.utils.formatNumber(this.game.gameState.diamanten);
+      diamantenEl.innerText = formatNumber(this.game.gameState.diamanten);
 
     const aktuelleSmileysEl = this.game.getById("aktuelle_smileys");
     if (aktuelleSmileysEl)
-      aktuelleSmileysEl.innerText = this.game.utils.formatNumber(
+      aktuelleSmileysEl.innerText = formatNumber(
         this.game.gameState.aktuelle_smileys,
       );
 
@@ -29,18 +30,18 @@ export class UISystem {
 
     const smileysProKlickEl = this.game.getById("smileys_pro_klick_anzeige");
     if (smileysProKlickEl) {
-      smileysProKlickEl.innerText = this.game.utils.formatNumber(totalClickPower);
+      smileysProKlickEl.innerText = formatNumber(totalClickPower);
     }
 
     const smileysProSekundeEl = this.game.getById("smileys_pro_sekunde_anzeige");
     if (smileysProSekundeEl)
-      smileysProSekundeEl.innerText = this.game.utils.formatNumber(
+      smileysProSekundeEl.innerText = formatNumber(
         this.game.gameState.totalSPS,
       );
 
     const smileysProMinuteEl = this.game.getById("smileys_pro_minute_anzeige");
     if (smileysProMinuteEl)
-      smileysProMinuteEl.innerText = this.game.utils.formatNumber(
+      smileysProMinuteEl.innerText = formatNumber(
         this.game.gameState.totalSPS * 60,
       );
 
@@ -55,7 +56,7 @@ export class UISystem {
       // Durchschnitt pro Klick mit aktueller Combo und Crit-Chance
       const avgDamage =
         totalClickPower * this.game.comboMulti * (1 + critChance * (critMult - 1));
-      clickDamageEl.innerText = this.game.utils.formatNumber(avgDamage);
+      clickDamageEl.innerText = formatNumber(avgDamage);
     }
 
     const critChanceEl = this.game.getById("crit_chance_anzeige");
@@ -111,7 +112,7 @@ export class UISystem {
     const textPercent = this.game.getById("prestige-percent-text");
 
     if (bar) bar.style.width = percentage + "%";
-    if (textNext) textNext.innerText = this.game.utils.formatNumber(smileysForNext);
+    if (textNext) textNext.innerText = formatNumber(smileysForNext);
 
     if (textPercent) {
       if (pointsToGain > 0) {

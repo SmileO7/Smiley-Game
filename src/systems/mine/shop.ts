@@ -1,6 +1,7 @@
 // src/systems/mine/shop.ts – Diamant-Shop
 // Methoden von DiamondMine (siehe applyMixin).
 
+import { formatNumber } from "../../format";
 import { diamondShopUpgrades } from "../../data";
 import type { DiamondMine } from "../DiamondMine";
 
@@ -10,7 +11,7 @@ export class MineShopMixin {
     if (!container) return;
     const diamondDisplay = this.game.getById("shop-diamanten-anzeige");
     if (diamondDisplay)
-      diamondDisplay.innerText = this.game.utils.formatNumber(
+      diamondDisplay.innerText = formatNumber(
         this.game.gameState.diamanten,
       );
 

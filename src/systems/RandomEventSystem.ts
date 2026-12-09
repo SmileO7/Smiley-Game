@@ -1,5 +1,6 @@
 // js/systems/RandomEventSystem.ts – Zufalls-Events (Buffs & Debuffs)
 
+import { formatNumber } from "../format";
 import type { SmileyGame } from "../SG";
 
 export class RandomEventSystem {
@@ -57,7 +58,7 @@ export class RandomEventSystem {
         const gain = Math.max(500, this.game.gameState.totalSPS * 60 * 10);
         this.game.addSmileys(gain);
         this.game.showNotification(
-          `🎁 Glückspilz! +${this.game.utils.formatNumber(gain)} Smileys`,
+          `🎁 Glückspilz! +${formatNumber(gain)} Smileys`,
           "success",
         );
       } else {

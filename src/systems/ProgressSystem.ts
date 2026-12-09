@@ -1,5 +1,6 @@
 // js/systems/ProgressSystem.ts
 
+import { formatNumber } from "../format";
 import { describeAchievementBonus } from "../Mechanicalc";
 import { globalUpgrades, petsData, achievementsData } from "../data";
 import type { GlobalUpgrade } from "../types";
@@ -78,7 +79,7 @@ export class ProgressSystem {
       existing.classList.toggle("affordable", canAfford);
       const costEl = existing.querySelector<HTMLElement>(".research-cost");
       if (costEl) {
-        costEl.innerText = this.game.utils.formatNumber(finalCost);
+        costEl.innerText = formatNumber(finalCost);
         costEl.style.color = canAfford ? "#4CAF50" : "#ff5252";
       }
       const btn =
@@ -101,7 +102,7 @@ export class ProgressSystem {
                 </div>
                 <div class="research-action">
                     <span class="research-cost" style="color: ${canAfford ? "#4CAF50" : "#ff5252"};">
-                        ${this.game.utils.formatNumber(finalCost)}
+                        ${formatNumber(finalCost)}
                     </span>
                     <button class="btn-buy-research" ${canAfford ? "" : "disabled"}>
                         Kaufen

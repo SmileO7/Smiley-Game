@@ -369,7 +369,7 @@ export class Mechanicalc {
                 (this.gameState.artifactCooldownRed ?? 0) + art.value;
               break;
             case "offline_boost":
-              // Wirkt beim Laden (Utils.checkOfflineProgress)
+              // Wirkt beim Laden (OfflineSystem.checkOfflineProgress)
               this.gameState.artifactOfflineBoost =
                 (this.gameState.artifactOfflineBoost ?? 0) + art.value;
               break;

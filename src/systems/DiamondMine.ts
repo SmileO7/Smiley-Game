@@ -1,5 +1,6 @@
 // js/systems/DiamondMine.ts
 
+import { formatNumber } from "../format";
 import { applyMixin } from "./applyMixin";
 import { ARTIFACT_ICONS } from "./mine/artifactIcons";
 import { MineResearchMixin } from "./mine/research";
@@ -13,7 +14,6 @@ interface DiamondMineHost {
   artifactsData: Artifact[];
   /** Aktiver Reiter der Mine: "mine" | "research" | "shop" */
   diamondMineView?: string;
-  utils: { formatNumber(num: number): string };
   formatNumber(num: number): string;
   getById(id: string): HTMLElement | null;
   showNotification(message: string, type?: string): void;

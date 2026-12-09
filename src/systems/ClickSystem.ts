@@ -1,5 +1,6 @@
 // js/systems/ClickSystem.ts
 
+import { formatNumber } from "../format";
 import { globalUpgrades } from "../data";
 import type { SmileyGame } from "../SG";
 
@@ -84,7 +85,7 @@ export class ClickSystem {
     if (e) {
       this.animateSmiley();
       this.createClickParticles(e);
-      let text = this.game.utils.formatNumber(damage);
+      let text = formatNumber(damage);
       this.showClickEffect(e, text, isCrit ? "crit" : "normal");
       if (isCrit) this.triggerShake("smiley_button");
     }
@@ -209,9 +210,9 @@ export class ClickSystem {
     if (label) {
       el.innerText = label;
     } else if (type === "boss-damage") {
-      el.innerText = `-${this.game.utils.formatNumber(amount)}`;
+      el.innerText = `-${formatNumber(amount)}`;
     } else {
-      el.innerText = `+${this.game.utils.formatNumber(amount)}`;
+      el.innerText = `+${formatNumber(amount)}`;
     }
     el.style.left = `${x + randomX}px`;
     el.style.top = `${y + randomY}px`;

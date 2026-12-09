@@ -1,3 +1,4 @@
+import { formatNumber } from "../format";
 import {
   buildingsData,
   globalUpgrades,
@@ -16,7 +17,6 @@ import { describeAchievementBonus } from "../Mechanicalc";
 /** Was WikiSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface WikiHost {
   gameState: GameState;
-  utils: { formatNumber(num: number): string };
   gemSystem: { renderGemShop(containerId: string): void };
   getById(id: string): HTMLElement | null;
   openModal(id: string): void;
@@ -166,7 +166,7 @@ export class WikiSystem {
                     <div style="flex:1;">
                         <h4 style="margin:0; font-size:1.1rem; color:var(--color-accent-blue);">${building.name}</h4>
                         <div style="font-size:0.85em; color:#FFD700; margin-top:2px;">
-                            Im Besitz: <strong>${this.game.utils.formatNumber(count)}</strong>
+                            Im Besitz: <strong>${formatNumber(count)}</strong>
                         </div>
                     </div>
                 </div>
@@ -174,15 +174,15 @@ export class WikiSystem {
                 <div style="font-size:0.85em; color:#ccc; border-top:1px solid #444; padding-top:8px; margin-top:5px;">
                     <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span style="color:#888;">Basis SPS:</span>
-                        <span>${this.game.utils.formatNumber(baseSPSPerUnit)}</span>
+                        <span>${formatNumber(baseSPSPerUnit)}</span>
                     </div>
                      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span>Aktuell (Buffed):</span>
-                        <span style="color:#fff; font-weight:bold;">${this.game.utils.formatNumber(scaledSPSPerUnit)}</span>
+                        <span style="color:#fff; font-weight:bold;">${formatNumber(scaledSPSPerUnit)}</span>
                     </div>
                     <div style="display:flex; justify-content:space-between; border-top:1px dashed #555; padding-top:4px; margin-top:4px; color:#4CAF50;">
                         <span>Gesamt-Ertrag:</span>
-                        <strong>${this.game.utils.formatNumber(totalSPSFromBuilding)} SPS</strong>
+                        <strong>${formatNumber(totalSPSFromBuilding)} SPS</strong>
                     </div>
                 </div>
             `;
@@ -249,7 +249,7 @@ export class WikiSystem {
                     ? `
                 <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:8px; font-size:0.9em; color:#FFD700; display:flex; justify-content:space-between;">
                     <span>Kosten:</span>
-                    <strong>${this.game.utils.formatNumber(this.game.getGlobalUpgradeCost(u))}</strong>
+                    <strong>${formatNumber(this.game.getGlobalUpgradeCost(u))}</strong>
                 </div>`
                     : ""
                 }
@@ -311,7 +311,7 @@ export class WikiSystem {
                 </div>
                 <p style="min-height:40px;">${upgrade.description}</p>
                 <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:5px; margin-top:5px; font-size:0.9em;">
-                    <strong>Kosten:</strong> <span style="color:#FFD700;">${this.game.utils.formatNumber(upgrade.cost)}</span> Punkte
+                    <strong>Kosten:</strong> <span style="color:#FFD700;">${formatNumber(upgrade.cost)}</span> Punkte
                 </div>
             `;
       container.appendChild(item);
@@ -380,24 +380,24 @@ export class WikiSystem {
     const stats: StatEntry[] = [
       {
         label: "💰 Aktuelle Smileys",
-        value: this.game.utils.formatNumber(this.game.gameState.aktuelle_smileys),
+        value: formatNumber(this.game.gameState.aktuelle_smileys),
       },
       {
         label: "🏦 Lifetime Smileys",
-        value: this.game.utils.formatNumber(this.game.gameState.lifetime_smileys),
+        value: formatNumber(this.game.gameState.lifetime_smileys),
       },
       {
         label: "💎 Diamanten",
-        value: this.game.utils.formatNumber(this.game.gameState.diamanten),
+        value: formatNumber(this.game.gameState.diamanten),
       },
       {
         label: "⚡ Smileys pro Sekunde",
-        value: this.game.utils.formatNumber(this.game.gameState.totalSPS),
+        value: formatNumber(this.game.gameState.totalSPS),
         highlight: true,
       },
       {
         label: "👆 Klick-Stärke",
-        value: this.game.utils.formatNumber(this.game.getClickStrength()),
+        value: formatNumber(this.game.getClickStrength()),
       },
       {
         label: "🔥 Kritische Treffer",

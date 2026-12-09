@@ -1,3 +1,4 @@
+import { formatNumber } from "../format";
 import {
   buildingsData,
   uniqueBuildingsData,
@@ -11,7 +12,6 @@ import type { GameState, PrestigeUpgrade, SkillKey } from "../types";
 /** Was PrestigeSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface PrestigeHost {
   gameState: GameState;
-  utils: { formatNumber(num: number): string };
   prestigeUpgrades: PrestigeUpgrade[];
   saveSystem: { save(): void };
   getById(id: string): HTMLElement | null;
@@ -36,7 +36,6 @@ interface PrestigeHost {
 export class PrestigeSystem {
   game: PrestigeHost;
   gameState: GameState;
-  utils: PrestigeHost["utils"];
   prestigeUpgrades: PrestigeUpgrade[];
   treeX = 0;
   treeY = 0;
@@ -45,7 +44,6 @@ export class PrestigeSystem {
   constructor(game: PrestigeHost) {
     this.game = game;
     this.gameState = game.gameState;
-    this.utils = game.utils;
     this.prestigeUpgrades = game.prestigeUpgrades;
   }
 
@@ -67,19 +65,19 @@ export class PrestigeSystem {
     const elMulti = this.game.getById("prestige_view_multi");
 
     if (elAvailable)
-      elAvailable.innerText = this.utils.formatNumber(availablePoints);
-    if (elTotal) elTotal.innerText = this.utils.formatNumber(totalPoints);
+      elAvailable.innerText = formatNumber(availablePoints);
+    if (elTotal) elTotal.innerText = formatNumber(totalPoints);
     if (elLifetime)
-      elLifetime.innerText = this.utils.formatNumber(safeLifetime);
+      elLifetime.innerText = formatNumber(safeLifetime);
     if (elLifetimePrestige)
-      elLifetimePrestige.innerText = this.utils.formatNumber(safeLifetime);
+      elLifetimePrestige.innerText = formatNumber(safeLifetime);
     if (elMulti)
       elMulti.innerText = `x${this.gameState.globalerPrestigeMultiplikator.toFixed(2)}`;
 
     // 2. WICHTIG: Skill Tree Modal Update
     const elModalPoints = this.game.getById("prestige_punkte_verfügbar_modal");
     if (elModalPoints) {
-      elModalPoints.innerText = this.utils.formatNumber(availablePoints);
+      elModalPoints.innerText = formatNumber(availablePoints);
       elModalPoints.style.color = availablePoints > 0 ? "#4CAF50" : "#ff5252";
     }
 
@@ -106,7 +104,7 @@ export class PrestigeSystem {
 
     if (bar) bar.style.width = `${percentage}%`;
     if (textNext)
-      textNext.innerText = this.utils.formatNumber(smileysForNext);
+      textNext.innerText = formatNumber(smileysForNext);
 
     if (textPercent) {
       if (pointsToGain > 0) {
@@ -138,11 +136,11 @@ export class PrestigeSystem {
     const elGain = document.getElementById("prestige-gain-display");
 
     if (elLifetime) {
-      elLifetime.innerText = this.game.utils.formatNumber(totalSmileys);
+      elLifetime.innerText = formatNumber(totalSmileys);
     }
 
     if (elGain) {
-      elGain.innerText = this.game.utils.formatNumber(potentialPoints);
+      elGain.innerText = formatNumber(potentialPoints);
     }
 
     this.game.openModal("prestige-modal");
@@ -303,12 +301,12 @@ export class PrestigeSystem {
     const gainDisplay = document.getElementById("prestige-gain-display");
 
     if (lifetimeDisplay) {
-      lifetimeDisplay.textContent = this.utils.formatNumber(
+      lifetimeDisplay.textContent = formatNumber(
         this.gameState.lifetime_smileys || 0,
       );
     }
     if (gainDisplay) {
-      gainDisplay.textContent = this.utils.formatNumber(pointsToGain);
+      gainDisplay.textContent = formatNumber(pointsToGain);
     }
 
     // Modal öffnen
@@ -414,15 +412,15 @@ export class PrestigeSystem {
     const multiDisplay = this.game.getById("prestige_view_multi");
 
     if (prestigeAvailable)
-      prestigeAvailable.innerText = this.utils.formatNumber(
+      prestigeAvailable.innerText = formatNumber(
         this.gameState.prestige_punkte_verfügbar || 0,
       );
     if (prestigeTotal)
-      prestigeTotal.innerText = this.utils.formatNumber(
+      prestigeTotal.innerText = formatNumber(
         this.gameState.gesamt_prestige_punkte || 0,
       );
     if (currentSmileys)
-      currentSmileys.innerText = this.utils.formatNumber(
+      currentSmileys.innerText = formatNumber(
         this.gameState.lifetime_smileys || 0,
       );
     if (multiDisplay)
@@ -435,7 +433,7 @@ export class PrestigeSystem {
     const nextPointRequirement = Math.pow(nextLevel, 3) * 100000;
 
     if (nextPoint)
-      nextPoint.innerText = this.utils.formatNumber(nextPointRequirement);
+      nextPoint.innerText = formatNumber(nextPointRequirement);
   }
 
   triggerBigBang(): void {

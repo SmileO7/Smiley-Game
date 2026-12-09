@@ -787,7 +787,7 @@ try {
       const god = game.getClickStrength();
       game.updateUI();
       const shown = document.getElementById("smileys_pro_klick_anzeige").innerText;
-      return { base, doubled, god, shown, expected: game.utils.formatNumber(god) };
+      return { base, doubled, god, shown, expected: game.formatNumber(god) };
     });
     await page.context().close();
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);

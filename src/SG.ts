@@ -2,7 +2,9 @@
 
 import { createInitialGameState } from "./GameState";
 import { GameInitializer } from "./GameInitializer";
-import type { Utils } from "./Utils";
+import { formatNumber } from "./format";
+import type { OfflineSystem } from "./systems/OfflineSystem";
+import type { GameLoopSystem } from "./systems/GameLoopSystem";
 import type { Mechanicalc } from "./Mechanicalc";
 import type { SaveSystem } from "./systems/SaveSystem";
 import type { InputSystem } from "./systems/InputSystem";
@@ -66,6 +68,8 @@ export interface GameSystems {
   click: ClickSystem;
   progress: ProgressSystem;
   ui: UISystem;
+  offline: OfflineSystem;
+  gameLoop: GameLoopSystem;
 }
 
 declare global {
@@ -85,7 +89,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 export class SmileyGame {
   // --- Systeme (legt GameInitializer an) ---
-  utils!: Utils;
   mechanicalc!: Mechanicalc;
   systems = {} as GameSystems;
   initializer: GameInitializer;
@@ -110,6 +113,8 @@ export class SmileyGame {
   clickSystem!: ClickSystem;
   progressSystem!: ProgressSystem;
   uiSystem!: UISystem;
+  offlineSystem!: OfflineSystem;
+  gameLoopSystem!: GameLoopSystem;
 
   // --- Zustand ---
   gameState: GameState;
@@ -237,8 +242,8 @@ export class SmileyGame {
   // 2. ÜBERGANGS AUFRUFE
   // ================================================================================================================
 
-  formatNumber(...args: Parameters<Utils["formatNumber"]>) {
-    return this.utils.formatNumber(...args);
+  formatNumber(num: number): string {
+    return formatNumber(num);
   }
 
   // --- Speichern & Laden (SaveSystem) ---
@@ -278,13 +283,13 @@ export class SmileyGame {
     return this.mechanicalc.getSmileysPerSecond(...args);
   }
 
-  // --- Hintergrundprozesse (Utils) ---
-  startIntervals(...args: Parameters<Utils["startIntervals"]>) {
-    return this.utils.startIntervals(...args);
+  // --- Hintergrundprozesse ---
+  startIntervals() {
+    return this.gameLoopSystem.startIntervals();
   }
 
-  checkOfflineProgress(...args: Parameters<Utils["checkOfflineProgress"]>) {
-    return this.utils.checkOfflineProgress(...args);
+  checkOfflineProgress() {
+    return this.offlineSystem.checkOfflineProgress();
   }
 
   // --- Modals ---

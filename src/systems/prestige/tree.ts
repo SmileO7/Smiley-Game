@@ -1,6 +1,7 @@
 // src/systems/prestige/tree.ts – Skill-Baum (Anzeige, Zoom, Tooltips)
 // Methoden von PrestigeSystem (siehe applyMixin).
 
+import { formatNumber } from "../../format";
 import { prestigeUpgrades } from "../../data";
 import type { PrestigeUpgrade, SkillKey } from "../../types";
 import type { PrestigeSystem } from "../PrestigeSystem";
@@ -341,7 +342,7 @@ export class PrestigeTreeMixin {
       );
       statusText = !reqsOk
         ? "🔒 Voraussetzung fehlt"
-        : `🔒 Es fehlen ${this.utils.formatNumber(upgrade.cost - available)} Punkte`;
+        : `🔒 Es fehlen ${formatNumber(upgrade.cost - available)} Punkte`;
       statusColor = "#f44336";
     }
     const colorTitle = isBought ? "#4CAF50" : isLocked ? "#999" : "#FFD700";
@@ -351,8 +352,8 @@ export class PrestigeTreeMixin {
             <p style="font-size:0.9em; margin:0 0 10px 0; color:#ddd;">${upgrade.description}</p>
             ${reqLines ? `<div style="font-size:0.8em; margin:0 0 8px 0;"><div style="color:#888; margin-bottom:2px;">Voraussetzung:</div>${reqLines}</div>` : ""}
             <div style="border-top:1px solid #444; padding-top:5px; font-size:0.85em;">
-                <p style="margin:0;">Kosten: <span style="color:${isBought || enoughPoints ? "#FFD700" : "#f44336"}; font-weight:bold;">${this.utils.formatNumber(upgrade.cost)}</span> Punkte
-                <span style="color:#888;">(du hast ${this.utils.formatNumber(available)})</span></p>
+                <p style="margin:0;">Kosten: <span style="color:${isBought || enoughPoints ? "#FFD700" : "#f44336"}; font-weight:bold;">${formatNumber(upgrade.cost)}</span> Punkte
+                <span style="color:#888;">(du hast ${formatNumber(available)})</span></p>
                 <p style="margin:0; color:${statusColor}">${statusText}</p>
             </div>
         `;
@@ -417,7 +418,7 @@ export class PrestigeTreeMixin {
         upgradeDiv.style.left = `calc(50% + ${upgrade.x}px)`;
         upgradeDiv.style.top = `${upgrade.y}px`;
         upgradeDiv.dataset.description = upgrade.description;
-        upgradeDiv.dataset.cost = this.utils.formatNumber(upgrade.cost);
+        upgradeDiv.dataset.cost = formatNumber(upgrade.cost);
         const buyButtonHtml = isInfo
           ? ""
           : `<button class="prestige-buy-button" data-id="${upgrade.id}" style="display:none;"></button>`;

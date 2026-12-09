@@ -21,7 +21,8 @@ import { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
 import { ClickSystem } from "./systems/ClickSystem";
 import { ProgressSystem } from "./systems/ProgressSystem";
 import { UISystem } from "./systems/UISystem";
-import { Utils } from "./Utils";
+import { OfflineSystem } from "./systems/OfflineSystem";
+import { GameLoopSystem } from "./systems/GameLoopSystem";
 import { Mechanicalc } from "./Mechanicalc";
 import type { SmileyGame } from "./SG";
 
@@ -50,8 +51,6 @@ export class GameInitializer {
   registerSystems() {
     const game = this.game;
 
-    // Utils muss vor den Systemen existieren, da diese es im Konstruktor lesen
-    game.utils = new Utils(game);
     game.mechanicalc = new Mechanicalc(game);
 
     game.systems = {
@@ -77,6 +76,8 @@ export class GameInitializer {
       click: new ClickSystem(game),
       progress: new ProgressSystem(game),
       ui: new UISystem(game),
+      offline: new OfflineSystem(game),
+      gameLoop: new GameLoopSystem(game),
     };
   }
 
@@ -106,6 +107,8 @@ export class GameInitializer {
     game.clickSystem = systems.click;
     game.progressSystem = systems.progress;
     game.uiSystem = systems.ui;
+    game.offlineSystem = systems.offline;
+    game.gameLoopSystem = systems.gameLoop;
   }
 
   initializeSystems() {

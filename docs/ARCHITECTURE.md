@@ -34,7 +34,7 @@ Smiley-Game/
 │   ├── GameState.ts           # createInitialGameState()
 │   ├── types.ts               # Typen: Spieldaten und GameState
 │   ├── cloud/                 # Einstieg firebase-logic.ts, auth, cloudSave, guildAccess, config, Compat-Schicht, Helfer
-│   ├── Utils.ts               # formatNumber, Intervalle, Offline-Fortschritt
+│   ├── format.ts              # formatNumber()
 │   ├── Mechanicalc.ts         # Berechnungen (Boni, SPS, Prestige-Effekte)
 │   ├── ui/smileyFace.ts       # SVG-Gesicht des Klick-Buttons
 │   ├── data/                  # Spieldaten nach Themen
@@ -110,8 +110,8 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 | `InputSystem` | Tastatur, Hotkeys (1–9, Shift/Strg für Mengen) |
 | `ModalSystem` | Fenster öffnen/schließen, Esc |
 | `BuildingSystem` | Gebäudekarten, Kosten, Kauf |
-| `PrestigeSystem` | Urknall, Prestige-Punkte, Skill-Tree |
-| `DiamondMine` | Grid-Minenspiel, Werkzeuge, Forschung, Museum |
+| `PrestigeSystem` | Urknall, Prestige-Punkte (Skill-Baum-Anzeige in `prestige/tree.ts`) |
+| `DiamondMine` | Grid-Minenspiel und Werkzeuge (Labor, Shop, Museum in `mine/`) |
 | `GuildSystem` | Gilde, Söldner, Quests, Boss-Raids, Projekte |
 | `ChatSystem` | Globaler und Gilden-Chat |
 | `PetSystem` | Haustiere, Level, Boni |
@@ -123,13 +123,15 @@ Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.
 | `RandomEventSystem` | Zufalls-Events, Buff-Ablauf |
 | `NewsTickerSystem` | News-Ticker |
 | `ActiveSkillSystem` | Aktive Skills (Buttons, Cooldowns, Freischaltung) |
+| `OfflineSystem` | Einnahmen für die Zeit, in der das Spiel zu war (Fenster beim Start) |
+| `GameLoopSystem` | Hintergrundprozesse: Sekundentakt, Auto-Save, News-Ticker, Zufalls-Events |
 | `ClickSystem` | Smiley-Klick, Klickstärke und Combo, Partikel, Floating-Text, Shake |
 | `ProgressSystem` | Globale Upgrades (nächstes Upgrade), Erfolge, Feature-Freischaltung |
 | `UISystem` | `updateUI` (Stats-Box, Zähler), Benachrichtigungen, Buff-Anzeige |
 
 ### Hilfsklassen
 
-- **`Utils`**: `formatNumber()`, Offline-Fortschritt, die Intervalle (`startIntervals()`)
+- **`format.ts`**: `formatNumber()` (reine Funktion, überall direkt importiert)
 - **`Mechanicalc`**: `applyAllBoni()`, `computeTotalSPS()`, `calculatePrestigeEffects()` – rechnet alle Multiplikatoren zusammen
 
 ---
@@ -176,7 +178,7 @@ if (this.gameState.aktuelle_smileys >= totalCost) {
 3. Smileys, Gebäude, Forschung zurücksetzen, Punkte gutschreiben
 4. `applyAllBoni()`, UI aktualisieren, speichern
 
-### Update-Loop (`Utils.startIntervals`)
+### Update-Loop (`GameLoopSystem.startIntervals`)
 
 | Takt | Aufgabe |
 | --- | --- |
