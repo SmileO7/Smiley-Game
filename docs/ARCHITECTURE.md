@@ -33,7 +33,7 @@ Smiley-Game/
 │   ├── GameInitializer.ts     # Startreihenfolge (Systeme anlegen, UI aufbauen)
 │   ├── GameState.ts           # createInitialGameState()
 │   ├── types.ts               # Typen: Spieldaten und GameState
-│   ├── cloud/                 # firebase-logic.ts (Anmeldung, Cloud-Save), Compat-Schicht, Helfer
+│   ├── cloud/                 # Einstieg firebase-logic.ts, auth, cloudSave, guildAccess, config, Compat-Schicht, Helfer
 │   ├── Utils.ts               # formatNumber, Intervalle, Offline-Fortschritt
 │   ├── Mechanicalc.ts         # Berechnungen (Boni, SPS, Prestige-Effekte)
 │   ├── ui/smileyFace.ts       # SVG-Gesicht des Klick-Buttons
