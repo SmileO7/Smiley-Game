@@ -175,7 +175,7 @@ if (this.gameState.aktuelle_smileys >= totalCost) {
 
 | Takt | Aufgabe |
 | --- | --- |
-| 1 s | Passive Erträge, Mine-Regeneration, Gilden-Timer, Boss-Alarm, `updateUI()` |
+| 1 s | Passive Erträge, Auto-Mine (Diamanten, wenn gekauft), Mine-Regeneration, Gilden-Timer, Boss-Alarm, `updateUI()` |
 | 30 s | News-Ticker wechseln |
 | 60 s | Auto-Save |
 | 60 s | Zufalls-Event mit 30 % Chance |

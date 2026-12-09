@@ -1334,6 +1334,40 @@ try {
     assert.equal(r.path, `guilds/Die_NachtWächter/members/${r.id}`);
   });
 
+  await check("Auto-Mine (Diamant-Shop): liefert nur mit dem Kauf Diamanten pro Sekunde", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    await page.clock.install();
+    await page.reload();
+    await page.waitForFunction(() => window.gameInstance && document.querySelector("#building-grid .building-item"));
+    const r = await page.evaluate(() => {
+      const s = gameInstance.gameState;
+      s.diamanten = 0;
+      s.mineDepth = 1;
+      s.autoDiamondMineUnlocked = false;
+      return s.diamanten;
+    });
+    await page.clock.runFor(10500);
+    const without = await page.evaluate(() => gameInstance.gameState.diamanten);
+    await page.evaluate(() => { gameInstance.gameState.autoDiamondMineUnlocked = true; });
+    await page.clock.runFor(10500);
+    const withMine = await page.evaluate(() => gameInstance.gameState.diamanten);
+    // gekauft, dann Spielstand laden: Markierung bleibt (Bonus wird aus dem Kauf berechnet)
+    const afterReload = await page.evaluate(() => {
+      const g = gameInstance;
+      g.gameState.diamondShopPurchases[3] = 1;
+      g.applyAllBoni();
+      return g.gameState.autoDiamondMineUnlocked;
+    });
+    await page.context().close();
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+    assert.equal(r, 0);
+    assert.equal(without, 0, "ohne Kauf keine Diamanten");
+    // 10 Sekunden, ca. 0,1 x 3 x 1,15 Diamanten pro Sekunde
+    assert.ok(withMine > 2 && withMine < 6, `Diamanten nach 10 s: ${withMine}`);
+    assert.equal(afterReload, true);
+  });
+
   // --- weitere Checks oberhalb dieser Zeile ergänzen ---
 } finally {
   await browser.close();

@@ -15,9 +15,16 @@ interface GameLoopHost {
   randomEventSystem: { spawnRandomEvent(): void };
 }
 
+/** Anteil des durchschnittlichen Diamant-Ertrags pro Sekunde (Diamant-Shop "Automatisierte Mine"). */
+const AUTO_MINE_RATE = 0.1;
+/** Durchschnitt eines Diamant-Feldes bei Tiefe 0 (zufällig 1 bis 5, siehe DiamondMine.getLootContent). */
+const AVG_DIAMOND_YIELD = 3;
+
 export class GameLoopSystem {
   game: GameLoopHost;
   pickaxeTimer?: number;
+  /** Bruchteile von Diamanten, bis ein ganzer zusammenkommt. */
+  autoMineProgress = 0;
 
   constructor(game: GameLoopHost) {
     this.game = game;
@@ -32,6 +39,7 @@ export class GameLoopSystem {
     setInterval(() => {
       this.game.sanityCheck();
       this.game.addSmileys(this.gameState.totalSPS);
+      this.runAutoMine();
 
       // --- AUTO-HACKEN REGENERATION ---
       const inv = this.gameState.mineInventory;
@@ -83,4 +91,16 @@ export class GameLoopSystem {
     }, 60000);
   }
 
+  /** "Automatisierte Mine": 10 % des durchschnittlichen Diamant-Ertrags pro Sekunde, gutgeschrieben in ganzen Diamanten. */
+  runAutoMine(): void {
+    const state = this.gameState;
+    if (!state.autoDiamondMineUnlocked) return;
+    const depth = state.mineDepth || 1;
+    this.autoMineProgress += AUTO_MINE_RATE * AVG_DIAMOND_YIELD * (1 + depth * 0.15);
+    const whole = Math.floor(this.autoMineProgress);
+    if (whole > 0) {
+      state.diamanten += whole;
+      this.autoMineProgress -= whole;
+    }
+  }
 }
