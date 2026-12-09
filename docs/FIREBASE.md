@@ -1,6 +1,6 @@
 # Firebase einrichten
 
-Das Spiel nutzt drei Teile von Firebase. Ohne `public/config.js` (Vorlage: `config.example.js`) läuft es normal weiter, nur ohne Cloud.
+Das Spiel nutzt drei Teile von Firebase. Die Werte stehen in `.env.local` (Vorlage: `.env.example`, Werte aus Firebase-Konsole → Projekteinstellungen → Deine Apps). Sie werden beim Build eingebaut, nach einer Änderung also Dev-Server neu starten. Ohne sie läuft das Spiel normal weiter, nur ohne Cloud. Die Werte sind kein Geheimnis (sie stehen im ausgelieferten Spiel); geschützt wird über Regeln und die Domain-Beschränkung des API-Schlüssels. Für einen Build auf GitHub (Actions) legst du dieselben `VITE_FIREBASE_…`-Namen als Repository-Variablen an und gibst sie dem Build-Schritt als `env` mit.
 
 | Teil | Wofür | Pfade |
 | --- | --- | --- |

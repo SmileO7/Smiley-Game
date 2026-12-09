@@ -66,7 +66,7 @@ Noch kein Umbau, nur messen:
 
 **Abgesichert:** Anonyme Anmeldung beim Start, Spieler-ID = Firebase-ID, Regeln im Repo (`database.rules.json`, `firestore.rules`), Gildennamen bereinigt und maskiert, Google-Login verknüpft das anonyme Konto und fragt vor dem Überschreiben. Einrichtung und Grenzen: [FIREBASE.md](FIREBASE.md).
 
-**Noch offen:** In der Konsole *Anonym* aktivieren und die Regeln veröffentlichen (`firebase deploy --only database,firestore`), dann mit echter `config.js` Chat, Gilde, Boss und Cloud-Save ausprobieren. Die Regeln sind nicht gegen den Emulator getestet.
+**Noch offen:** In der Konsole *Anonym* aktivieren und die Regeln veröffentlichen (`firebase deploy --only database,firestore`), dann mit echter `.env.local` Chat, Gilde, Boss und Cloud-Save ausprobieren. Die Regeln sind nicht gegen den Emulator getestet.
 
 ---
 

@@ -166,7 +166,7 @@ export class GameInitializer {
       game.initChat();
     };
 
-    // `firebase` stellt firebase-logic.js bereit (asynchron, nur mit config.js).
+    // `firebase` stellt firebase-logic.js bereit (asynchron, nur mit Firebase-Werten).
     // Ist es noch nicht da, warten wir auf das Signal.
     if (typeof firebase !== "undefined") start();
     else window.addEventListener("firebase-ready", start, { once: true });

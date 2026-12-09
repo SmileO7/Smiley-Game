@@ -24,7 +24,7 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 Smiley-Game/
 ├── index.html                 # Entry Point (lädt js/SG.ts als Modul)
 ├── firebase-logic.ts          # Cloud-Save/Login (wird lazy geladen, optional)
-├── config.js                  # Firebase-Keys (nicht im Repo, optional)
+├── .env.local                 # Firebase-Werte (nicht im Repo, optional; Vorlage .env.example)
 ├── vite.config.js
 ├── tsconfig.json
 ├── public/                    # Statische Dateien (im Browser im Wurzelverzeichnis)
@@ -196,13 +196,13 @@ if (this.gameState.aktuelle_smileys >= totalCost) {
 - **Laden:** `applySaveData()` übernimmt die Werte, fehlende Felder behalten ihren Startwert
 - **Geräte-ID:** `smiley_device_id` im `localStorage` identifiziert den Spieler
 
-Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn `config.js` vorhanden ist.
+Ein Cloud-Save über Firebase ist optional und nur aktiv, wenn die `VITE_FIREBASE_…`-Werte gesetzt sind.
 
 ---
 
 ## 🔌 Firebase
 
-`firebase-logic.ts` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Keys aus `config.js` (nicht im Repo; im Dev-Server im Projektroot oder in `public/`, im Build in `dist/`). Fehlt die Datei, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
+`firebase-logic.ts` wird von `SG.ts` per `import()` geladen. Es lädt die Firebase-Bibliotheken von der Google-CDN und liest die Firebase-Werte aus den Umgebungsvariablen `VITE_FIREBASE_…` (`.env.local`, nicht im Repo; beim Build eingebaut; `npm test` baut bewusst ohne sie). Fehlen sie, gibt es nur eine Warnung, und `window.cloudSystem` bleibt leer. Das Spiel selbst läuft immer.
 
 Beim Start meldet `firebase-logic.ts` den Spieler anonym an (Chat, Gilden und Boss brauchen einen Nutzer); erst danach kommt das Event `firebase-ready`. `gameState.playerId` ist die Firebase-ID. Regeln, Einrichtung und Grenzen: [FIREBASE.md](FIREBASE.md).
 

@@ -1,7 +1,7 @@
 // js/systems/CloudSaveSystem.ts – Cloud-Knöpfe in den Einstellungen und Auto-Save
 //
 // Login/Logout und der Firebase-Zugriff selbst liegen in firebase-logic.ts
-// (window.cloudSystem). Ohne config.js gibt es das nicht, dann passiert hier nichts.
+// (window.cloudSystem). Ohne Firebase-Werte gibt es das nicht, dann passiert hier nichts.
 
 import type { SaveSystem } from "./SaveSystem";
 

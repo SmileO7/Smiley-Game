@@ -11,17 +11,21 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 import { createFirebaseCompat } from "./js/cloud/firebaseCompat";
 import { toGuildKey } from "./js/cloud/text";
-// config.js ist optional (enthält die Firebase-Keys, nicht im Repo).
-// Dynamischer Import, damit Vite/Build nicht an der fehlenden Datei scheitern.
-let firebaseConfig: object | null = null;
-try {
-  // Pfad als Variable, sonst versucht Vite die Datei beim Start aufzulösen.
-  // "/config.js" liegt im Dev-Server im Projektroot oder in public/, im Build in dist/.
-  const configUrl = "/config.js";
-  firebaseConfig = (await import(/* @vite-ignore */ configUrl)).default;
-} catch {
-  console.warn("config.js fehlt – Cloud-Funktionen sind deaktiviert.");
-}
+// Die Firebase-Werte kommen aus Umgebungsvariablen (.env.local, siehe .env.example)
+// und werden beim Build eingebaut. Ohne sie bleibt die Cloud aus.
+const env = import.meta.env;
+const firebaseConfig: object | null = env.VITE_FIREBASE_API_KEY
+  ? {
+      apiKey: env.VITE_FIREBASE_API_KEY,
+      authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
+      databaseURL: env.VITE_FIREBASE_DATABASE_URL,
+      projectId: env.VITE_FIREBASE_PROJECT_ID,
+      storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+      messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+      appId: env.VITE_FIREBASE_APP_ID,
+    }
+  : null;
+if (!firebaseConfig) console.warn("Firebase-Werte fehlen (.env.local) – Cloud-Funktionen sind deaktiviert.");
 
 async function initCloud(firebaseConfig: object) {
 
