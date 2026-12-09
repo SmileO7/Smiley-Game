@@ -165,7 +165,7 @@ export class PrestigeSystem {
   canBuyPrestigeUpgrade(upgrade: PrestigeUpgrade): boolean {
     if (this.gameState.prestige_punkte_verfügbar < upgrade.cost) return false;
 
-    // NEU: Unterstützt jetzt 'requirements' statt nur 'parents'
+    // Unterstützt 'requirements' statt nur 'parents'
     const reqs = upgrade.requirements || [];
 
     if (reqs.length > 0) {
@@ -376,7 +376,7 @@ export class PrestigeSystem {
       const node = document.createElement("div");
       node.className = "skill-node";
 
-      // NEU: Größen-Zuweisung nach Kosten
+      // Größen-Zuweisung nach Kosten
       if (upgrade.cost >= 25) {
         node.classList.add("node-tier-god");
       } else if (upgrade.cost >= 5) {
@@ -431,7 +431,7 @@ export class PrestigeSystem {
     if (!container) return;
     this.treeX = container.clientWidth / 2;
     this.treeY = container.clientHeight / 2;
-    this.treeZoom = 1.0; // NEU: Start-Zoom
+    this.treeZoom = 1.0; // Start-Zoom
     this.game.isDragging = false;
     this.game.startX = 0;
     this.game.startY = 0;
@@ -459,7 +459,7 @@ export class PrestigeSystem {
       }
     });
 
-    // NEU: Mausrad Zoom-Logik
+    // Mausrad Zoom-Logik
     container.addEventListener("wheel", (e) => {
       e.preventDefault();
       const zoomSpeed = 0.1;
@@ -489,7 +489,7 @@ export class PrestigeSystem {
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
 
-    // --- NEU: Hintergrund-Beschriftungen der Pfade ---
+    // --- Hintergrund-Beschriftungen der Pfade ---
     ctx.fillStyle = "rgba(255, 255, 255, 0.05)"; // Sehr transparentes Weiß
     ctx.font = "bold 80px Arial";
     ctx.textAlign = "center";

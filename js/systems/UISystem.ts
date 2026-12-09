@@ -49,7 +49,7 @@ export class UISystem {
     const critChance = critStorm ? 1 : Math.min(1, this.game.gameState.critChance);
     const critMult = this.game.gameState.critDamageMult;
 
-    // === NEU: Click-Werte Box aktualisieren ===
+    // === Click-Werte Box aktualisieren ===
     const clickDamageEl = this.game.getById("click_damage_anzeige");
     if (clickDamageEl) {
       // Durchschnitt pro Klick mit aktueller Combo und Crit-Chance
@@ -62,7 +62,6 @@ export class UISystem {
     if (critChanceEl) critChanceEl.innerText = (critChance * 100).toFixed(1);
     const critDamageEl = this.game.getById("crit_damage_anzeige");
     if (critDamageEl) critDamageEl.innerText = String(critMult);
-    // === ENDE NEU ===
 
     this.game.updateBuildingUI();
     this.game.checkFeatureUnlocks();
@@ -168,11 +167,9 @@ export class UISystem {
   }
 
   showNotification(message: string, type = "info"): void {
-    // --- KORREKTUR START ---
     // Wir prüfen zuerst, ob der Spieler Popups deaktiviert hat.
     // Wenn settingsToasts 'false' ist, brechen wir sofort ab.
     if (this.game.settingsToasts === false) return;
-    // --- KORREKTUR ENDE ---
 
     const container = document.getElementById("toast-container");
     if (!container) return;
@@ -198,7 +195,7 @@ export class UISystem {
   }
 
   // ==========================================
-  // 🛡️ BUFFS ANZEIGE (NEU)
+  // 🛡️ BUFFS ANZEIGE
   // ==========================================
   renderBuffs() {
     // Erst prüfen, ob was abgelaufen ist

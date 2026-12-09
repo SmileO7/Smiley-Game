@@ -67,8 +67,7 @@ export class CloudSaveSystem {
     window.cloudSystem
       .saveToCloud(data)
       .then(() => {
-        if (silent) console.log("☁️ Auto-Save (Leise): OK");
-        else this.game.showNotification("☁️ In Cloud gespeichert!", "success");
+        if (!silent) this.game.showNotification("☁️ In Cloud gespeichert!", "success");
       })
       .catch((err: Error) => {
         if (!silent) alert("Fehler beim Speichern: " + err.message);

@@ -38,7 +38,6 @@ export class ChatSystem {
     this.chatHistory = { global: [], guild: [] };
     this.chatListeners = {};
     this.chatRef = null;
-    console.log("💬 ChatSystem geladen.");
   }
 
   initChat(): void {
@@ -353,7 +352,6 @@ export class ChatSystem {
     // Wir säubern den Namen für Firebase
     const safeGuildName = toGuildKey(state.guildName);
 
-    // KORREKTUR: 'chat/' am Anfang entfernt. Jetzt passt es zu deinen Regeln!
     const myMemberRef = firebase
       .database()
       .ref(`guilds/${safeGuildName}/members/${state.playerId}`);
@@ -375,7 +373,6 @@ export class ChatSystem {
 
     const safeGuildName = toGuildKey(state.guildName);
 
-    // KORREKTUR: 'chat/' am Anfang entfernt! Jetzt guckt er im richtigen Ordner.
     const membersRef = firebase
       .database()
       .ref(`guilds/${safeGuildName}/members`);
@@ -386,7 +383,7 @@ export class ChatSystem {
         members.push(child.val());
       });
 
-      // NEUE SORTIERUNG: Wer am meisten gespendet hat, ist Platz 1! 🏆
+      // Sortierung: Wer am meisten gespendet hat, ist Platz 1! 🏆
       members.sort((a, b) => (b.donated || 0) - (a.donated || 0));
 
       this.renderGuildMemberList(members);

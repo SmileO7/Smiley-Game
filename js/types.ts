@@ -21,7 +21,7 @@ export interface UniqueBuilding {
   diamondMultiplier: number;
 }
 
-export type GlobalUpgradeType =
+type GlobalUpgradeType =
   | "click_mult"
   | "building_mult"
   | "cost_reduction_buildings"
@@ -38,7 +38,7 @@ export interface GlobalUpgrade {
   name?: string;
 }
 
-export type PrestigeUpgradeType =
+type PrestigeUpgradeType =
   | "sps_mult"
   | "click_mult"
   | "crit_chance"
@@ -67,7 +67,7 @@ export interface PrestigeUpgrade {
   category?: string;
 }
 
-export type PetEffectType =
+type PetEffectType =
   | "click_mult"
   | "auto_click"
   | "sps_mult"
@@ -95,7 +95,7 @@ export interface PetStat {
   isMaxLevel: boolean;
 }
 
-export type AchievementRequirementType =
+type AchievementRequirementType =
   | "total_clicks"
   | "crit_chance_reach"
   | "lifetime_smileys"
@@ -112,7 +112,7 @@ export type AchievementRequirementType =
   | "mercenary_count"
   | "mercenary_level";
 
-export type AchievementBonusType =
+type AchievementBonusType =
   | "click_mult"
   | "sps_mult"
   | "prestige_efficiency"
@@ -135,9 +135,9 @@ export interface Achievement {
   color: string;
 }
 
-export type ArtifactRarity = "common" | "rare" | "epic" | "legendary";
+type ArtifactRarity = "common" | "rare" | "epic" | "legendary";
 
-export type ArtifactBonusType =
+type ArtifactBonusType =
   | "sps_mult"
   | "click_mult"
   | "prestige_efficiency"
@@ -155,7 +155,7 @@ export interface Artifact {
   value: number;
 }
 
-export type DiamondShopUpgradeType =
+type DiamondShopUpgradeType =
   | "click_mult_static"
   | "sps_mult_static"
   | "prestige_point_eff"
@@ -199,7 +199,7 @@ export interface Mercenary {
   };
 }
 
-export interface QuestRarity {
+interface QuestRarity {
   name: string;
   multi: number;
   color: string;
@@ -258,7 +258,7 @@ export type MercenaryTalentType =
   | "gold"
   | "items";
 
-export interface MercenaryTalent {
+interface MercenaryTalent {
   id: string;
   name: string;
   icon: string;
@@ -274,7 +274,7 @@ export interface MercenaryTalents {
 
 // -------------------------------------------------------------------- Chat
 
-export interface ChatSettings {
+interface ChatSettings {
   muteGlobal: boolean;
   muteGuild: boolean;
 }
@@ -340,7 +340,7 @@ export type SkillKey =
   | "shards"
   | "hyperMinute";
 
-export interface ActiveBuffs {
+interface ActiveBuffs {
   spsMultiplier: number;
   costMultiplier: number;
   timerSPS: number;
@@ -349,7 +349,7 @@ export interface ActiveBuffs {
   costEndTime: number | null;
 }
 
-export type MineTool = "pickaxe" | "tnt" | "drill";
+type MineTool = "pickaxe" | "tnt" | "drill";
 
 export type MineTileType =
   | "stone"

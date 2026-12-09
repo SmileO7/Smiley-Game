@@ -49,7 +49,7 @@ export class ActiveSkillSystem {
     const skill = this.game.gameState.skills[skillKey];
     if (!skill || skill.active || skill.cooldown) return;
 
-    // --- NEU: Sicherheitsspeicherung (Anti-Cheat) ---
+    // --- Sicherheitsspeicherung (Anti-Cheat) ---
     // Wir speichern den exakten Zeitpunkt, wann der Skill wieder bereit ist.
     // Artefakt "Mana Kristall" verkürzt den Cooldown
     const cooldownTime = Math.floor(

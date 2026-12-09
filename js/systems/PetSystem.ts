@@ -26,7 +26,6 @@ export class PetSystem {
   constructor(gameInstance: PetHost) {
     this.game = gameInstance;
     this.petAutoClickTimer = null;
-    console.log("🐶 PetSystem geladen.");
   }
 
   calculatePetStat(pet: Pet, currentLevel: number): PetStat {

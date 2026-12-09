@@ -285,7 +285,7 @@ export class Mechanicalc {
     this.gameState.globalSPSMultiplier *= diamondStaticSPS;
     this.gameState.globalSPSMultiplier *= this.gameState.godModeMultiplier;
 
-    // 7. Gilden Boni (NEU: Basierend auf Gilden-Level!)
+    // 7. Gilden Boni (Basierend auf Gilden-Level!)
     this.gameState.guildCostReduction = 0;
     this.gameState.guildPrestigeBonus = 0;
     this.gameState.guildGlobalMultiplier = 1;
@@ -330,7 +330,6 @@ export class Mechanicalc {
           case "cost_reduction_global":
             this.gameState.globalCostReduction += bonus.value;
             break;
-          // 👇 DAS HIER IST NEU 👇
           case "mine_boost":
             this.gameState.diamondMineBoost += bonus.value;
             break;
@@ -338,7 +337,7 @@ export class Mechanicalc {
       }
     });
 
-    // 8.5 Artefakt Boni (NEU - WICHTIG FÜR DAS MUSEUM)
+    // 8.5 Artefakt Boni
     this.gameState.artifactMineCostRed = 0; // Spezieller Stat für Mine
     this.gameState.artifactCooldownRed = 0;
     this.gameState.artifactOfflineBoost = 0;

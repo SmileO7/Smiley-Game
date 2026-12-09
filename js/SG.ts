@@ -247,11 +247,6 @@ export class SmileyGame {
     this.syncGuildStats();
   }
 
-  saveGame(returnOnly = false) {
-    if (returnOnly) return this.saveSystem.createSaveData();
-    this.saveSystem.save();
-  }
-
   loadGame(saveData?: Parameters<SaveSystem["applySaveData"]>[0]) {
     if (!saveData) return;
     this.saveSystem.applySaveData(saveData);
@@ -558,7 +553,7 @@ export class SmileyGame {
     ];
 
     modals.forEach((id) => {
-      this.closeModal(id); // NEU: closeModal statt style.display
+      this.closeModal(id); // closeModal statt style.display
     });
 
     // --- 3. ANSICHT WÄHLEN ---

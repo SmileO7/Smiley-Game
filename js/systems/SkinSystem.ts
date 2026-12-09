@@ -22,7 +22,6 @@ export class SkinSystem {
 
   constructor(gameInstance: SkinHost) {
     this.game = gameInstance;
-    console.log("👕 SkinSystem geladen.");
 
     // Die Liste aller verfügbaren Skins
     this.skins = [

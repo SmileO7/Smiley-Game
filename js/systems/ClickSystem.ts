@@ -62,7 +62,7 @@ export class ClickSystem {
     this.game.playClickSound();
 
     // ====================================================
-    // 👾 NEU: GLITCH DROP CHANCE (Corrupted Smileys)
+    // 👾 GLITCH DROP CHANCE (Corrupted Smileys)
     // ====================================================
     // 0.2% Chance (1 zu 500) bei jedem Klick
     if (Math.random() < 0.002) {
@@ -155,7 +155,7 @@ export class ClickSystem {
       strength += this.game.gameState.totalSPS * this.game.gameState.clickSPSRatio;
     }
 
-    // --- NEU: Hype-Train (Building Synergy) ---
+    // --- Hype-Train (Building Synergy) ---
     // ID 17: Je mehr Gebäude, desto stärker der Klick
     if (prestigeEffects.buildingSynergy > 0) {
       const totalBuildings = this.game.gameState.buildingCounts.reduce(

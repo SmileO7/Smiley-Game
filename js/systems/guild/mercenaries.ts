@@ -75,7 +75,7 @@ export class GuildMercenariesMixin {
     this.game.speichereSpiel();
   }
 
-  // --- QUEST LOGIK (NEU) ---
+  // --- QUEST LOGIK ---
 
   generateGuildQuests(this: GuildSystem, force = false): void {
     const state = this.game.gameState;
@@ -127,7 +127,7 @@ export class GuildMercenariesMixin {
       },
     ];
 
-    // NEU: Unsere 3 Spezialisierungen
+    // Unsere 3 Spezialisierungen
     const questFocuses = [
       { id: "gold", prefix: "💰", chance: 0.4 },
       { id: "gems", prefix: "💎", chance: 0.3 },

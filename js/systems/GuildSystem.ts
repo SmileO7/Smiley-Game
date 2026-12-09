@@ -46,7 +46,6 @@ export class GuildSystem {
     this.guildView = "shop";
     this.selectedMercenaryId = null; // Welcher Söldner ist gerade ausgewählt?
     this.currentGuildBank = 0;
-    console.log("⚔️ GuildSystem + Söldner geladen.");
     this.upgradeDefinitions = guildUpgradesData;
     setInterval(() => {
       const modal = document.getElementById("guilds-modal"); // Prüfen, ob Gilden-Fenster offen ist
@@ -158,7 +157,7 @@ export class GuildSystem {
         if (result.committed) {
           this.game.showNotification("Spende erfolgreich!", "success");
 
-          // --- NEU: SPENDE DEM SPIELER GUTSCHREIBEN ---
+          // --- SPENDE DEM SPIELER GUTSCHREIBEN ---
           const memberRef = firebase
             .database()
             .ref(`guilds/${safeGuildName}/members/${state.playerId}/donated`);
@@ -275,7 +274,6 @@ export class GuildSystem {
     const safeGuildName = toGuildKey(state.guildName);
     const guildRef = firebase.database().ref(`guilds/${safeGuildName}`);
 
-    console.log(`📡 Lausche auf Gilden-Daten für: ${safeGuildName}`);
 
     guildRef.on("value", (snapshot) => {
       const data = snapshot.val();
@@ -286,7 +284,7 @@ export class GuildSystem {
         this.currentGuildBank = data.bank || 0;
         this.game.gameState.guildServerUpgrades = data.upgrades || {};
 
-        // --- NEU: BOSS-DATEN VOM SERVER ÜBERNEHMEN ---
+        // --- BOSS-DATEN VOM SERVER ÜBERNEHMEN ---
         if (data.boss) {
           state.guildBossHP = data.boss.hp || 0;
           state.guildBossMaxHP = data.boss.maxHp || 1000;

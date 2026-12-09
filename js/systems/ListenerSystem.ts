@@ -302,7 +302,7 @@ export class ListenerSystem {
     const musicVolumeSlider = this.game.getById("music-volume") as HTMLInputElement | null;
     const soundVolumeSlider = this.game.getById("sound-volume") as HTMLInputElement | null;
 
-    // --- NEU: Benachrichtigungs Inputs ---
+    // --- Benachrichtigungs Inputs ---
     const toastCheck = this.game.getById("setting-toast-toggle") as HTMLInputElement | null;
     const desktopCheck = this.game.getById("setting-desktop-toggle") as HTMLInputElement | null;
 
@@ -320,7 +320,7 @@ export class ListenerSystem {
       });
     }
 
-    // 2. Benachrichtigungs Listener (NEU)
+    // 2. Benachrichtigungs Listener
     if (toastCheck) {
       toastCheck.addEventListener("change", (e) => {
         this.game.settingsToasts = (e.target as HTMLInputElement).checked;

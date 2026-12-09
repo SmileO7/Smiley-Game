@@ -18,5 +18,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Typprüfung
         run: npm run typecheck
+      - name: Toter Code (knip)
+        run: npm run knip
       - name: Build und Smoke-Test
         run: npm test

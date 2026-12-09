@@ -43,7 +43,6 @@ export class GemSystem {
       "Korruption ist auch eine Form von Währung.",
     ];
 
-    console.log(`👾 ${this.shopName} (Corrupted) geladen.`);
 
     this.upgrades = {
       // --- DAUERHAFTE MACHT ---
@@ -173,7 +172,7 @@ export class GemSystem {
     html += `<h4 style="color:#ea80fc; border-bottom:1px solid #4a148c; padding-bottom:10px; margin-bottom:20px; letter-spacing:2px; font-size:0.9em;">📦 SCHATTEN-WAREN</h4>`;
     html += `<div id="gem-grid-consumable" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;"></div>`;
 
-    // --- 3. NEU: DER WECHSELKURS BEREICH ---
+    // --- 3. DER WECHSELKURS BEREICH ---
     const exchangeRate = 1000; // 1000 Prestige = 1 Corrupted
     const canExchange = (state.prestige_punkte_verfügbar || 0) >= exchangeRate;
 

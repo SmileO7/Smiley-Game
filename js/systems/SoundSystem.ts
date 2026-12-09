@@ -25,7 +25,6 @@ export class SoundSystem {
     this.sfxVolume = 0.5;
     this.musicVolume = 0.3;
     this.init();
-    console.log("🔊 SoundSystem (Arcade Synth) geladen.");
   }
 
   init(): void {

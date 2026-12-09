@@ -163,7 +163,7 @@ export class ProgressSystem {
         case "sps_reach":
           if (this.game.gameState.totalSPS >= value) isMet = true;
           break;
-        case "total_buildings": // NEU: Summe aller Gebäude
+        case "total_buildings": // Summe aller Gebäude
           const total = this.game.gameState.buildingCounts.reduce(
             (a, b) => a + b,
             0,
@@ -175,7 +175,7 @@ export class ProgressSystem {
         case "prestige_count":
           if (this.game.gameState.prestigeResets >= value) isMet = true;
           break;
-        case "prestige_points_held": // NEU: Punkte auf der Hand
+        case "prestige_points_held": // Punkte auf der Hand
           if (this.game.gameState.prestige_punkte_verfügbar >= value) isMet = true;
           break;
         case "diamond_count":
@@ -191,10 +191,10 @@ export class ProgressSystem {
           break;
 
         // --- STATS ---
-        case "crit_chance_reach": // NEU: Kritische Chance
+        case "crit_chance_reach": // Kritische Chance
           if (this.game.gameState.critChance >= value) isMet = true;
           break;
-        // --- GEHEIMNISSE (NEU) ---
+        // --- GEHEIMNISSE ---
         case "artifact_count":
           if (
             this.game.gameState.collectedArtifacts &&
@@ -213,7 +213,7 @@ export class ProgressSystem {
           if (gemUpsCount >= value) isMet = true;
           break;
 
-        // --- SÖLDNER (NEU) ---
+        // --- SÖLDNER ---
         case "mercenary_count":
           if (
             this.game.gameState.guildMercenaries &&

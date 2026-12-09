@@ -567,7 +567,7 @@ export class DiamondMine {
       case "stone":
         return '<span class="loot-stone">🪨</span>';
       case "emerald":
-        return '<span class="loot-emerald">💚</span>'; // <-- NEU
+        return '<span class="loot-emerald">💚</span>';
       case "diamond":
         return '<span class="loot-diamond">💎</span>';
       case "gold":

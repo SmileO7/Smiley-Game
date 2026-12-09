@@ -56,7 +56,7 @@ export class Utils {
       earned *= prestige.offlineBoost;
     }
 
-    // 👇 NEU: GEM-BONUS (Zeit-Dehner)
+    // GEM-BONUS (Zeit-Dehner)
     if ((this.gameState.gemOfflineBonus ?? 0) > 0) {
       earned *= 1 + (this.gameState.gemOfflineBonus ?? 0);
     }
@@ -72,7 +72,7 @@ export class Utils {
       this.game.saveSystem.save(); // Sofort speichern, damit man nicht neu lädt und nochmal kriegt
       this.game.updateUI();
 
-      // --- NEU: Modal anzeigen statt nur Toast ---
+      // --- Modal anzeigen statt nur Toast ---
 
       // 1. Zeit formatieren
       let timeString = "";
@@ -171,7 +171,6 @@ export class Utils {
         this.game.guildSystem.checkBossAlarm();
       }
 
-      // KORREKTUR: updateGuildTimers wird jetzt IMMER aufgerufen.
       // Die Methode steuert intern, ob nur die Benachrichtigung (Hintergrund)
       // oder auch das UI (Vordergrund) aktualisiert wird.
       this.game.guildSystem.updateGuildTimers();
