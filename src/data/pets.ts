@@ -1,4 +1,4 @@
-import type { Pet, DiamondShopUpgrade } from "../types";
+import type { Pet, DiamondShopUpgrade } from "../core/types";
 
 /* ======================================================= */
 /* 4. PET SYSTEM DATA                                     */

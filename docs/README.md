@@ -107,16 +107,10 @@ Smiley-Game/
 ├── Smiley.png # Haupt-Icon
 ├── icon.png # App Icon
 ├── src/
+│ ├── core/ # SG.ts (Hauptklasse), GameInitializer, Mechanicalc, Typen
 │ ├── cloud/ # Firebase: firebase-logic.ts (Anmeldung, Cloud-Save, Gilden)
-│ ├── SG.ts # Haupt-Game-Code (~200KB, ~3000 Zeilen)
-│ └── systems/ # Modularisierte Systeme
-│ ├── ChatSystem.ts # Global & Gilden Chat
-│ ├── DiamondMine.ts # Minenspiel Logik
-│ ├── GemSystem.js # Schwarzmarkt
-│ ├── GuildSystem.ts # Gilden, Sldner, Bosse
-│ ├── PetSystem.js # Haustiere
-│ ├── SkinSystem.js # Smiley Skins
-│ └── SoundSystem.js # Audio Synthesizer
+│ ├── ui/ # Oberfläche (UISystem, Wiki, Modals, Eingabe)
+│ └── systems/ # Feature-Systeme nach Bereich (economy, prestige, mine, guild, ...)
 └── styles/
 └── main.css # Haupt-Stylesheet
 

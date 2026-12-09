@@ -1,10 +1,10 @@
 // src/systems/prestige/tree.ts – Skill-Baum (Anzeige, Zoom, Tooltips)
 // Methoden von PrestigeSystem (siehe applyMixin).
 
-import { formatNumber } from "../../format";
+import { formatNumber } from "../../core/format";
 import { prestigeUpgrades } from "../../data";
-import type { PrestigeUpgrade, SkillKey } from "../../types";
-import type { PrestigeSystem } from "../PrestigeSystem";
+import type { PrestigeUpgrade, SkillKey } from "../../core/types";
+import type { PrestigeSystem } from "./PrestigeSystem";
 
 export class PrestigeTreeMixin {
   renderSkillUI(this: PrestigeSystem): void {

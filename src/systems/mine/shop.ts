@@ -1,9 +1,9 @@
 // src/systems/mine/shop.ts – Diamant-Shop
 // Methoden von DiamondMine (siehe applyMixin).
 
-import { formatNumber } from "../../format";
+import { formatNumber } from "../../core/format";
 import { diamondShopUpgrades } from "../../data";
-import type { DiamondMine } from "../DiamondMine";
+import type { DiamondMine } from "./DiamondMine";
 
 export class MineShopMixin {
   renderDiamondShopContent(this: DiamondMine, targetContainer: HTMLElement | null): void {

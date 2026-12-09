@@ -1,7 +1,7 @@
 // js/systems/RandomEventSystem.ts – Zufalls-Events (Buffs & Debuffs)
 
-import { formatNumber } from "../format";
-import type { SmileyGame } from "../SG";
+import { formatNumber } from "../../core/format";
+import type { SmileyGame } from "../../core/SG";
 
 export class RandomEventSystem {
   game: SmileyGame;

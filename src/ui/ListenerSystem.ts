@@ -1,12 +1,12 @@
 // js/systems/ListenerSystem.ts – Event-Listener, Settings-Dialog und Tooltips
 
-import { formatNumber } from "../format";
+import { formatNumber } from "../core/format";
 import {
   buildingsData,
   uniqueBuildingsData,
 } from "../data";
 
-import type { SmileyGame } from "../SG";
+import type { SmileyGame } from "../core/SG";
 
 export class ListenerSystem {
   game: SmileyGame;

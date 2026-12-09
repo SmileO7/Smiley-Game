@@ -2,7 +2,7 @@
 // Methoden von GuildSystem (siehe applyMixin).
 
 import { escapeHtml } from "../../cloud/text";
-import type { GuildSystem } from "../GuildSystem";
+import type { GuildSystem } from "./GuildSystem";
 
 export class GuildRenderMixin {
   renderGuildsContent(this: GuildSystem): void {

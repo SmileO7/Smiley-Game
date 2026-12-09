@@ -1,7 +1,7 @@
 // js/systems/UISystem.ts
 
-import { formatNumber } from "../format";
-import type { SmileyGame } from "../SG";
+import { formatNumber } from "../core/format";
+import type { SmileyGame } from "../core/SG";
 
 export class UISystem {
   game: SmileyGame;

@@ -1,8 +1,8 @@
 // js/systems/ClickSystem.ts
 
-import { formatNumber } from "../format";
-import { globalUpgrades } from "../data";
-import type { SmileyGame } from "../SG";
+import { formatNumber } from "../../core/format";
+import { globalUpgrades } from "../../data";
+import type { SmileyGame } from "../../core/SG";
 
 export class ClickSystem {
   game: SmileyGame;

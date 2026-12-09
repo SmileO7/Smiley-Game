@@ -1,4 +1,4 @@
-import type { GlobalUpgrade } from "../types";
+import type { GlobalUpgrade } from "../core/types";
 
 /* ======================================================= */
 /* 2. GLOBAL UPGRADES (RESEARCH)                          */

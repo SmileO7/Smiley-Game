@@ -4,14 +4,14 @@ import {
   DIAMOND_MINE_INDEX,
   globalUpgrades,
   petsData,
-} from "../data";
+} from "../../data";
 import type {
   Building,
   GameState,
   Pet,
   PetStat,
   UniqueBuilding,
-} from "../types";
+} from "../../core/types";
 
 /** Was BuildingSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface BuildingHost {

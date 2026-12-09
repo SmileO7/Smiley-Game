@@ -4,7 +4,7 @@
 // === SUB-SYSTEM: DER SCHWARZMARKT (Final Corrupted Edition mit Tauschhandel) ===
 // ================================================================================================================
 
-import type { GameState, GemUpgradeDefinition } from "../types";
+import type { GameState, GemUpgradeDefinition } from "../../core/types";
 
 /** Was GemSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface GemHost {

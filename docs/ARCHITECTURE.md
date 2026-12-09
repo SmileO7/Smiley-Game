@@ -11,7 +11,7 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 ### Design-Prinzipien
 
 - **Kein UI-Framework**: Vanilla JS, direkte DOM-Updates
-- **Systeme statt Monolith**: Jedes Feature hat ein eigenes Modul (`src/systems/`)
+- **Systeme statt Monolith**: Jedes Feature hat ein eigenes Modul (`src/systems/<Bereich>/`, Oberfläche in `src/ui/`)
 - **Single Source of Truth**: Das Objekt `gameState` enthält alle Spieldaten
 - **Typen wachsen mit**: Kern und Daten sind TypeScript (strict), der Rest ist JavaScript und wird schrittweise umgestellt
 - **Ein Test, der alles anfasst**: Der Smoke-Test startet das echte Spiel im Browser
@@ -22,48 +22,41 @@ Smiley Clicker ist ein **modulares Browser-Spiel** in JavaScript/TypeScript. Der
 
 ```
 Smiley-Game/
-├── index.html                 # Entry Point (lädt src/SG.ts als Modul)
+├── index.html                 # Entry Point (lädt src/core/SG.ts als Modul)
 ├── .env.local                 # Firebase-Werte (nicht im Repo, optional; Vorlage .env.example)
 ├── vite.config.js
 ├── tsconfig.json
 ├── public/                    # Statische Dateien (im Browser im Wurzelverzeichnis)
 │   ├── smiley.png, icon.png, favicon.svg, manifest.json
 ├── src/
-│   ├── SG.ts                  # Hauptklasse SmileyGame
-│   ├── GameInitializer.ts     # Startreihenfolge (Systeme anlegen, UI aufbauen)
-│   ├── GameState.ts           # createInitialGameState()
-│   ├── types.ts               # Typen: Spieldaten und GameState
-│   ├── cloud/                 # Einstieg firebase-logic.ts, auth, cloudSave, guildAccess, config, Compat-Schicht, Helfer
-│   ├── format.ts              # formatNumber()
-│   ├── Mechanicalc.ts         # Berechnungen (Boni, SPS, Prestige-Effekte)
-│   ├── ui/smileyFace.ts       # SVG-Gesicht des Klick-Buttons
+│   ├── core/                  # Kern
+│   │   ├── SG.ts              # Hauptklasse SmileyGame (Einstieg, lädt index.html)
+│   │   ├── GameInitializer.ts # Startreihenfolge (Systeme anlegen, UI aufbauen)
+│   │   ├── GameState.ts       # createInitialGameState()
+│   │   ├── Mechanicalc.ts     # Berechnungen (Boni, SPS, Prestige-Effekte)
+│   │   ├── types.ts           # Typen: Spieldaten und GameState
+│   │   └── format.ts          # formatNumber()
 │   ├── data/                  # Spieldaten nach Themen
 │   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts
 │   │   └── guild.ts           # Quest-, Projekt- und Söldner-Talent-Daten
+│   ├── cloud/                 # Firebase: firebase-logic.ts (Einstieg), auth, cloudSave, guildAccess, config, Compat-Schicht, Helfer
+│   ├── ui/                    # Oberfläche
+│   │   ├── UISystem.ts        # updateUI, Benachrichtigungen, Buff-Anzeige
+│   │   ├── ListenerSystem.ts  # Event-Listener, Settings, Tooltips
+│   │   ├── ModalSystem.ts     # Fenster auf/zu, Esc
+│   │   ├── InputSystem.ts     # Tastatur/Hotkeys
+│   │   ├── WikiSystem.ts      # Smileypedia
+│   │   ├── NewsTickerSystem.ts
+│   │   └── smileyFace.ts      # SVG-Gesicht des Klick-Buttons
 │   └── systems/               # Feature-Systeme
-│       ├── SaveSystem.ts      # Speichern/Laden (typisiert)
-│       ├── InputSystem.ts     # Tastatur/Hotkeys
-│       ├── ModalSystem.ts     # Fenster auf/zu, Esc
-│       ├── BuildingSystem.ts  # Gebäude kaufen, Kosten, Karten
-│       ├── PrestigeSystem.ts  # Urknall, Skill-Tree
-│       ├── DiamondMine.ts     # Minenspiel, Museum
-│       ├── GuildSystem.ts     # Gilde (Kern)
-│       ├── ListenerSystem.ts  # Event-Listener, Settings, Tooltips
-│       ├── RandomEventSystem.ts # Zufalls-Events (Buffs/Debuffs)
-│       ├── NewsTickerSystem.ts
-│       ├── ActiveSkillSystem.ts # Aktive Skills
-│       ├── ClickSystem.ts     # Klick, Klickstärke, Partikel, Floating-Text
-│       ├── ProgressSystem.ts  # Globale Upgrades, Erfolge, Feature-Freischaltung
-│       ├── UISystem.ts        # updateUI, Benachrichtigungen, Buff-Anzeige
-│       ├── guild/             # Teile des GuildSystem (Mixins)
-│       │   ├── applyMixin.ts
-│       │   ├── mercenaries.ts # Söldner, Quests, Talente (Risiko/Items beim Abschluss)
-│       │   ├── talents.ts     # Talent-Faktoren (auch von der Mine genutzt: Smaragde, Werkzeuge)
-│       │   ├── boss.ts        # Gilden-Boss
-│       │   └── render.ts      # Gilden-Ansicht
-│       ├── ChatSystem.ts, PetSystem.ts, GemSystem.ts
-│       ├── SkinSystem.ts, SoundSystem.ts, WikiSystem.ts
+│       ├── economy/           # ClickSystem, BuildingSystem, ProgressSystem, ActiveSkillSystem, RandomEventSystem
+│       ├── prestige/          # PrestigeSystem (+ tree.ts: Skill-Baum-Anzeige)
+│       ├── mine/              # DiamondMine (+ research.ts, shop.ts, museum.ts, artifactIcons.ts)
+│       ├── guild/             # GuildSystem (+ Mixins: mercenaries, talents, boss, render, members)
+│       ├── social/            # ChatSystem
+│       ├── collection/        # PetSystem, SkinSystem, GemSystem
+│       └── platform/          # SaveSystem, CloudSaveSystem, SoundSystem, OfflineSystem, GameLoopSystem, applyMixin
 ├── styles/                    # CSS, nummeriert (00-tokens … 09-mobile)
 ├── tests/smoke.mjs            # Smoke-Test (Playwright)
 └── .github/workflows/smoke.yml
@@ -73,7 +66,7 @@ Smiley-Game/
 
 ## 🚀 Start-Ablauf
 
-1. `index.html` lädt `src/SG.ts`. Dort wird `SmileyGame` definiert, `GameInitializer` legt die Systeme an, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
+1. `index.html` lädt `src/core/SG.ts`. Dort wird `SmileyGame` definiert, `GameInitializer` legt die Systeme an, und `firebase-logic.ts` wird im Hintergrund per `import()` geladen. Fällt Firebase aus, läuft das Spiel trotzdem.
 2. Bei `DOMContentLoaded` entsteht `new SmileyGame()`, danach `await game.init()`. Die Instanz liegt auch unter `window.gameInstance` (für Konsole und Tests).
 3. `GameInitializer.init()` führt der Reihe nach aus:
    1. `registerSystems()`: legt `utils`, `mechanicalc` und `game.systems` an
@@ -89,7 +82,7 @@ Smiley-Game/
 
 ## 🎯 Kern-Klassen
 
-### `SmileyGame` (src/SG.ts)
+### `SmileyGame` (src/core/SG.ts)
 
 Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die Aliase und bietet viele kurze Methoden, die an die Systeme **weiterleiten** (z. B. `renderPetShop()` → `petSystem.renderPetShop()`). Eigene Logik: Klicken, Achievements, `updateUI()`, Buffs-Anzeige, Ansichtenwechsel.
 
@@ -99,7 +92,7 @@ Hauptklasse und zentrale Anlaufstelle. Sie hält `gameState`, `systems` und die 
 
 **Typen bei GuildSystem (TypeScript):** Die Mixin-Methoden in `src/systems/guild/*.ts` deklarieren `this: GuildSystem`, und `GuildSystem.ts` führt per `export interface GuildSystem extends GuildMercenariesMixin, GuildBossMixin, GuildRenderMixin {}` die Methoden in den Typ ein. So prüft TypeScript Aufrufe über die Dateigrenzen hinweg.
 
-### Systeme (`src/systems/`)
+### Systeme (`src/systems/`, `src/ui/`)
 
 Jedes System bekommt im Konstruktor das Spiel (`this.game`) und ist über `game.systems.<name>` bzw. den Alias erreichbar.
 

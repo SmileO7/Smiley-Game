@@ -7,7 +7,7 @@ import type {
   Mercenary,
   MercenaryTalents,
   MercenaryTalentType,
-} from "../../types";
+} from "../../core/types";
 
 /** Faktor aus den gewählten Talenten eines Söldners (1 = kein Bonus). */
 export function getTalentBonus(

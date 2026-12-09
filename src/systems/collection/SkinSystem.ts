@@ -4,8 +4,8 @@
 // === SUB-SYSTEM: DER KLEIDERSCHRANK (Skins & Visuals) ===
 // ================================================================================================================
 
-import { SMILEY_FACE_SVG } from "../ui/smileyFace";
-import type { GameState, Skin } from "../types";
+import { SMILEY_FACE_SVG } from "../../ui/smileyFace";
+import type { GameState, Skin } from "../../core/types";
 
 /** Was SkinSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface SkinHost {

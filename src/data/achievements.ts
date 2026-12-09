@@ -1,4 +1,4 @@
-import type { Achievement } from "../types";
+import type { Achievement } from "../core/types";
 
 /* ======================================================= */
 /* 5. ACHIEVEMENT SYSTEM (MEILENSTEINE)                   */

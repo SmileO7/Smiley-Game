@@ -1,6 +1,6 @@
 // js/systems/SaveSystem.ts
 
-import type { GameState } from "../types";
+import type { GameState } from "../../core/types";
 
 /** Was SaveSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface SaveHost {

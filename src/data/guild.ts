@@ -3,7 +3,7 @@ import type {
   GuildUpgradeDefinition,
   MercenaryClassKey,
   MercenaryTalents,
-} from "../types";
+} from "../core/types";
 
 export const guildQuestData: GuildQuestData = {
   locations: [

@@ -1,5 +1,5 @@
 // Spieldaten, nach Themen getrennt in js/data/. Diese Datei bündelt sie,
-// damit man sie von einer Stelle importieren kann (`from "../data"`).
+// damit man sie von einer Stelle importieren kann (`from "."`).
 export * from "./buildings";
 export * from "./globalUpgrades";
 export * from "./prestigeUpgrades";

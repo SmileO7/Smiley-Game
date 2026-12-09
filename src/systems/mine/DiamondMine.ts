@@ -1,13 +1,13 @@
 // js/systems/DiamondMine.ts
 
-import { formatNumber } from "../format";
-import { applyMixin } from "./applyMixin";
-import { ARTIFACT_ICONS } from "./mine/artifactIcons";
-import { MineResearchMixin } from "./mine/research";
-import { MineShopMixin } from "./mine/shop";
-import { MineMuseumMixin } from "./mine/museum";
-import { getBestGuildTalentBonus } from "./guild/talents";
-import type { Artifact, GameState, MineTile, MineTileType } from "../types";
+import { formatNumber } from "../../core/format";
+import { applyMixin } from "../platform/applyMixin";
+import { ARTIFACT_ICONS } from "./artifactIcons";
+import { MineResearchMixin } from "./research";
+import { MineShopMixin } from "./shop";
+import { MineMuseumMixin } from "./museum";
+import { getBestGuildTalentBonus } from "../guild/talents";
+import type { Artifact, GameState, MineTile, MineTileType } from "../../core/types";
 
 interface DiamondMineHost {
   gameState: GameState;

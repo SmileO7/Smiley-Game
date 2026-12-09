@@ -3,8 +3,8 @@
 // ================================================================================================================
 // === SUB-SYSTEM: PET SYSTEM ===
 // ================================================================================================================
-import { petsData } from "../data";
-import type { GameState, Pet, PetStat } from "../types";
+import { petsData } from "../../data";
+import type { GameState, Pet, PetStat } from "../../core/types";
 
 /** Was PetSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface PetHost {

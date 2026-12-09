@@ -2,7 +2,7 @@
 // Methoden von GuildSystem (siehe applyMixin).
 
 import { toGuildKey } from "../../cloud/text";
-import type { GuildSystem } from "../GuildSystem";
+import type { GuildSystem } from "./GuildSystem";
 
 export class GuildBossMixin {
   /** Boss-HP einer Stufe (gilt für den echten Kampf und die Anzeige in der Lobby). */

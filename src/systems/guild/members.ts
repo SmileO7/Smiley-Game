@@ -2,7 +2,7 @@
 // Methoden von GuildSystem (siehe applyMixin).
 
 import { toGuildKey, escapeHtml } from "../../cloud/text";
-import type { GuildSystem } from "../GuildSystem";
+import type { GuildSystem } from "./GuildSystem";
 
 interface GuildMember {
   name: string;

@@ -1,6 +1,6 @@
 // js/systems/NewsTickerSystem.ts – News-Ticker
 
-import type { SmileyGame } from "../SG";
+import type { SmileyGame } from "../core/SG";
 
 export class NewsTickerSystem {
   game: SmileyGame;

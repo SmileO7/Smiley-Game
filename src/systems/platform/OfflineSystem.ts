@@ -1,7 +1,7 @@
 // src/systems/OfflineSystem.ts – Einnahmen für die Zeit, in der das Spiel zu war
 
-import { formatNumber } from "../format";
-import type { GameState } from "../types";
+import { formatNumber } from "../../core/format";
+import type { GameState } from "../../core/types";
 
 /** Was OfflineSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface OfflineHost {

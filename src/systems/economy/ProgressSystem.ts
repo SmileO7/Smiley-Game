@@ -1,10 +1,10 @@
 // js/systems/ProgressSystem.ts
 
-import { formatNumber } from "../format";
-import { describeAchievementBonus } from "../Mechanicalc";
-import { globalUpgrades, petsData, achievementsData } from "../data";
-import type { GlobalUpgrade } from "../types";
-import type { SmileyGame } from "../SG";
+import { formatNumber } from "../../core/format";
+import { describeAchievementBonus } from "../../core/Mechanicalc";
+import { globalUpgrades, petsData, achievementsData } from "../../data";
+import type { GlobalUpgrade } from "../../core/types";
+import type { SmileyGame } from "../../core/SG";
 
 export class ProgressSystem {
   game: SmileyGame;

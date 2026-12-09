@@ -1,7 +1,7 @@
 // js/systems/ActiveSkillSystem.ts – Aktive Skills
 
-import type { SmileyGame } from "../SG";
-import type { SkillKey } from "../types";
+import type { SmileyGame } from "../../core/SG";
+import type { SkillKey } from "../../core/types";
 
 export class ActiveSkillSystem {
   game: SmileyGame;

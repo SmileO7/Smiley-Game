@@ -3,30 +3,30 @@
 import { createInitialGameState } from "./GameState";
 import { GameInitializer } from "./GameInitializer";
 import { formatNumber } from "./format";
-import type { OfflineSystem } from "./systems/OfflineSystem";
-import type { GameLoopSystem } from "./systems/GameLoopSystem";
+import type { OfflineSystem } from "../systems/platform/OfflineSystem";
+import type { GameLoopSystem } from "../systems/platform/GameLoopSystem";
 import type { Mechanicalc } from "./Mechanicalc";
-import type { SaveSystem } from "./systems/SaveSystem";
-import type { InputSystem } from "./systems/InputSystem";
-import type { ModalSystem } from "./systems/ModalSystem";
-import type { DiamondMine } from "./systems/DiamondMine";
-import type { GuildSystem } from "./systems/GuildSystem";
-import type { PetSystem } from "./systems/PetSystem";
-import type { ChatSystem } from "./systems/ChatSystem";
-import type { SoundSystem } from "./systems/SoundSystem";
-import type { GemSystem } from "./systems/GemSystem";
-import type { SkinSystem } from "./systems/SkinSystem";
-import type { WikiSystem } from "./systems/WikiSystem";
-import type { PrestigeSystem } from "./systems/PrestigeSystem";
-import type { ListenerSystem } from "./systems/ListenerSystem";
-import type { CloudSaveSystem } from "./systems/CloudSaveSystem";
-import type { RandomEventSystem } from "./systems/RandomEventSystem";
-import type { NewsTickerSystem } from "./systems/NewsTickerSystem";
-import type { ActiveSkillSystem } from "./systems/ActiveSkillSystem";
-import type { BuildingSystem } from "./systems/BuildingSystem";
-import type { ClickSystem } from "./systems/ClickSystem";
-import type { ProgressSystem } from "./systems/ProgressSystem";
-import type { UISystem } from "./systems/UISystem";
+import type { SaveSystem } from "../systems/platform/SaveSystem";
+import type { InputSystem } from "../ui/InputSystem";
+import type { ModalSystem } from "../ui/ModalSystem";
+import type { DiamondMine } from "../systems/mine/DiamondMine";
+import type { GuildSystem } from "../systems/guild/GuildSystem";
+import type { PetSystem } from "../systems/collection/PetSystem";
+import type { ChatSystem } from "../systems/social/ChatSystem";
+import type { SoundSystem } from "../systems/platform/SoundSystem";
+import type { GemSystem } from "../systems/collection/GemSystem";
+import type { SkinSystem } from "../systems/collection/SkinSystem";
+import type { WikiSystem } from "../ui/WikiSystem";
+import type { PrestigeSystem } from "../systems/prestige/PrestigeSystem";
+import type { ListenerSystem } from "../ui/ListenerSystem";
+import type { CloudSaveSystem } from "../systems/platform/CloudSaveSystem";
+import type { RandomEventSystem } from "../systems/economy/RandomEventSystem";
+import type { NewsTickerSystem } from "../ui/NewsTickerSystem";
+import type { ActiveSkillSystem } from "../systems/economy/ActiveSkillSystem";
+import type { BuildingSystem } from "../systems/economy/BuildingSystem";
+import type { ClickSystem } from "../systems/economy/ClickSystem";
+import type { ProgressSystem } from "../systems/economy/ProgressSystem";
+import type { UISystem } from "../ui/UISystem";
 import type { GameState, PrestigeUpgrade, Artifact } from "./types";
 import {
   buildingsData,
@@ -35,14 +35,14 @@ import {
   prestigeUpgrades,
   achievementsData,
   artifactsData,
-} from "./data";
+} from "../data";
 
 // ================================================================================================================
 // === SmileyGame.js: Hauptspielklasse (Final & Friendly Version) ===
 // ================================================================================================================
 
 // Cloud/Firebase getrennt laden: Fällt die CDN aus (offline, blockiert), läuft das Spiel trotzdem.
-import("./cloud/firebase-logic").catch((err) =>
+import("../cloud/firebase-logic").catch((err) =>
   console.warn("Cloud-Funktionen nicht verfügbar:", err.message),
 );
 

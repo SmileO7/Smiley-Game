@@ -5,7 +5,7 @@ import {
   petsData,
   diamondShopUpgrades,
   achievementsData,
-} from "./data";
+} from "../data";
 import type { Achievement, Artifact, GameState, Pet, PetStat } from "./types";
 
 /**

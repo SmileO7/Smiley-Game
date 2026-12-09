@@ -1,4 +1,4 @@
-import type { Building, UniqueBuilding } from "../types";
+import type { Building, UniqueBuilding } from "../core/types";
 
 /* ======================================================= */
 /* 1. GEBÄUDE-DEFINITIONEN (BASE & UNIQUE)                */

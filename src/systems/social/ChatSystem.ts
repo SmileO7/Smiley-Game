@@ -4,9 +4,9 @@
 // === SUB-SYSTEM: CHAT & FIREBASE ===
 // ================================================================================================================
 
-import { toGuildKey, escapeHtml } from "../cloud/text";
-import type { ChatMessage, GameState } from "../types";
-import type { CompatRef } from "../cloud/firebaseCompat";
+import { toGuildKey, escapeHtml } from "../../cloud/text";
+import type { ChatMessage, GameState } from "../../core/types";
+import type { CompatRef } from "../../cloud/firebaseCompat";
 
 /** Was ChatSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface ChatHost {

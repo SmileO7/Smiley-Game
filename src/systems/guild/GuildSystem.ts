@@ -4,14 +4,14 @@
 // === SUB-SYSTEM: GUILD SYSTEM (Mit Söldner-Feature) ===
 // ================================================================================================================
 
-import { toGuildKey } from "../cloud/text";
-import { guildUpgradesData } from "../data";
-import { applyMixin } from "./applyMixin";
-import { GuildMercenariesMixin } from "./guild/mercenaries";
-import { GuildBossMixin } from "./guild/boss";
-import { GuildRenderMixin } from "./guild/render";
-import { GuildMembersMixin } from "./guild/members";
-import type { GameState, GuildUpgradeDefinition } from "../types";
+import { toGuildKey } from "../../cloud/text";
+import { guildUpgradesData } from "../../data";
+import { applyMixin } from "../platform/applyMixin";
+import { GuildMercenariesMixin } from "./mercenaries";
+import { GuildBossMixin } from "./boss";
+import { GuildRenderMixin } from "./render";
+import { GuildMembersMixin } from "./members";
+import type { GameState, GuildUpgradeDefinition } from "../../core/types";
 
 /** Was GuildSystem vom Spiel braucht (SmileyGame erfüllt das). */
 export interface GuildHost {

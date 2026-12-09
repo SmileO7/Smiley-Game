@@ -1,6 +1,6 @@
 // src/systems/GameLoopSystem.ts – Hintergrundprozesse (Sekundentakt, Auto-Save, Ticker, Zufalls-Events)
 
-import type { GameState } from "../types";
+import type { GameState } from "../../core/types";
 
 /** Was GameLoopSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface GameLoopHost {

@@ -1,13 +1,13 @@
-import { formatNumber } from "../format";
+import { formatNumber } from "../../core/format";
 import {
   buildingsData,
   uniqueBuildingsData,
   prestigeUpgrades,
-} from "../data";
+} from "../../data";
 
-import { applyMixin } from "./applyMixin";
-import { PrestigeTreeMixin } from "./prestige/tree";
-import type { GameState, PrestigeUpgrade, SkillKey } from "../types";
+import { applyMixin } from "../platform/applyMixin";
+import { PrestigeTreeMixin } from "./tree";
+import type { GameState, PrestigeUpgrade, SkillKey } from "../../core/types";
 
 /** Was PrestigeSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface PrestigeHost {

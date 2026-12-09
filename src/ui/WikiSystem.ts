@@ -1,4 +1,4 @@
-import { formatNumber } from "../format";
+import { formatNumber } from "../core/format";
 import {
   buildingsData,
   globalUpgrades,
@@ -11,8 +11,8 @@ import type {
   GlobalUpgrade,
   Pet,
   PetStat,
-} from "../types";
-import { describeAchievementBonus } from "../Mechanicalc";
+} from "../core/types";
+import { describeAchievementBonus } from "../core/Mechanicalc";
 
 /** Was WikiSystem vom Spiel braucht (SmileyGame erfüllt das). */
 interface WikiHost {

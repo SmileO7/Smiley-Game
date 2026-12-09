@@ -1,4 +1,4 @@
-import type { Artifact } from "../types";
+import type { Artifact } from "../core/types";
 
 /* ======================================================= */
 /* 7. ARTEFAKTE (MUSEUM)                                   */

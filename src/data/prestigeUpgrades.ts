@@ -1,4 +1,4 @@
-import type { PrestigeUpgrade } from "../types";
+import type { PrestigeUpgrade } from "../core/types";
 
 /* ======================================================= */
 /* 3. PRESTIGE SYSTEM (POE-STYLE MEGA SKILL TREE)         */

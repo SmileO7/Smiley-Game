@@ -8,8 +8,8 @@ import type {
   MercenaryClassKey,
   MercenaryTalents,
   MercenaryTalentType,
-} from "../../types";
-import type { GuildSystem } from "../GuildSystem";
+} from "../../core/types";
+import type { GuildSystem } from "./GuildSystem";
 import { getTalentBonus } from "./talents";
 
 /** So lange ist ein Söldner nach einer gescheiterten Mission verletzt. */

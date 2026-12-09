@@ -1,8 +1,8 @@
 // src/systems/mine/research.ts – Labor (Forschung)
 // Methoden von DiamondMine (siehe applyMixin).
 
-import type { DiamondMine } from "../DiamondMine";
-import type { GameState } from "../../types";
+import type { DiamondMine } from "./DiamondMine";
+import type { GameState } from "../../core/types";
 
 export class MineResearchMixin {
   renderMineResearch(this: DiamondMine, container: HTMLElement): void {

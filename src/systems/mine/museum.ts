@@ -2,7 +2,7 @@
 // Methoden von DiamondMine (siehe applyMixin).
 
 import { ARTIFACT_ICONS } from "./artifactIcons";
-import type { DiamondMine } from "../DiamondMine";
+import type { DiamondMine } from "./DiamondMine";
 
 export class MineMuseumMixin {
   renderMuseum(this: DiamondMine, targetContainer: HTMLElement | null = null): void {
