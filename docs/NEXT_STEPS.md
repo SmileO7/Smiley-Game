@@ -117,3 +117,9 @@ Der Grundbaum (IDs 0–100) blieb unverändert. `src/data/prestigeTree.ts` erzeu
 1 → 2 → 3 → 4 → 5, Dokumentation (6) laufend mitziehen.
 
 Schritt 1 hat Vorrang, weil der Smoke-Test alle späteren Umbauten absichert.
+
+---
+
+## 11. Baum-Suche und Navigation — ✅ erledigt
+
+`src/systems/prestige/navigation.ts` (Mixin von `PrestigeSystem`): Suchfeld über dem Baum (Name, Beschreibung, Effekt-Stichwörter, Sternbild; mehrere Wörter = UND), Treffer werden hervorgehoben, der Rest abgedunkelt, die Ansicht springt zum Treffer (Enter = nächster, Shift+Enter = vorheriger, Esc = leeren). Dazu Sprungziele (Mitte, vier Pfade, acht Sternbilder) und „Kaufbar ➜“ (nächster kaufbarer Knoten). Die Hervorhebung bleibt nach jedem Neuaufbau des Baums erhalten. Noch offen: Minimap, Touch-Zoom.

@@ -53,7 +53,7 @@ Smiley-Game/
 │   │   └── smileyFace.ts      # SVG-Gesicht des Klick-Buttons
 │   └── systems/               # Feature-Systeme
 │       ├── economy/           # ClickSystem, BuildingSystem, ProgressSystem, ActiveSkillSystem, RandomEventSystem
-│       ├── prestige/          # PrestigeSystem (+ tree.ts: Skill-Baum-Anzeige, economy.ts: Punkte-Kurve)
+│       ├── prestige/          # PrestigeSystem (+ tree.ts: Skill-Baum-Anzeige, navigation.ts: Suche/Sprungziele, economy.ts: Punkte-Kurve)
 │       ├── mine/              # DiamondMine (+ research.ts, shop.ts, museum.ts, artifactIcons.ts)
 │       ├── guild/             # GuildSystem (+ Mixins: mercenaries, talents, boss, render, members)
 │       ├── social/            # ChatSystem

@@ -8,6 +8,7 @@ import {
 
 import { applyMixin } from "../platform/applyMixin";
 import { PrestigeTreeMixin } from "./tree";
+import { PrestigeNavigationMixin } from "./navigation";
 import type { GameState, PrestigeUpgrade, SkillKey } from "../../core/types";
 
 /** Was PrestigeSystem vom Spiel braucht (SmileyGame erfüllt das). */
@@ -41,6 +42,10 @@ export class PrestigeSystem {
   treeX = 0;
   treeY = 0;
   treeZoom = 1.0;
+  // Suche im Baum (siehe navigation.ts)
+  treeSearchQuery = "";
+  treeMatches: number[] = [];
+  treeMatchIndex = 0;
 
   constructor(game: PrestigeHost) {
     this.game = game;
@@ -467,6 +472,7 @@ export class PrestigeSystem {
 
 // Der Mixin hängt seine Methoden zur Laufzeit an PrestigeSystem; die
 // Interface-Zusammenführung sagt TypeScript, welche Methoden dadurch da sind.
-export interface PrestigeSystem extends PrestigeTreeMixin {}
+export interface PrestigeSystem extends PrestigeTreeMixin, PrestigeNavigationMixin {}
 
 applyMixin(PrestigeSystem, PrestigeTreeMixin);
+applyMixin(PrestigeSystem, PrestigeNavigationMixin);

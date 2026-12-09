@@ -96,6 +96,7 @@ export class PrestigeTreeMixin {
     this.prestigeUpgrades.forEach((upgrade) => {
       const node = document.createElement("div");
       node.className = "skill-node";
+      node.dataset.id = String(upgrade.id);
 
       // Größe: Sternbild-Knoten tragen ihre Stufe, der Grundbaum richtet sie nach den Kosten
       const tier =
@@ -147,12 +148,14 @@ export class PrestigeTreeMixin {
       });
       world.appendChild(node);
     });
+    this.applyTreeSearchHighlight();
     setTimeout(() => this.drawPrestigeLines(), 50);
   }
 
   setupSkillTreeControls(this: PrestigeSystem): void {
     const container = this.game.getById("prestige-tree-container");
     if (!container) return;
+    this.setupTreeNavigation();
     this.treeX = container.clientWidth / 2;
     this.treeY = container.clientHeight / 2;
     this.treeZoom = 1.0; // Start-Zoom

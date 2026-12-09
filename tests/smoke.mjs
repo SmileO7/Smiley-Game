@@ -564,6 +564,71 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Prestige-Baum: Suche, Sprungziele und Treffer-Hervorhebung", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    await page.evaluate(() => {
+      window.gameInstance.gameState.prestige_punkte_verfügbar = 5;
+      window.gameInstance.openModal("skill_tree_modal");
+      window.gameInstance.renderPrestigeTree();
+    });
+    const chips = await page.locator(".tree-jump-chip").count();
+
+    await page.fill("#prestige-tree-search", "krit schaden");
+    const first = await page.evaluate(() => {
+      const ps = gameInstance.prestigeSystem;
+      const container = document.getElementById("prestige-tree-container");
+      const target = gameInstance.prestigeUpgrades.find((u) => u.id === ps.treeMatches[0]);
+      const toWorld = () => ({
+        x: (container.clientWidth / 2 - ps.treeX) / ps.treeZoom,
+        y: (container.clientHeight / 2 - ps.treeY) / ps.treeZoom,
+      });
+      return {
+        matches: ps.treeMatches.length,
+        allCrit: ps.treeMatches.every((id) => {
+          const u = gameInstance.prestigeUpgrades.find((x) => x.id === id);
+          return /krit/i.test(u.description);
+        }),
+        centered: Math.hypot(toWorld().x - target.x, toWorld().y - target.y) < 1,
+        dom: document.querySelectorAll(".skill-node.search-match").length,
+        current: document.querySelectorAll(".skill-node.search-current").length,
+        dimmed: document.querySelectorAll(".skill-node.search-dim").length,
+        count: document.getElementById("prestige-tree-search-count").textContent,
+      };
+    });
+    await page.press("#prestige-tree-search", "Enter");
+    const idx = await page.evaluate(() => gameInstance.prestigeSystem.treeMatchIndex);
+    // Highlight überlebt einen Neuaufbau des Baums
+    const afterRender = await page.evaluate(() => {
+      gameInstance.renderPrestigeTree();
+      return document.querySelectorAll(".skill-node.search-match").length;
+    });
+    await page.fill("#prestige-tree-search", "gibtesnicht");
+    const none = await page.textContent("#prestige-tree-search-count");
+    await page.fill("#prestige-tree-search", "");
+    const cleared = await page.evaluate(() => document.querySelectorAll(".skill-node.search-dim, .skill-node.search-match").length);
+    // Sprung zu einem Sternbild und zum kaufbaren Knoten
+    await page.locator(".tree-jump-chip", { hasText: "HIMMELSSTÜRMER" }).click();
+    const jump = await page.evaluate(() => gameInstance.prestigeSystem.treeY);
+    await page.click("#prestige-tree-jump-available");
+    await page.context().close();
+
+    assert.ok(chips >= 13, `Sprungziele: ${chips}`);
+    assert.ok(first.matches >= 8, `Treffer: ${first.matches}`);
+    assert.ok(first.allCrit, "Treffer passen nicht zur Suche");
+    assert.ok(first.centered, "Ansicht ist nicht auf den ersten Treffer zentriert");
+    assert.equal(first.dom, first.matches);
+    assert.equal(first.current, 1);
+    assert.equal(first.dimmed, 501 - first.matches);
+    assert.equal(first.count, `1 / ${first.matches}`);
+    assert.equal(idx, 1, "Enter springt nicht zum nächsten Treffer");
+    assert.equal(afterRender, first.matches);
+    assert.equal(none, "Keine Treffer");
+    assert.equal(cleared, 0);
+    assert.ok(jump > 0, "Sprung zum Sternbild Norden bewegt die Ansicht nicht nach unten");
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Minen-Forschung rendert 3 Karten", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

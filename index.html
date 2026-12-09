@@ -603,6 +603,21 @@
         <div class="prestige-points-display">
           Verfügbare Punkte: <span id="prestige_punkte_verfügbar_modal">0</span>
         </div>
+        <div class="tree-toolbar">
+          <div class="tree-search">
+            <input
+              id="prestige-tree-search"
+              type="search"
+              placeholder="Suchen: Name oder Effekt, z. B. Krit, Offline, Mine"
+              autocomplete="off"
+            />
+            <button id="prestige-tree-search-prev" type="button" title="Vorheriger Treffer">◀</button>
+            <button id="prestige-tree-search-next" type="button" title="Nächster Treffer (Enter)">▶</button>
+            <span id="prestige-tree-search-count"></span>
+            <button id="prestige-tree-jump-available" type="button" title="Springt zu einem kaufbaren Knoten">Kaufbar ➜</button>
+          </div>
+          <div id="prestige-tree-jumps" class="tree-jumps"></div>
+        </div>
         <div id="prestige-tree-container"></div>
         <div id="prestige-tooltip-modal" class="prestige-tooltip"></div>
         <div class="modal-buttons">
