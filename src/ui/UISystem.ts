@@ -1,7 +1,7 @@
 // js/systems/UISystem.ts
 
-import { formatNumber } from "../core/format";
-import { prestigeThreshold } from "../systems/prestige/economy";
+import { formatDuration, formatNumber } from "../core/format";
+import { prestigeForecast, prestigeThreshold } from "../systems/prestige/economy";
 import type { SmileyGame } from "../core/SG";
 
 export class UISystem {
@@ -122,6 +122,23 @@ export class UISystem {
         textPercent.style.color = "#ffffff";
         textPercent.style.textShadow = "none";
       }
+    }
+
+    // Prognose unter dem Fortschrittsbalken (Einkommen ohne Klicks)
+    const forecastEl = this.game.getById("prestige-forecast");
+    if (forecastEl) {
+      const f = prestigeForecast(lifetime, currentTotalLevel, this.game.gameState.totalSPS);
+      const rate =
+        f.pointsPerHour >= 1
+          ? `${formatNumber(f.pointsPerHour)} Punkte/Std`
+          : f.pointsPerDay >= 1
+            ? `${formatNumber(f.pointsPerDay)} Punkte/Tag`
+            : "weniger als 1 Punkt/Tag";
+      forecastEl.textContent =
+        pointsToGain > 0
+          ? "Prestige bereit"
+          : `Nächster Punkt ${formatDuration(f.secondsToNext)} · ${rate}`;
+      forecastEl.title = "Prognose bei gleichbleibendem Einkommen (ohne Klicks)";
     }
 
     const prestigeView = document.getElementById("view-prestige");

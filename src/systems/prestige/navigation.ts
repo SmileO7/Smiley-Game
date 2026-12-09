@@ -149,6 +149,11 @@ export class PrestigeNavigationMixin {
     this.game.getById("prestige-tree-search-next")?.addEventListener("click", () => this.stepTreeSearch(1));
     this.game.getById("prestige-tree-search-prev")?.addEventListener("click", () => this.stepTreeSearch(-1));
     this.game.getById("prestige-tree-jump-available")?.addEventListener("click", () => this.jumpToNextAvailable());
+    const chainButton = this.game.getById("prestige-tree-chain-mode");
+    chainButton?.addEventListener("click", () => {
+      this.treeChainMode = !this.treeChainMode;
+      chainButton.classList.toggle("active", this.treeChainMode);
+    });
 
     const chips = this.game.getById("prestige-tree-jumps");
     if (!chips) return;

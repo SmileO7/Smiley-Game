@@ -38,3 +38,31 @@ export function compressPrestigeMultiplier(multiplier: number): number {
   if (multiplier <= SOFT_CAP) return multiplier;
   return SOFT_CAP * (multiplier / SOFT_CAP) ** SOFT_EXPONENT;
 }
+
+export interface PrestigeForecast {
+  /** Sekunden bis zum nächsten Punkt bei gleichbleibendem Einkommen (Infinity ohne Einkommen) */
+  secondsToNext: number;
+  /** Punkte, die in der nächsten Stunde bzw. am nächsten Tag dazukämen */
+  pointsPerHour: number;
+  pointsPerDay: number;
+}
+
+/**
+ * Prognose für die Anzeige. `currentLevel` ist das Level, das schon erreicht (oder bereit zum
+ * Abholen) ist; `sps` das Einkommen ohne Klicks.
+ */
+export function prestigeForecast(
+  lifetimeSmileys: number,
+  currentLevel: number,
+  sps: number,
+): PrestigeForecast {
+  if (!(sps > 0)) return { secondsToNext: Infinity, pointsPerHour: 0, pointsPerDay: 0 };
+  const missing = prestigeThreshold(currentLevel + 1) - lifetimeSmileys;
+  const gained = (seconds: number) =>
+    Math.max(0, prestigeLevelFor(lifetimeSmileys + sps * seconds) - currentLevel);
+  return {
+    secondsToNext: Math.max(0, missing / sps),
+    pointsPerHour: gained(3600),
+    pointsPerDay: gained(86400),
+  };
+}

@@ -241,6 +241,13 @@
   font-weight: bold;
 }
 
+.prestige-forecast {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: #8fb3d9;
+  text-align: center;
+}
+
 .progress-container {
   position: relative;
   height: 18px;

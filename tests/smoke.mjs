@@ -629,6 +629,101 @@ try {
     assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
   });
 
+  await check("Prestige-Prognose: nächster Punkt und Punkte pro Zeit", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const state = game.gameState;
+      const read = () => {
+        game.updateUI();
+        return document.getElementById("prestige-forecast").textContent;
+      };
+      state.lifetime_smileys = 5e4;
+      state.totalSPS = 0;
+      game.computeTotalSPS = () => 0; // kein Einkommen
+      const none = read();
+      // Einkommen 1000/s: 5e4 -> 1e5 in 50 s
+      game.computeTotalSPS = () => (state.totalSPS = 1000);
+      state.buildingCounts[0] = 1;
+      game.applyAllBoni();
+      state.totalSPS = 1000;
+      const soon = read();
+      state.lifetime_smileys = 2e5; // schon Punkte bereit
+      const ready = read();
+      return { none, soon, ready };
+    });
+    await page.context().close();
+    assert.ok(r.none.includes("–") || r.none.includes("Nächster Punkt"), r.none);
+    assert.ok(/Nächster Punkt/.test(r.soon), r.soon);
+    assert.equal(r.ready, "Prestige bereit");
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
+  await check("Prestige-Baum: Ketten-Kauf (Weg, nächstes Notable, Punkte reichen nicht)", async () => {
+    const errors = [];
+    const page = await newGame(browser, server.port, { errors });
+    const r = await page.evaluate(() => {
+      const game = window.gameInstance;
+      const ps = game.prestigeSystem;
+      const state = game.gameState;
+      const U = game.prestigeUpgrades;
+      const bought = () => state.prestigeUpgradeStatus.filter(Boolean).length;
+
+      // Ziel weit draußen: der Weg dorthin besteht aus lauter Vorgängern
+      const far = U.find((u) => u.name === "Orkanfaust"); // erstes Notable im Sternbild Himmelsstürmer
+      const plan = ps.planPrestigeChain(far);
+      const order = plan.every((n, i) => n.requirements.every((q) => state.prestigeUpgradeStatus[q] || plan.slice(0, i).some((p) => p.id === q)));
+
+      // Plan ändert nichts am Spielstand
+      const before = bought();
+      ps.planPrestigeChain(far);
+      const unchanged = bought() === before;
+
+      // Ohne Punkte: nichts gekauft
+      state.prestige_punkte_verfügbar = 0;
+      const none = ps.buyPrestigeChain(U[0]);
+
+      // Nexus (kleiner Startknoten, kaufbar) -> Kette bis zum nächsten großen Knoten
+      state.prestige_punkte_verfügbar = 1000;
+      const nexus = U[0];
+      const chainPlan = ps.planPrestigeChain(U[1]);
+      state.prestige_punkte_verfügbar = 1000;
+      const n1 = ps.buyPrestigeChain(nexus);
+
+      // zu wenig Punkte für den ganzen Weg: es wird so weit gekauft, wie es reicht
+      state.prestigeUpgradeStatus.fill(false);
+      const fullCost = plan.reduce((s, n) => s + n.cost, 0);
+      state.prestige_punkte_verfügbar = Math.floor(fullCost / 2);
+      const partial = ps.buyPrestigeChain(far);
+      const left = state.prestige_punkte_verfügbar;
+      const cheapest = Math.min(...plan.map((n) => n.cost));
+
+      // Voller Betrag: Ziel danach gekauft
+      state.prestigeUpgradeStatus.fill(false);
+      state.prestige_punkte_verfügbar = fullCost;
+      const all = ps.buyPrestigeChain(far);
+      return {
+        planLen: plan.length, order, unchanged, none, n1, fullCost,
+        partial, partialLessThanPlan: partial < plan.length, left, cheapest,
+        all, farBought: !!state.prestigeUpgradeStatus[far.id], pointsAfter: state.prestige_punkte_verfügbar,
+        chainPlanLen: chainPlan.length,
+      };
+    });
+    await page.context().close();
+    assert.ok(r.planLen > 5, `Weg zu Orkanfaust: ${r.planLen}`);
+    assert.ok(r.order, "Vorgänger müssen vor dem Knoten gekauft werden");
+    assert.ok(r.unchanged);
+    assert.equal(r.none, 0);
+    assert.ok(r.n1 >= 1);
+    assert.ok(r.partial >= 1 && r.partialLessThanPlan, `teilweise: ${r.partial}`);
+    assert.ok(r.left < r.cheapest * 100 && r.left >= 0);
+    assert.equal(r.all, r.planLen);
+    assert.ok(r.farBought);
+    assert.equal(r.pointsAfter, 0);
+    assert.equal(errors.length, 0, `JS-Fehler: ${errors.join(" | ")}`);
+  });
+
   await check("Minen-Forschung rendert 3 Karten", async () => {
     const errors = [];
     const page = await newGame(browser, server.port, { errors });

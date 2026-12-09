@@ -4,6 +4,7 @@
 import { formatNumber } from "../../core/format";
 import { prestigeUpgrades, prestigeLabels } from "../../data";
 import type { PrestigeUpgrade, SkillKey } from "../../core/types";
+import { nodeTier } from "./chain";
 import type { PrestigeSystem } from "./PrestigeSystem";
 
 export class PrestigeTreeMixin {
@@ -99,9 +100,7 @@ export class PrestigeTreeMixin {
       node.dataset.id = String(upgrade.id);
 
       // Größe: Sternbild-Knoten tragen ihre Stufe, der Grundbaum richtet sie nach den Kosten
-      const tier =
-        upgrade.tier ??
-        (upgrade.cost >= 25 ? "keystone" : upgrade.cost >= 5 ? "notable" : "small");
+      const tier = nodeTier(upgrade);
       node.classList.add(
         tier === "keystone"
           ? "node-tier-god"
@@ -132,11 +131,17 @@ export class PrestigeTreeMixin {
         node.innerText = "+"; // Ein Plus sieht eleganter aus als ein Fragezeichen
         node.onclick = (e) => {
           e.stopPropagation();
-          this.tryBuyPrestigeUpgrade(upgrade);
+          if (e.shiftKey || this.treeChainMode) this.buyPrestigeChain(upgrade);
+          else this.tryBuyPrestigeUpgrade(upgrade);
         };
       } else {
         node.classList.add("locked");
         node.innerText = "🔒";
+        // Shift+Klick bzw. Ketten-Modus: den ganzen Weg bis hierher kaufen
+        node.onclick = (e) => {
+          e.stopPropagation();
+          if (e.shiftKey || this.treeChainMode) this.buyPrestigeChain(upgrade);
+        };
       }
 
       node.addEventListener("mouseenter", (e) => {
@@ -368,6 +373,15 @@ export class PrestigeTreeMixin {
     }
     const colorTitle = isBought ? "#4CAF50" : isLocked ? "#999" : "#FFD700";
 
+    let chainLine = "";
+    if (!isBought) {
+      const plan = this.planPrestigeChain(upgrade);
+      if (plan.length > 1) {
+        const total = plan.reduce((sum, n) => sum + n.cost, 0);
+        chainLine = `<p style="margin:4px 0 0 0; color:#8fb3d9;">⇧ Shift+Klick: ${plan.length} Knoten bis „${plan[plan.length - 1].name}“ (${formatNumber(total)} Punkte)</p>`;
+      }
+    }
+
     tooltip.innerHTML = `
             <h4 style="color:${colorTitle}; margin:0 0 5px 0;">${upgrade.name}</h4>
             <p style="font-size:0.9em; margin:0 0 10px 0; color:#ddd;">${upgrade.description}</p>
@@ -376,6 +390,7 @@ export class PrestigeTreeMixin {
                 <p style="margin:0;">Kosten: <span style="color:${isBought || enoughPoints ? "#FFD700" : "#f44336"}; font-weight:bold;">${formatNumber(upgrade.cost)}</span> Punkte
                 <span style="color:#888;">(du hast ${formatNumber(available)})</span></p>
                 <p style="margin:0; color:${statusColor}">${statusText}</p>
+                ${chainLine}
             </div>
         `;
     tooltip.style.visibility = "hidden";

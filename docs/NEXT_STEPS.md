@@ -123,3 +123,10 @@ Schritt 1 hat Vorrang, weil der Smoke-Test alle späteren Umbauten absichert.
 ## 11. Baum-Suche und Navigation — ✅ erledigt
 
 `src/systems/prestige/navigation.ts` (Mixin von `PrestigeSystem`): Suchfeld über dem Baum (Name, Beschreibung, Effekt-Stichwörter, Sternbild; mehrere Wörter = UND), Treffer werden hervorgehoben, der Rest abgedunkelt, die Ansicht springt zum Treffer (Enter = nächster, Shift+Enter = vorheriger, Esc = leeren). Dazu Sprungziele (Mitte, vier Pfade, acht Sternbilder) und „Kaufbar ➜“ (nächster kaufbarer Knoten). Die Hervorhebung bleibt nach jedem Neuaufbau des Baums erhalten. Noch offen: Minimap, Touch-Zoom.
+
+---
+
+## 12. Prestige-Prognose und Ketten-Kauf — ✅ erledigt
+
+- **Prognose** unter dem Fortschrittsbalken (Evolution-Kasten): "Nächster Punkt ca. X · Y Punkte/Std" (bzw. /Tag), berechnet aus dem Einkommen ohne Klicks (`prestigeForecast` in `economy.ts`, `formatDuration` in `format.ts`). Bei bereiten Punkten steht "Prestige bereit".
+- **Ketten-Kauf** (`src/systems/prestige/chain.ts`): Shift+Klick oder der Knopf "⛓ Ketten-Kauf" (Dauer-Modus, auch für Touch) kauft statt eines Knotens eine ganze Kette: bei fehlenden Vorgängern den Weg bis zum Ziel, bei einem kaufbaren kleinen Knoten bis zum nächsten großen (Notable/Keystone). Reichen die Punkte nicht, wird so weit gekauft wie möglich. Der Tooltip zeigt Knotenzahl und Kosten der Kette.

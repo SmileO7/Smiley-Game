@@ -707,6 +707,12 @@
   border-radius: 6px;
 }
 
+.tree-search button.active {
+  color: #fff;
+  background: #3b2a7a;
+  border-color: #7c4dff;
+}
+
 .tree-search button:hover,
 .tree-jump-chip:hover {
   color: #fff;

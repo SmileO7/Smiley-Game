@@ -23,3 +23,13 @@ export function formatNumber(num: number): string {
   }
   return num.toFixed(2) + (i > 0 ? suffixes[i - 1] : "");
 }
+
+/** Dauer grob und gut lesbar: "ca. 5 Min", "ca. 3 Std", "ca. 4 Tage". */
+export function formatDuration(seconds: number): string {
+  if (!isFinite(seconds)) return "–";
+  if (seconds < 60) return "unter 1 Min";
+  if (seconds < 3600) return `ca. ${Math.round(seconds / 60)} Min`;
+  if (seconds < 86400) return `ca. ${Math.round(seconds / 3600)} Std`;
+  if (seconds < 86400 * 365) return `ca. ${Math.round(seconds / 86400)} Tage`;
+  return "über 1 Jahr";
+}
