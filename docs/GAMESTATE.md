@@ -144,7 +144,7 @@ Der `gameState` ist das zentrale Datenobjekt, das **alle Spielinformationen** en
 
 ### `prestigeUpgradeStatus` (Array<boolean>)
 - **Beschreibung**: Gekaufte Prestige-Upgrades (Skill-Tree)
-- **Lnge**: 101 (basierend auf `prestigeUpgrades` Array)
+- **Lnge**: 501 (basierend auf `prestigeUpgrades` Array; ältere Spielstände werden beim Laden aufgefüllt)
 - **Startwert**: Alle `false`
 - **Reset bei Prestige**: Nein (bleibt erhalten)
 - **Beispiel**: `[true, true, true, false, true, ...]`

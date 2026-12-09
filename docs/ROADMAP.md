@@ -31,7 +31,7 @@ Dieses Dokument beschreibt die geplante Entwicklung des Smiley Clicker.
 - [x] 15+ Gebäude mit automatischer Produktion
 - [x] 100+ Forschungs-Upgrades
 - [x] Active Skills (8 Fähigkeiten) mit Cooldowns
-- [x] Prestige-System mit Skill-Tree (101 Upgrades)
+- [x] Prestige-System mit Skill-Tree (501 Upgrades)
 - [x] Achievements (40+ Erfolge)
 
 #### Diamanten-Mine
@@ -225,7 +225,7 @@ Dieses Dokument beschreibt die geplante Entwicklung des Smiley Clicker.
 - Upgrades: 100+
 - Achievements: 40+
 - Active Skills: 8
-- Prestige-Upgrades: 101
+- Prestige-Upgrades: 501
 
 ### Ziele (v2.0)
 - Code-Zeilen: ~8000

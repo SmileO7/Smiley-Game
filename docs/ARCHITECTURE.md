@@ -37,7 +37,9 @@ Smiley-Game/
 │   │   ├── types.ts           # Typen: Spieldaten und GameState
 │   │   └── format.ts          # formatNumber()
 │   ├── data/                  # Spieldaten nach Themen
-│   │   ├── buildings.ts, globalUpgrades.ts, prestigeUpgrades.ts
+│   │   ├── buildings.ts, globalUpgrades.ts
+│   │   ├── prestigeUpgrades.ts  # Grundbaum (101 Knoten), setzt mit prestigeTree.ts auf 501
+│   │   ├── prestigeTree.ts      # Generator der acht Sternbilder (je 50 Knoten)
 │   │   ├── pets.ts (inkl. Diamanten-Shop), achievements.ts, artifacts.ts
 │   │   └── guild.ts           # Quest-, Projekt- und Söldner-Talent-Daten
 │   ├── cloud/                 # Firebase: firebase-logic.ts (Einstieg), auth, cloudSave, guildAccess, config, Compat-Schicht, Helfer
@@ -51,7 +53,7 @@ Smiley-Game/
 │   │   └── smileyFace.ts      # SVG-Gesicht des Klick-Buttons
 │   └── systems/               # Feature-Systeme
 │       ├── economy/           # ClickSystem, BuildingSystem, ProgressSystem, ActiveSkillSystem, RandomEventSystem
-│       ├── prestige/          # PrestigeSystem (+ tree.ts: Skill-Baum-Anzeige)
+│       ├── prestige/          # PrestigeSystem (+ tree.ts: Skill-Baum-Anzeige, economy.ts: Punkte-Kurve)
 │       ├── mine/              # DiamondMine (+ research.ts, shop.ts, museum.ts, artifactIcons.ts)
 │       ├── guild/             # GuildSystem (+ Mixins: mercenaries, talents, boss, render, members)
 │       ├── social/            # ChatSystem
@@ -166,7 +168,7 @@ if (this.gameState.aktuelle_smileys >= totalCost) {
 
 ### Beispiel: Prestige (`PrestigeSystem.prestigeReset`)
 
-1. `calculatePrestigeGain()`: Punkte aus `lifetime_smileys` (Kubikwurzel, Schwelle 100 000)
+1. `calculatePrestigeGain()`: Punkte aus `lifetime_smileys` über `prestigeLevelFor()` (`prestige/economy.ts`): bis Level 500 Kubikwurzel (Level n kostet n³ × 100 000), darüber n^2,5, an der Knickstelle stetig
 2. Bestätigung per `confirm()`
 3. Smileys, Gebäude, Forschung zurücksetzen, Punkte gutschreiben
 4. `applyAllBoni()`, UI aktualisieren, speichern

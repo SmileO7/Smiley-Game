@@ -83,6 +83,18 @@ Geprüft wurde, ob jeder Effekt im Spiel wirklich wirkt: Forschung, Prestige, Di
 
 ---
 
+## 9. Prestige-Baum auf 501 Knoten — ✅ erledigt
+
+Der Grundbaum (IDs 0–100) blieb unverändert. `src/data/prestigeTree.ts` erzeugt acht Sternbilder à 50 Knoten hinter den Kappen (Rückgrat, sechs Ast-Paare, Notables, Abschluss-Keystone). Neue Effekte: `crit_damage` (Krit-Schaden) und `mine_boost` (Minen-Ertrag). Knotengröße über `PrestigeUpgrade.tier`, Farben je Pfad in `styles/08-features.css`.
+
+**Balance (nur rechnerisch, nicht durchgespielt):**
+
+- Prestige-Kurve in `src/systems/prestige/economy.ts`: bis Level 500 n³ × 100 000, danach n^2,5. Stellschrauben: `KNEE_LEVEL`, `LATE_EXPONENT`. Der volle Baum (~23 000 Punkte) braucht ca. 1,8e17 Lifetime-Smileys.
+- Werte der neuen Knoten in `BASE_VALUE` (`prestigeTree.ts`): Erweiterung zusammen ca. ×70 SPS (inkl. Globale Macht) und ×60 Klickkraft; Kosten `(8 + 3·Tiefe) × Faktor`.
+- Spielstände: `prestigeUpgradeStatus` wird beim Laden auf die aktuelle Länge aufgefüllt (`SaveSystem`).
+
+---
+
 ## Reihenfolge
 
 1 → 2 → 3 → 4 → 5, Dokumentation (6) laufend mitziehen.
