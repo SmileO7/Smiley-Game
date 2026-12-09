@@ -1,6 +1,7 @@
 // js/systems/ClickSystem.ts
 
 import { formatNumber } from "../../core/format";
+import { compressPrestigeMultiplier } from "../prestige/economy";
 import { globalUpgrades } from "../../data";
 import type { SmileyGame } from "../../core/SG";
 
@@ -135,7 +136,7 @@ export class ClickSystem {
     const prestigeEffects = this.game.calculatePrestigeEffects();
 
     if (prestigeEffects) {
-      strength *= prestigeEffects.clickMultiplier;
+      strength *= compressPrestigeMultiplier(prestigeEffects.clickMultiplier);
     }
     if (this.game.gameState.globalerPrestigeMultiplikator > 1) {
       strength *= this.game.gameState.globalerPrestigeMultiplikator;

@@ -540,7 +540,7 @@ try {
         state.gesamt_prestige_punkte = 0;
         return game.calculatePrestigeGain();
       };
-      const gain = { low: gainAt(1e8), knee: gainAt(1.25e13), late: gainAt(1.79e17) };
+      const gain = { low: gainAt(1e8), mid: gainAt(6.54e15), late: gainAt(2.91e23) };
       return {
         gain,
         count: U.length, unique: ids.size, badReq, overlap,
@@ -550,8 +550,8 @@ try {
       };
     });
     await page.context().close();
-    assert.equal(r.gain.low, 10, "Kubik-Kurve bis Level 500 unverändert (1e8 -> 10 Punkte)");
-    assert.equal(r.gain.knee, 500);
+    assert.equal(r.gain.low, 10, "Kubik-Kurve bis Level 10 unverändert (1e8 -> 10 Punkte)");
+    assert.ok(r.gain.mid >= 495 && r.gain.mid <= 505, `Level 500: ${r.gain.mid}`);
     assert.ok(r.gain.late >= 22900 && r.gain.late <= 23100, `Spätkurve: ${r.gain.late}`);
     assert.equal(r.count, 501);
     assert.equal(r.unique, r.count);

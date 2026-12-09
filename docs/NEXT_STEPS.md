@@ -89,11 +89,26 @@ Der Grundbaum (IDs 0–100) blieb unverändert. `src/data/prestigeTree.ts` erzeu
 
 **Balance (nur rechnerisch, nicht durchgespielt):**
 
-- Prestige-Kurve in `src/systems/prestige/economy.ts`: bis Level 500 n³ × 100 000, danach n^2,5. Stellschrauben: `KNEE_LEVEL`, `LATE_EXPONENT`. Der volle Baum (~23 000 Punkte) braucht ca. 1,8e17 Lifetime-Smileys.
+- Prestige-Kurve und Deckel in `src/systems/prestige/economy.ts`, siehe Abschnitt 10.
 - Werte der neuen Knoten in `BASE_VALUE` (`prestigeTree.ts`): Erweiterung zusammen ca. ×70 SPS (inkl. Globale Macht) und ×60 Klickkraft; Kosten `(8 + 3·Tiefe) × Faktor`.
 - Spielstände: `prestigeUpgradeStatus` wird beim Laden auf die aktuelle Länge aufgefüllt (`SaveSystem`).
 
-**Balance-Simulator:** `npm run balance` (Optionen `--clicks 5 --ratio 0.5 --hours 3000 --trace <Sekunde>`) spielt das gebaute Spiel mit einem Greedy-Spieler durch (Gebäude/Forschung nach Amortisation, Prestige ab Anteil neuer Punkte, Punkte in die beste Kette von ≤ 4 Knoten) und gibt aus, wann welches Level, welche Knotenzahl und welches Sternbild erreicht ist. Nicht modelliert: Skills, Pets, Gilde, Mine, Offline, Events. **Ergebnis:** auch mit 1 Klick/s ist der komplette Baum nach rund 46 Minuten Spielzeit gekauft (der alte 101-Knoten-Baum ebenso). Die Wirtschaft läuft ab etwa 100 Punkten exponentiell weg; siehe Abschnitt 10.
+**Balance-Simulator:** `npm run balance` (Optionen `--clicks 5 --ratio 0.5 --hours 3000 --trace <Sekunde>`) spielt das gebaute Spiel mit einem Greedy-Spieler durch (Gebäude/Forschung nach Amortisation, Prestige ab Anteil neuer Punkte, Punkte in die beste Kette von ≤ 4 Knoten) und gibt aus, wann welches Level, welche Knotenzahl und welches Sternbild erreicht ist. Nicht modelliert: Skills, Pets, Gilde, Mine, Offline, Events. **Ergebnis:** siehe Abschnitt 10.
+
+---
+
+## 10. Wirtschaft auf ca. 4 Wochen kalibriert — ✅ erledigt
+
+**Befund (Simulator):** Ohne Eingriff war der volle Baum nach ~46 Min gekauft (auch der alte 101-Knoten-Baum). Ursache: Alle Gebäude amortisieren sich ohne Multiplikator in ~12 s; mit Prestige-Multiplikator M sinkt das auf 12 s / M. Jeder neue Lauf kauft sich deshalb in Sekunden wieder hoch, das Einkommen wächst mit den Punkten schneller als jede Prestige-Kurve. Eine steilere Kurve allein hilft kaum, ab einem Schwellenwert kippt es plötzlich (k=6,5 → 1 Std, k=7 → 83 Tage).
+
+**Maßnahmen** (`src/systems/prestige/economy.ts`):
+
+- **Weicher Deckel** `compressPrestigeMultiplier`: Der Prestige-Multiplikator (Punkte, Resets, Baum) wirkt bis 100 voll, darüber nur mit Exponent 0,15. Angewendet auf SPS (`Mechanicalc`) und Klickkraft (`ClickSystem`). Die Baumwerte sind darüber nicht mehr wörtlich zu nehmen; die Knoten steigern das Einkommen aber weiter, nur logarithmisch.
+- **Kurve:** bis Level 10 wie bisher (n³ × 100 000), darüber n^4,6.
+
+**Ergebnis (`npm run balance`, 1 bzw. 5 Klicks/s, perfekter Dauer-Spieler):** Level 10 nach 30 Min, Level 2200 nach ~1 Std, Level 5000 nach ~2 Std, Level 10 000 nach ~1,5 Tagen, voller Baum nach ca. 2 Wochen. Gelegenheitsspieler brauchen entsprechend länger (Ziel: ca. 4 Wochen). Der Exponent reagiert sehr empfindlich (4,55 → 9 Tage, 4,6 → 15 Tage, 4,65 → 40 Tage); nach Änderungen an Gebäuden, Forschung oder Baum neu messen.
+
+**Folgen:** Das Grundspiel (erste Stunde, Grundbaum) bleibt so schnell wie zuvor; die Verlangsamung betrifft die Erweiterung. Bestehende Spielstände behalten ihre Punkte, bekommen aber erst wieder neue, wenn ihre Lifetime-Smileys die neue Kurve übertreffen.
 
 ---
 
@@ -102,11 +117,3 @@ Der Grundbaum (IDs 0–100) blieb unverändert. `src/data/prestigeTree.ts` erzeu
 1 → 2 → 3 → 4 → 5, Dokumentation (6) laufend mitziehen.
 
 Schritt 1 hat Vorrang, weil der Smoke-Test alle späteren Umbauten absichert.
-
----
-
-## 10. Wirtschaft ist zu schnell — offen
-
-Der Balance-Simulator (Abschnitt 9) zeigt: nach den ersten ~10 Prestiges (ca. 40 Min) wächst das Einkommen pro Zyklus um Faktor 1e5 oder mehr, jeder Lauf dauert dann Sekunden. Ursache: Prestige-Bonus (`1 + Punkte × Effizienz`), die Multiplikatoren des Baums und die Kosten der Gebäude greifen so ineinander, dass sich neue Läufe sofort wieder hochkaufen. Das war schon im alten 101-Knoten-Baum so.
-
-Noch zu entscheiden: Zielzeiten (z. B. Level 500 nach Tagen, voller Baum nach Wochen) und daraus Stellschrauben (Prestige-Bonus abflachen, Tree-Multiplikatoren verringern, Kurve steiler). Neu messen mit `npm run balance`.

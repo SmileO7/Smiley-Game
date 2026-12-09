@@ -6,6 +6,7 @@ import {
   diamondShopUpgrades,
   achievementsData,
 } from "../data";
+import { compressPrestigeMultiplier } from "../systems/prestige/economy";
 import type { Achievement, Artifact, GameState, Pet, PetStat } from "./types";
 
 /**
@@ -455,11 +456,11 @@ export class Mechanicalc {
     // WICHTIG: Hier wird jetzt ALLES zusammengeführt
     // Global SPS * Gilden SPS * Prestige Punkte * Resets * Skill-Tree (Urknall etc.)
     this.gameState.globalerPrestigeMultiplikator =
-      prestigeBonus *
-      resetBonus *
+      compressPrestigeMultiplier(
+        prestigeBonus * resetBonus * prestigeTreeEffects.spsMultiplier,
+      ) *
       this.gameState.globalSPSMultiplier *
-      (1 + this.gameState.guildSPSMultiplier) *
-      prestigeTreeEffects.spsMultiplier;
+      (1 + this.gameState.guildSPSMultiplier);
   }
 
   /**
@@ -482,9 +483,9 @@ export class Mechanicalc {
 
     // Global Multiplier enthält jetzt ALLES (siehe applyAllBoni)
     this.gameState.globalerPrestigeMultiplikator =
-      prestigeEffects.spsMultiplier *
-      pointsBonus *
-      resetBonus *
+      compressPrestigeMultiplier(
+        prestigeEffects.spsMultiplier * pointsBonus * resetBonus,
+      ) *
       this.gameState.globalSPSMultiplier *
       (1 + (this.gameState.guildSPSMultiplier || 0));
 

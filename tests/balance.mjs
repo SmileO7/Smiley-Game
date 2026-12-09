@@ -211,7 +211,7 @@ function simulate(opts) {
     dt = Math.min(dt, Math.max(10, (time - lastPrestige) * 0.03));
     time += dt;
     lifetimeAdd(inc * dt);
-    if (opts.trace && time > opts.trace && steps % 40 === 0) trace.push(`t=${time.toFixed(0)} dt=${dt.toFixed(1)} inc=${inc.toExponential(2)} sps=${state.totalSPS.toExponential(2)} life=${state.lifetime_smileys.toExponential(2)} cash=${state.aktuelle_smileys.toExponential(2)} gain=${gain} cnt=${state.buildingCounts.slice(0,15).join(",")}`);
+    if (opts.trace && time > opts.trace && steps % 40 === 0) trace.push(`t=${time.toFixed(0)} dt=${dt.toFixed(1)} inc=${inc.toExponential(2)} sps=${state.totalSPS.toExponential(2)} glob=${state.globalerPrestigeMultiplikator.toExponential(2)} gsm=${state.globalSPSMultiplier.toExponential(2)} base=${game.getSmileysPerSecond().toExponential(2)} pts=${state.gesamt_prestige_punkte} life=${state.lifetime_smileys.toExponential(2)} cash=${state.aktuelle_smileys.toExponential(2)} gain=${gain} cnt=${state.buildingCounts.slice(0,15).join(",")}`);
     if (target && state.aktuelle_smileys >= target.cost) {
       state.aktuelle_smileys -= target.cost;
       target.apply();

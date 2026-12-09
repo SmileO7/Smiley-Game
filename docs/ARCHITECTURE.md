@@ -168,7 +168,7 @@ if (this.gameState.aktuelle_smileys >= totalCost) {
 
 ### Beispiel: Prestige (`PrestigeSystem.prestigeReset`)
 
-1. `calculatePrestigeGain()`: Punkte aus `lifetime_smileys` über `prestigeLevelFor()` (`prestige/economy.ts`): bis Level 500 Kubikwurzel (Level n kostet n³ × 100 000), darüber n^2,5, an der Knickstelle stetig
+1. `calculatePrestigeGain()`: Punkte aus `lifetime_smileys` über `prestigeLevelFor()` (`prestige/economy.ts`): bis Level 10 Kubikwurzel (Level n kostet n³ × 100 000), darüber n^4,6; der Prestige-Multiplikator hat einen weichen Deckel (`compressPrestigeMultiplier`)
 2. Bestätigung per `confirm()`
 3. Smileys, Gebäude, Forschung zurücksetzen, Punkte gutschreiben
 4. `applyAllBoni()`, UI aktualisieren, speichern
