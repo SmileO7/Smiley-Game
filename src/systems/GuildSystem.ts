@@ -6,7 +6,7 @@
 
 import { toGuildKey } from "../cloud/text";
 import { guildUpgradesData } from "../data";
-import { applyMixin } from "./guild/applyMixin";
+import { applyMixin } from "./applyMixin";
 import { GuildMercenariesMixin } from "./guild/mercenaries";
 import { GuildBossMixin } from "./guild/boss";
 import { GuildRenderMixin } from "./guild/render";

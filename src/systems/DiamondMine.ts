@@ -1,6 +1,10 @@
 // js/systems/DiamondMine.ts
 
-import { diamondShopUpgrades } from "../data";
+import { applyMixin } from "./applyMixin";
+import { ARTIFACT_ICONS } from "./mine/artifactIcons";
+import { MineResearchMixin } from "./mine/research";
+import { MineShopMixin } from "./mine/shop";
+import { MineMuseumMixin } from "./mine/museum";
 import { getBestGuildTalentBonus } from "./guild/talents";
 import type { Artifact, GameState, MineTile, MineTileType } from "../types";
 
@@ -22,15 +26,6 @@ interface DiamondMineHost {
   applyAllBoni(): void;
   updateUI(): void;
 }
-
-const ARTIFACT_ICONS: Record<string, string> = {
-  art_coin: "🪙",
-  art_fossil: "🐚",
-  art_compass: "🧭",
-  art_pickaxe: "⛏️",
-  art_crystal: "🔮",
-  art_crown: "👑",
-};
 
 export class DiamondMine {
   game: DiamondMineHost;
@@ -740,216 +735,6 @@ export class DiamondMine {
 
     this.updateMineVisuals();
   }
-  renderMineResearch(container: HTMLElement): void {
-    // --- 1. Header & Grid ---
-    let html = `
-            <h3 style="text-align:center; margin-bottom:10px;">Forschungs-Labor</h3>
-            <p style="text-align:center; font-size:0.9em; color:#aaa; margin-bottom:20px;">
-                Untersuche Fossilien, um deine Ausrüstung zu verbessern.
-            </p>
-            <div class="info-grid" id="research-grid" style="margin-bottom:30px;"></div>
-        `;
-
-    // --- 2. Drop-Chancen Berechnung (Dynamisch) ---
-    const state = this.game.gameState;
-    const depth = state.mineDepth || 1;
-    const isEmerald = depth >= 5;
-    const chances = this.getNormalTileChances(depth);
-    const pct = (type: string) => Math.round((chances[type] ?? 0) * 100);
-    const chanceArt = this.getMissingArtifacts().length > 0 ? pct("artifact") : 0;
-    const chanceFossil = pct("fossil");
-    const chanceTools = pct("tool_tnt") + pct("tool_drill");
-    const chanceEmerald = pct("emerald");
-    const chanceTreasure = pct("treasure");
-    const chanceDiamond = pct("diamond");
-    const chanceGold = pct("gold");
-    const chanceStone = Math.max(
-      0,
-      100 -
-        chanceArt -
-        chanceFossil -
-        chanceTools -
-        chanceEmerald -
-        chanceTreasure -
-        chanceDiamond -
-        chanceGold,
-    );
-
-    // --- 3. Drop-Chancen Tabelle (HTML) ---
-    html += `
-            <div style="background:rgba(255,255,255,0.05); border-radius:10px; padding:15px; border:1px solid #444;">
-                <h4 style="margin-top:0; border-bottom:1px solid #555; padding-bottom:10px; margin-bottom:10px;">
-                    Analyse: Ebene ${depth}
-                </h4>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; font-size:0.9em;">
-                    <div style="color:#FFD700">🏺 Artefakte: <strong>${chanceArt}%</strong></div>
-                    <div style="color:#e0e0e0">🦖 Fossilien: <strong>${chanceFossil}%</strong></div>
-                    <div style="color:#ff5252">🧨 Werkzeuge: <strong>${chanceTools}%</strong></div>
-                    <div style="color:#00ff88">💚 Smaragde: <strong>${chanceEmerald}%</strong> ${!isEmerald ? "<small>(ab Ebene 5)</small>" : ""}</div>
-                    <div style="color:#009ffd">🎁 Schätze: <strong>${chanceTreasure}%</strong></div>
-                    <div style="color:#009ffd">💎 Diamanten: <strong>${chanceDiamond}%</strong></div>
-                    <div style="color:#ffeb3b">💰 Goldadern: <strong>${chanceGold}%</strong></div>
-                    <div style="color:#888">🪨 Gestein: <strong>${chanceStone}%</strong></div>
-                </div>
-            </div>
-        `;
-
-    container.innerHTML = html;
-
-    // --- 4. Upgrades Rendern (Logik wie vorher) ---
-    const grid = document.getElementById("research-grid")!;
-    const upgrades: {
-      id: keyof GameState["mineResearch"];
-      name: string;
-      desc: string;
-      icon: string;
-      max: number;
-      baseCost: number;
-    }[] = [
-      {
-        id: "durable_picks",
-        name: "Titan-Spitzen", // Klingt stärker als "Haltbare Spitzen"
-        desc: "Verstärkte Legierung. 10% Chance, dass die Hacke nicht zerbricht.",
-        icon: "⛏️",
-        max: 5,
-        baseCost: 5,
-      },
-      {
-        id: "fossil_scanner",
-        name: "Röntgen-Brille", // Cooler als "Scanner"
-        desc: "Lässt dich durch Steine sehen. Erhöht Fossilien-Chance massiv.",
-        icon: "🥽",
-        max: 5,
-        baseCost: 10,
-      },
-      {
-        id: "explosive_yield",
-        name: "Big Bada Boom", // Referenz :)
-        desc: "Gesprengte Felder werfen mehr Beute ab (+15% pro Stufe).",
-        icon: "🧨",
-        max: 3,
-        baseCost: 20,
-      },
-    ];
-
-    upgrades.forEach((u) => {
-      const currentLvl = this.game.gameState.mineResearch[u.id] || 0;
-      // Artefakte vom Typ "mine_cost" senken die Forschungskosten
-      const costRed = Math.min(0.9, this.game.gameState.artifactMineCostRed ?? 0);
-      const cost = Math.max(
-        1,
-        Math.floor(u.baseCost * Math.pow(1.5, currentLvl) * (1 - costRed)),
-      );
-
-      // WICHTIG: Hier die harte Prüfung auf das Max-Level aus dem Objekt
-      const isMaxed = currentLvl >= u.max;
-      const canAfford = this.game.gameState.fossilien >= cost;
-
-      // Effekt-Beschreibung dynamisch
-      let effectInfo = "";
-      if (u.id === "durable_picks") effectInfo = `Aktuell: ${currentLvl * 10}%`;
-      if (u.id === "fossil_scanner")
-        effectInfo = `Aktuell: +${currentLvl * 2}% Chance`;
-      if (u.id === "explosive_yield") effectInfo = `Aktuell: +${currentLvl * 15}% Beute durch TNT`;
-
-      const div = document.createElement("div");
-      div.className = `info-upgrade-item ${isMaxed ? "purchased" : canAfford ? "available" : "locked"}`;
-      div.innerHTML = `
-        <div style="font-size:2em; margin-bottom:5px;">${u.icon}</div>
-        <h4>${u.name} (Lv. ${currentLvl}/${u.max})</h4>
-        <p style="font-size:0.8em; min-height:30px;">${u.desc}</p>
-        <div style="font-size:0.75em; color:#009ffd; margin-bottom:5px;">${effectInfo}</div>
-        <button class="btn-buy-research" ${isMaxed || !canAfford ? "disabled" : ""}
-                style="width:100%; margin-top:5px; background:${canAfford ? "var(--color-primary)" : "#444"}">
-          ${isMaxed ? "MAX" : `Forschen (${cost} 🦖)`}
-        </button>
-      `;
-
-      const btn = div.querySelector("button");
-      if (btn) {
-        // Button nur klickbar machen, wenn nicht maxed UND genug Fossilien
-        if (!isMaxed && canAfford) {
-          btn.onclick = () => {
-            // Doppelte Sicherheitsprüfung im Klick-Event
-            const freshLvl = this.game.gameState.mineResearch[u.id] || 0;
-            if (freshLvl < u.max && this.game.gameState.fossilien >= cost) {
-              this.game.gameState.fossilien -= cost;
-              this.game.gameState.mineResearch[u.id] = freshLvl + 1;
-
-              this.game.playBuySound();
-              this.game.showNotification("Forschung verbessert! 🧪", "success");
-              this.refreshMineTab();
-              this.game.speichereSpiel();
-            }
-          };
-        } else {
-          btn.disabled = true; // Button wirklich im DOM deaktivieren
-        }
-      }
-      grid.appendChild(div);
-    });
-  }
-  renderDiamondShopContent(targetContainer: HTMLElement | null): void {
-    const container = targetContainer;
-    if (!container) return;
-    const diamondDisplay = this.game.getById("shop-diamanten-anzeige");
-    if (diamondDisplay)
-      diamondDisplay.innerText = this.game.utils.formatNumber(
-        this.game.gameState.diamanten,
-      );
-
-    container.innerHTML = `<div class="info-grid" id="diamond-shop-grid-inner"></div>`;
-    const innerGrid = this.game.getById("diamond-shop-grid-inner");
-    if (!innerGrid) return;
-
-    diamondShopUpgrades.forEach((upgrade) => {
-      const count = this.game.gameState.diamondShopPurchases[upgrade.id] || 0;
-      const isMaxed = upgrade.maxPurchases && count >= upgrade.maxPurchases;
-      const canAfford = this.game.gameState.diamanten >= upgrade.cost;
-
-      const div = document.createElement("div");
-      div.className = `info-upgrade-item ${isMaxed ? "purchased" : canAfford ? "available" : "locked"}`;
-
-      // --- Einheits-Design für die Buttons ---
-      const buttonStyle = isMaxed
-        ? "background:#444; color:#888; border:none; cursor:default;"
-        : canAfford
-          ? "background:#009ffd; color:#fff; border:none; cursor:pointer; box-shadow: 0 4px 0 #007bbd;"
-          : "background:#333; color:#777; border:none; cursor:not-allowed;";
-
-      div.innerHTML = `
-                <div style="font-size:2em; margin-bottom:5px;">💎</div>
-                <h4 style="margin:5px 0; color:#fff;">${upgrade.name}</h4>
-                <p style="font-size:0.8em; min-height:40px; color:#ccc;">${upgrade.description}</p>
-                <div style="font-size:0.75em; color:#009ffd; margin-bottom:10px;">Status: ${isMaxed ? "Permanent aktiv" : "Verfügbar"}</div>
-                
-                <button class="btn-buy-diamond" data-id="${upgrade.id}" ${isMaxed || !canAfford ? "disabled" : ""} 
-                        style="width:100%; padding:10px; border-radius:6px; font-weight:bold; text-transform:uppercase; font-size:0.85em; transition:all 0.1s; ${buttonStyle}">
-                    ${isMaxed ? "BEREITS GEKAUFT" : `Kaufen (${this.game.formatNumber(upgrade.cost)} 💎)`}
-                </button>
-            `;
-
-      const btn = div.querySelector("button");
-      if (btn && !isMaxed && canAfford) {
-        // Klick-Effekt (nach unten drücken)
-        btn.onmousedown = () => {
-          btn.style.transform = "translateY(2px)";
-          btn.style.boxShadow = "none";
-        };
-        btn.onmouseup = () => {
-          btn.style.transform = "translateY(0)";
-          btn.style.boxShadow = "0 4px 0 #007bbd";
-        };
-
-        btn.onclick = () => {
-          this.buyDiamondShopUpgrade(upgrade.id);
-          this.refreshMineTab(); // Shop neu aufbauen (Kauf-Status, Preise)
-        };
-      }
-      innerGrid.appendChild(div);
-    });
-  }
-
   /** Baut den aktuellen Tab (Labor/Shop) komplett neu auf, z. B. nach einem Kauf. */
   refreshMineTab(): void {
     const contentDiv = document.getElementById("mine-sub-content");
@@ -973,84 +758,6 @@ export class DiamondMine {
 
 
 
-  renderMuseum(targetContainer: HTMLElement | null = null): void {
-    // 1. Das Museum wird nur in der Smileypedia gezeigt (Container wird übergeben)
-    const container = targetContainer;
-    if (!container) return;
-
-    // 2. Sicherheits-Check: Gibt es die Liste der gesammelten Items überhaupt?
-    // Falls nicht (neues Spiel), erstellen wir sie leer, damit kein Fehler kommt.
-    if (!this.game.gameState.collectedArtifacts) {
-      this.game.gameState.collectedArtifacts = [];
-    }
-
-    container.innerHTML = "";
-
-    // Grid-Styling sicherstellen (falls CSS fehlt)
-    container.style.display = "grid";
-    container.style.gridTemplateColumns =
-      "repeat(auto-fill, minmax(180px, 1fr))";
-    container.style.gap = "15px";
-    container.style.padding = "10px";
-
-    // Header Text
-    const header = document.createElement("div");
-    header.style.gridColumn = "1 / -1";
-    header.style.textAlign = "center";
-    header.style.color = "#aaa";
-    header.style.marginBottom = "10px";
-    header.style.background = "rgba(255,255,255,0.05)";
-    header.style.padding = "10px";
-    header.style.borderRadius = "8px";
-    header.innerHTML =
-      "<p>Sammle Artefakte in der Mine, um globale Boni freizuschalten.</p>";
-    container.appendChild(header);
-
-    // 3. Karten rendern
-    const collected = this.game.gameState.collectedArtifacts;
-    this.game.artifactsData.forEach((art) => {
-      const isOwned = collected.includes(art.id);
-
-      const card = document.createElement("div");
-      card.className = `artifact-card ${isOwned ? "owned" : "missing"}`;
-
-      // Inline Styles als Fallback, falls CSS noch nicht greift
-      card.style.position = "relative";
-      card.style.padding = "15px";
-      card.style.borderRadius = "10px";
-      card.style.textAlign = "center";
-      card.style.border = isOwned ? "1px solid #FFD700" : "1px solid #444";
-      card.style.background = isOwned
-        ? "rgba(255, 215, 0, 0.05)"
-        : "rgba(255, 255, 255, 0.02)";
-      if (!isOwned) card.style.opacity = "0.7";
-
-      const displayIcon = ARTIFACT_ICONS[art.id] || "🏺";
-
-      const rarityStars: Record<string, string> = {
-        common: "⭐",
-        rare: "⭐⭐",
-        epic: "⭐⭐⭐",
-        legendary: "🌟🌟🌟",
-      };
-
-      card.innerHTML = `
-                <div style="font-size: 3rem; margin-bottom: 10px; filter: ${isOwned ? "drop-shadow(0 0 5px gold)" : "grayscale(1)"};">
-                    ${isOwned ? displayIcon : "❓"}
-                </div>
-                <div style="font-weight:bold; color:${isOwned ? "#fff" : "#777"}; margin-bottom:5px;">
-                    ${isOwned ? art.name : "???"}
-                </div>
-                <div style="font-size: 0.8rem; color: #aaa; margin-bottom: 5px;">
-                    ${rarityStars[art.rarity]}
-                </div>
-                <div style="font-size: 0.75rem; color: ${isOwned ? "#4CAF50" : "#555"}; min-height: 35px; display:flex; align-items:center; justify-content:center;">
-                    ${isOwned ? art.desc : "Noch nicht entdeckt"}
-                </div>
-            `;
-      container.appendChild(card);
-    });
-  }
   updateDiamondMineStatus(): void {
     const mineUpgradePurchased = this.game.gameState.diamondMineUnlocked;
     const mineButton = this.game.getById("open_diamond_mine_button");
@@ -1062,25 +769,15 @@ export class DiamondMine {
     }
   }
 
-  buyDiamondShopUpgrade(id: number): void {
-    const upgrade = diamondShopUpgrades.find((u) => u.id === id);
-    if (!upgrade) return;
-    const currentCount = this.game.gameState.diamondShopPurchases[id] || 0;
-    if (upgrade.maxPurchases && currentCount >= upgrade.maxPurchases) return;
-
-    if (this.game.gameState.diamanten < upgrade.cost) {
-      this.game.showNotification("💎 Nicht genug Diamanten!", "error");
-      return;
-    }
-
-    this.game.gameState.diamanten -= upgrade.cost;
-    this.game.gameState.diamondShopPurchases[id] = currentCount + 1;
-    if (upgrade.type === "auto_diamond_mine") {
-      this.game.gameState.autoDiamondMineUnlocked = true;
-    }
-    this.game.applyAllBoni();
-    this.game.updateUI();
-    this.renderDiamondMineContent();
-    this.game.saveSystem.save();
-  }
 }
+
+// Die Mixins hängen ihre Methoden zur Laufzeit an DiamondMine; die
+// Interface-Zusammenführung sagt TypeScript, welche Methoden dadurch da sind.
+export interface DiamondMine
+  extends MineResearchMixin,
+    MineShopMixin,
+    MineMuseumMixin {}
+
+applyMixin(DiamondMine, MineResearchMixin);
+applyMixin(DiamondMine, MineShopMixin);
+applyMixin(DiamondMine, MineMuseumMixin);
